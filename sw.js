@@ -1,16 +1,23 @@
-/* ChatNest service worker.
-   - Makes the app installable (PWA) and keeps the app shell available offline.
-   - Handles Web Push payloads IF a push service (e.g. Firebase Cloud Messaging
-     with a backend/Cloud Function) is configured later. This file alone cannot
-     deliver push messages while the app is closed; that needs FCM + a sender.
+/* ChatNest service worker v2.
+   - Installable PWA shell + offline fallback.
+   - Updates: cache name is versioned; old caches are deleted on activate,
+     skipWaiting + clients.claim take over immediately, and navigations are
+     network-first with cache:'no-store' so GitHub Pages' HTTP cache
+     (max-age=600) can never serve a stale index.html. The page reloads
+     itself once when a new worker takes control (see index.html).
+   - Handles Web Push payloads IF a push sender is configured later.
    - Never caches Firebase/API traffic or user data. */
-const CACHE = 'chatnest-shell-v1';
+const CACHE = 'chatnest-shell-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE)
-      .then((cache) => cache.addAll(SHELL))
+      .then((cache) => Promise.all(SHELL.map((u) =>
+        fetch(u, { cache: 'no-store' })
+          .then((res) => { if (res.ok) return cache.put(u, res); })
+          .catch(() => {})
+      )))
       .then(() => self.skipWaiting())
       .catch(() => self.skipWaiting())
   );
@@ -28,35 +35,39 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  // Only handle same-origin static files. Firebase/Google APIs always go to network.
   if (url.origin !== self.location.origin) return;
 
-  if (req.mode === 'navigate') {
-    // Network first for the page so updates arrive; fall back to cached shell offline.
+  const isPage = req.mode === 'navigate' || /\/(?:index\.html)?$/.test(url.pathname);
+  const isCode = /\.(?:js|webmanifest)$/.test(url.pathname);
+  if (isPage || isCode) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-store' })
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put('./index.html', copy)).catch(() => {});
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((cache) => cache.put(isPage ? './index.html' : req, copy)).catch(() => {});
+          }
           return res;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(() => caches.match(isPage ? './index.html' : req, { ignoreSearch: true }))
     );
     return;
   }
 
   event.respondWith(
-    caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-      if (res.ok && /\.(?:png|webmanifest|js|css)$/.test(url.pathname)) {
-        const copy = res.clone();
-        caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
-      }
-      return res;
-    }))
+    caches.match(req, { ignoreSearch: true }).then((hit) => {
+      const net = fetch(req).then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
+        }
+        return res;
+      }).catch(() => hit);
+      return hit || net;
+    })
   );
 });
 
-/* Web Push (requires a push sender such as FCM + backend; see README). */
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) {
