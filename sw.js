@@ -7,7 +7,7 @@
      itself once when a new worker takes control (see index.html).
    - Handles Web Push payloads IF a push sender is configured later.
    - Never caches Firebase/API traffic or user data. */
-const CACHE = 'chatnest-shell-v5';
+const CACHE = 'chatnest-shell-v6';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -35,6 +35,9 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  /* Never intercept blob:/data: URLs (photo previews and file reads);
+     fetching them from the worker fails and breaks image sending. */
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
   if (url.origin !== self.location.origin) return;
 
   const isPage = req.mode === 'navigate' || /\/(?:index\.html)?$/.test(url.pathname);
