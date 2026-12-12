@@ -494,6 +494,31 @@ button{cursor:pointer}
 .nt .frb{display:flex;gap:8px;margin-top:8px}.nt .frb button{border:0;border-radius:999px;padding:8px 16px;font:inherit;font-size:13.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,#ff3b5c,#6c5dff);cursor:pointer}
 .nt .frb button.alt{background:rgba(255,255,255,.16)}
 .frnote{padding:2px 16px 0;font-size:13px;opacity:.75}
+
+/* ===== চ্যাট স্ক্রিন: পুরো ওয়ালপেপার, স্বচ্ছ হেডার/কম্পোজার, চিকন লেখা ===== */
+#chat{background-size:cover;background-position:center;background-repeat:no-repeat}
+#chat #msgs{background:transparent}
+#chat .hd{background:linear-gradient(180deg,rgba(0,0,0,.48),rgba(0,0,0,.20) 72%,rgba(0,0,0,0))!important;color:#fff!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:0 1px 8px rgba(0,0,0,.65)}
+#chat .hd small{color:rgba(255,255,255,.88)!important;opacity:1}
+#chat .hd .dk,#chat .hd input,#chat .hd #src{color:#fff!important}
+#chat .hd .ic svg{filter:drop-shadow(0 1px 5px rgba(0,0,0,.7))}
+#chat .hd .ic:hover{background:rgba(255,255,255,.14)}
+#chat .hd .ic:active{background:rgba(255,255,255,.22)}
+#chat .hd .pd{border-color:rgba(0,0,0,.35)}
+#chat #cname{font-weight:650;font-size:17px;letter-spacing:.1px}
+#chat #csub{font-size:12.5px;font-weight:400}
+#chat .m{font-weight:400;line-height:1.45;letter-spacing:.1px;text-shadow:none;padding:9px 13px;border-radius:20px}
+#chat .m small,#chat .m .ft{font-weight:400}
+#chat:not([data-th="1"]) .th{background:rgba(255,205,220,.94);color:#1c1420;border:0;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+#chat:not([data-th="1"]) .me{background:rgba(16,16,24,.90);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+#chat .cb{background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.38))}
+#chat .cb .pu{color:#fff}
+#chat .cb .ic svg{filter:drop-shadow(0 1px 5px rgba(0,0,0,.75))}
+#chat .inp{background:rgba(10,10,16,.74)!important;border:1px solid rgba(255,255,255,.20);box-shadow:0 6px 22px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#chat .inp input{color:#fff;font-weight:400;text-shadow:none}
+#chat .inp input::placeholder{color:rgba(255,255,255,.65)}
+#chat .qchips{padding:6px 12px 2px}
+#chat #pmb,#chat #rpb{background:rgba(10,10,16,.72)!important;color:#fff}
 </style>
 </head>
 <body>
@@ -565,29 +590,24 @@ button{cursor:pointer}
     <div class="grow" id="chd"><b id="cname"></b><small id="csub"></small></div>
     <button id="hdac" type="button" class="ic dk" aria-label="ভয়েস কল" title="ভয়েস কল"><svg class="ico" viewBox="0 0 24 24"><path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5-2.5l5 2v4a2 2 0 0 1-2 2a16 16 0 0 1-15-15a2 2 0 0 1 2-2"/></svg></button>
     <button id="hdvc" type="button" class="ic dk" aria-label="ভিডিও কল" title="ভিডিও কল"><svg class="ico" viewBox="0 0 24 24"><path d="M15 10l4.553-2.276A1 1 0 0 1 21 8.618v6.764a1 1 0 0 1-1.447.894L15 14M3 8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
-    <button id="hstar" type="button" class="ic dk" aria-label="তারকা দিন" title="তারকা"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/></svg></button>
     <button id="info" class="ic dk" aria-label="প্রোফাইল"><svg class="ico" viewBox="0 0 24 24"><path d="M11 5a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 19a1 1 0 1 0 2 0a1 1 0 1 0-2 0"/></svg></button>
   </div>
   <div id="csr" class="hd hide"><button id="srx" class="ic dk" aria-label="বন্ধ"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><input id="srq" placeholder="এই চ্যাটে খুঁজুন…" autocomplete="off" maxlength="200" aria-label="এই চ্যাটে খুঁজুন"><span id="src" class="sh" style="font-size:13px;min-width:38px;text-align:center"></span><button id="sru" class="ic dk" aria-label="আগের"><svg class="ico" viewBox="0 0 24 24"><path d="M6 15l6-6l6 6"/></svg></button><button id="srd" class="ic dk" aria-label="পরের"><svg class="ico" viewBox="0 0 24 24"><path d="M6 9l6 6l6-6"/></svg></button></div>
   <div id="pmb" class="rpb g hide" style="margin:6px 10px 0"><svg class="ico" viewBox="0 0 24 24" style="width:18px;height:18px;opacity:.8"><path d="M15 4.5l-4 4l-4 1.5l-1.5 1.5l7 7l1.5-1.5l1.5-4l4-4M9 15l-4.5 4.5M14.5 4l5.5 5.5"/></svg><div class="grow" id="pmg"><small>পিন করা মেসেজ</small><div id="pmt" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px"></div></div><button id="pmx" class="ic" aria-label="আনপিন"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="msgs"></div>
   <div id="rpb" class="rpb g hide"><div class="grow"><small id="rpl"></small><div id="rpt"></div></div><button id="rpx" class="ic" aria-label="বাতিল">✕</button></div>
-  <div id="srp" class="g hide"><div class="srh"><b>সেভ করা রিপ্লাই</b><button id="srsave" type="button">+ বর্তমান লেখা সেভ করুন</button></div><div id="srl"></div></div>
   <div class="qchips" id="qchips">
     <button id="qheart" type="button" class="qchip heart" aria-label="দ্রুত ইমোজি পাঠান" title="দ্রুত ইমোজি (রাইট-ক্লিক/চেপে ধরলে বদলানো যাবে)"><span id="qhearti">❤️</span></button>
-    <button id="qshare" type="button" class="qchip"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg>Share post</button>
-    <button id="qsr" type="button" class="qchip"><svg viewBox="0 0 24 24"><path d="M13 2L4.5 13.5H11L9.5 22 19 9.5h-6.5z"/></svg>Saved replies</button>
   </div>
   <div id="gatebar" class="g hide">ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হলেই মেসেজ পাঠানো যাবে</div>
   <div class="cb" id="cbar">
     <button id="camb" class="ic pu" aria-label="ক্যামেরা"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
     <div id="rb" class="rb g"><button id="rcan" class="ic" aria-label="বাতিল"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button><i class="rdot"></i><span id="rt">0:00</span><div id="rw" class="rwv"></div><button id="rsend" class="ic" aria-label="পাঠান"><svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button></div>
-    <div class="inp g"><input id="txt" placeholder="মেসেজ লিখুন" autocomplete="off" maxlength="4000" aria-label="মেসেজ লিখুন"><button id="emo" class="pu em" aria-label="ইমোজি"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></button></div>
+    <div class="inp g"><input id="txt" placeholder="মেসেজ লিখুন" autocomplete="off" maxlength="4000" aria-label="মেসেজ লিখুন"></div>
     <button id="gal" class="ic pu" aria-label="ছবি"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></button>
     <button id="mic" class="ic pu" aria-label="ভয়েস"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4"/></svg></button>
     <button id="act" class="ic hr" aria-label="পাঠান" style="display:none">❤️</button>
   </div>
-  <div id="ep" class="g hide"><div id="ept"></div><div id="epg"></div></div>
   <button id="mdn" class="mdn g hide" aria-label="নিচে"><svg class="ico" viewBox="0 0 24 24"><path d="M7 7l5 5l5-5M7 13l5 5l5-5"/></svg></button>
   <input id="pick" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="fhid" aria-label="ছবি বেছে নিন"><input id="snap" type="file" accept="image/jpeg,image/png,image/webp,image/gif" capture="environment" class="fhid" aria-label="ক্যামেরা দিয়ে ছবি তুলুন">
   <div id="cempty" class="cempty"><div class="ce-card g"><img class="lgo" alt="ChatNest"><b class="sh">ChatNest Desktop</b><p class="sh">বাম পাশ থেকে যেকোনো চ্যাট বেছে নিন, অথবা সার্চ করে নতুন কথোপকথন শুরু করুন।</p></div></div>
@@ -979,7 +999,7 @@ function markRead(){
 document.addEventListener('visibilitychange',markRead);
 function openChat(u){
   if(u.uid!==me.uid&&!isFriend(u)){toast('ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হলেই মেসেজ পাঠানো যাবে');openVP(u);return}
-  if(inList('unr',u.uid))togList('unr',u.uid);srClose();$('#ep').classList.add('hide');$('#srp').classList.add('hide');cur={id:[me.uid,u.uid].sort().join('_'),u};msgDocs=[];
+  if(inList('unr',u.uid))togList('unr',u.uid);srClose();cur={id:[me.uid,u.uid].sort().join('_'),u};msgDocs=[];
   paintHead(u);
   loadChatUI();show('#chat');document.querySelectorAll('#list .row').forEach(r=>r.classList.toggle('active',r.dataset.uid===u.uid));if(msgUnsub)msgUnsub();$('#msgs').innerHTML='';
   msgUnsub=onSnapshot(query(collection(db,'chats',cur.id,'messages'),orderBy('ts'),limitToLast(200)),s=>{
@@ -988,7 +1008,7 @@ function openChat(u){
   },()=>alert('মেসেজ লোড হয়নি। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন'));
   if(isDesk())setTimeout(()=>$('#txt')?.focus(),30);
 }
-$('#back').onclick=()=>{srClose();stopRec(false);clrReply();$('#ep').classList.add('hide');$('#srp').classList.add('hide');$('#srch').classList.add('hide');if(msgUnsub)msgUnsub();msgUnsub=null;cur=null;msgDocs=[];$('#find').value='';drawUsers();show('#home')};
+$('#back').onclick=()=>{srClose();stopRec(false);clrReply();$('#srch').classList.add('hide');if(msgUnsub)msgUnsub();msgUnsub=null;cur=null;msgDocs=[];$('#find').value='';drawUsers();show('#home')};
 let lastSendAt=0;
 async function send(data){if(!cur||isBl(me))return;if(!canMsg(cur.u)){toast(isFriend(cur.u)?'অপর পক্ষ একবার অ্যাপে ঢুকলেই মেসেজ পাঠানো যাবে':'ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হলেই মেসেজ পাঠানো যাবে');throw new Error('not_friend')}const now=Date.now();if(now-lastSendAt<250)throw new Error('too_fast');lastSendAt=now;
   const clean={};if(data.type==='image'){if(!safeImg(data.image,900000))throw new Error('invalid_image');clean.type='image';clean.image=data.image}
@@ -1002,8 +1022,8 @@ async function send(data){if(!cur||isBl(me))return;if(!canMsg(cur.u)){toast(isFr
 const sendTxt=()=>{if(!cur)return;const t=cleanText($('#txt').value,4000);if(!t)return;if(edS){const e=edS;edS=null;clrReply();$('#txt').value='';$('#txt').oninput();updateDoc(doc(db,'chats',cur.id,'messages',e.id),{text:t,edited:true}).catch(()=>alert('এডিট করা যায়নি'));return}$('#txt').value='';ls.del('dr_'+cur.id);send({text:t}).catch(()=>alert('মেসেজ পাঠানো যায়নি'))};
 const SENDI='<svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>';
 $('#txt').oninput=()=>{const t=$('#txt').value.trim();$('#act').innerHTML=t?SENDI:qeHtml();$('#act').classList.toggle('pu',!!t);$('#act').style.display=t?'':'none'};
-const act=()=>{if(!cur)return;$('#ep').classList.add('hide');if($('#txt').value.trim()){sendTxt();$('#txt').oninput()}else send({text:QE()}).catch(()=>alert('মেসেজ পাঠানো যায়নি'))};
-$('#act').onmousedown=e=>e.preventDefault();$('#emo').onmousedown=e=>e.preventDefault();
+const act=()=>{if(!cur)return;if($('#txt').value.trim()){sendTxt();$('#txt').oninput()}else send({text:QE()}).catch(()=>alert('মেসেজ পাঠানো যায়নি'))};
+$('#act').onmousedown=e=>e.preventDefault();
 $('#act').onclick=act;$('#txt').onkeydown=e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();act()}};
 
 $('#pi').onclick=e=>e.target.id==='pi'&&$('#pi').classList.add('hide');
@@ -1232,7 +1252,7 @@ function watchPriv(){
     cachePriv();
     /* পুরনো localStorage-এর মোছা তালিকা একবার সার্ভারে তুলে দেওয়া */
     if(JSON.stringify(priv)!==JSON.stringify({hid:d.hid||{},delat:d.delat||{},cs:d.cs||{},sr:cleanSR(d.sr)}))savePriv();
-    if(JSON.stringify(priv)!==before){drawUsers();if(cur){loadChatUI();redraw(true);paintPin()}if(!$('#srp').classList.contains('hide'))drawSR()}
+    if(JSON.stringify(priv)!==before){drawUsers();if(cur){loadChatUI();redraw(true);paintPin()}}
   },()=>{}));
 }
 const inList=(k,id)=>(J(k)||[]).includes(id),togList=(k,id)=>{const a=J(k)||[];JS(k,a.includes(id)?a.filter(x=>x!==id):[...a,id])};
@@ -1249,7 +1269,7 @@ $('#mdn').onclick=()=>$('#msgs').scrollTo({top:1e9,behavior:'smooth'});
 /* ড্রাফট + টাইপ করছে */
 $('#txt').addEventListener('input',()=>{if(!cur)return;const v=$('#txt').value;v?ls.set('dr_'+cur.id,v):ls.del('dr_'+cur.id);
   if(v&&Date.now()-lastTyp>3000){lastTyp=Date.now();updateDoc(doc(db,'users',me.uid),{['typing.'+cur.id]:Date.now()}).catch(()=>{})}});
-function loadChatUI(){$('#txt').value=ls.get('dr_'+cur.id)||'';$('#txt').oninput();clrReply();$('#ep').classList.add('hide');
+function loadChatUI(){$('#txt').value=ls.get('dr_'+cur.id)||'';$('#txt').oninput();clrReply();
   const c=chatSet(cur.id);$('#msgs').style.setProperty('--fs',(c.fs||14)+'px');$('#msgs').style.background='';applyTheme(c.wp);if($('#txt'))$('#txt').oninput&&$('#txt').oninput();if(typeof paintChatTools==='function')paintChatTools()}
 /* রিঅ্যাকশন (নিজের ইউজার ডকে সেভ হয়) */
 const RX=['❤️','😂','😮','😢','👍','🙏'];
@@ -1281,10 +1301,7 @@ $('#fw').onclick=e=>e.target.id==='fw'&&$('#fw').classList.add('hide');
 /* তারকা মেসেজ */
 /* ইমোজি বক্স */
 const EM={'😀':'😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 😉 😍 🥰 😘 😋 😜 🤪 😎 🤩 🥳 😏 😒 😞 😔 😟 😕 🙁 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤬 😱 😨 😰 😥 🤗 🤔 🤫 😶 😐 😴 🤤 😷 🤒 🤕','👍':'👍 👎 👌 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ✋ 🤚 👋 👏 🙌 🙏 💪 🤝 ✍️ 🤳','❤️':'❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💯 🔥 ✨ 💫 ⭐ 🌟 🎉 🎊 🎁','🐶':'🐶 🐱 🐭 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐦 🦋 🐝 🐢 🐍 🐠 🐬 🌹 🌸 🌻 🌴 🌙 ☀️ ⛅ 🌈','🍕':'🍕 🍔 🍟 🌭 🍿 🍩 🍪 🎂 🍫 🍬 🍎 🍌 🍉 🍇 🍓 🥭 ☕ 🍵 🥤 🍺 ⚽ 🏏 🎮 🎧 🎵 🚗 ✈️ 🏠 📱 💻'};
-(()=>{const t=$('#ept'),g=$('#epg'),ins=em=>{const inp=$('#txt'),s=inp.selectionStart??inp.value.length,en=inp.selectionEnd??s;inp.value=inp.value.slice(0,s)+em+inp.value.slice(en);const pos=s+em.length;if(inp.setSelectionRange)try{inp.setSelectionRange(pos,pos)}catch{}inp.oninput();inp.dispatchEvent(new Event('input'));if(isDesk())inp.focus()},f=k=>{g.innerHTML='';EM[k].split(' ').forEach(e=>{const b=document.createElement('button');b.type='button';b.onmousedown=ev=>ev.preventDefault();b.textContent=e;b.onclick=()=>ins(e);g.appendChild(b)});[...t.children].forEach(x=>x.classList.toggle('on',x.dataset.k===k))};
-Object.keys(EM).forEach(k=>{const b=document.createElement('button');b.type='button';b.onmousedown=ev=>ev.preventDefault();b.dataset.k=k;b.textContent=k;b.onclick=()=>f(k);t.appendChild(b)});f('😀')})();
-$('#emo').onclick=()=>{const m=$('#msgs'),at=m&&m.scrollHeight-m.scrollTop-m.clientHeight<80;$('#ep').classList.toggle('hide');if(at&&m)requestAnimationFrame(()=>m.scrollTop=m.scrollHeight);if(isDesk())$('#txt').focus()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#ep').classList.add('hide');$('#srp').classList.add('hide');$('#qbx')?.remove()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#qbx')?.remove()}});
 /* ❤️ চেপে ধরলে বা রাইট-ক্লিক করলে দ্রুত ইমোজি */
 (()=>{const a=$('#act');let t,done=false;const q=()=>{let b=$('#qbx');if(b){b.remove();return}b=document.createElement('div');b.id='qbx';b.className='qb g';['😂','😮','😢','👍','🙏','🔥'].forEach(e=>{const x=document.createElement('button');x.textContent=e;x.onclick=()=>{b.remove();send({text:e}).catch(()=>{})};b.appendChild(x)});document.body.appendChild(b);clearTimeout(qbT);qbT=setTimeout(()=>b.remove(),5000)};
 a.addEventListener('touchstart',()=>{done=false;if(!$('#txt').value.trim())t=setTimeout(()=>{done=true;q()},500)},{passive:true});['touchend','touchmove','touchcancel'].forEach(k=>a.addEventListener(k,()=>clearTimeout(t)));
@@ -1313,40 +1330,19 @@ const toast=t=>{let o=$('#tst');if(o)o.remove();o=document.createElement('div');
 const isPin=id=>inList('pin',id);
 const QE=()=>{const v=(cur&&chatSet(cur.id).qe)||ls.get('qe');return v&&v.length<=16&&!/[<>&]/.test(v)?v:'❤️'};
 const qeHtml=()=>QE()==='❤️'?ico('heart','stroke:#ff4d8d;fill:rgba(255,77,141,.25);width:25px;height:25px'):QE();
-/* ---- চ্যাট স্ক্রিন: তারকা, শেয়ার চিপ, সেভ করা রিপ্লাই ---- */
+/* ---- চ্যাট স্ক্রিন: দ্রুত ইমোজি হার্ট ---- */
 const pairOf=uid=>[me.uid,uid].sort().join('_');
 const isFav=u=>!!u&&!!me&&(chatSet(pairOf(u.uid)).fav||inList('cstar',u.uid));
 function toggleFav(u){if(!u||!me)return;const on=!isFav(u),id=pairOf(u.uid);
   const a=J('cstar')||[];JS('cstar',on?[...new Set([...a,u.uid])]:a.filter(x=>x!==u.uid));
   setChatSet(id,{fav:on||null});toast(on?'তারকা দেওয়া হয়েছে ⭐':'তারকা সরানো হয়েছে');drawUsers();paintChatTools()}
-function paintChatTools(){const b=$('#hstar');if(b&&cur){const on=isFav(cur.u);b.classList.toggle('on',on);b.setAttribute('aria-label',on?'তারকা সরান':'তারকা দিন');b.title=on?'তারকা সরান':'তারকা'}
-  const q=$('#qhearti');if(q)q.innerHTML=qeHtml();
+function paintChatTools(){const q=$('#qhearti');if(q)q.innerHTML=qeHtml();
   const ok=!!cur&&isFriend(cur.u);
   const chips=$('#qchips'),bar=$('#cbar'),gate=$('#gatebar');
   if(chips)chips.style.display=ok?'':'none';if(bar)bar.style.display=ok?'':'none';
-  if(gate)gate.classList.toggle('hide',ok||!cur);
-  if(!ok){const ep=$('#ep'),sp=$('#srp');ep&&ep.classList.add('hide');sp&&sp.classList.add('hide')}}
-$('#hstar').onclick=()=>{if(cur)toggleFav(cur.u)};
+  if(gate)gate.classList.toggle('hide',ok||!cur)}
 $('#qheart').onclick=()=>{if(!cur)return;if(!isFriend(cur.u)){toast('ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হলেই মেসেজ পাঠানো যাবে');return}send({text:QE()}).catch(()=>alert('মেসেজ পাঠানো যায়নি'))};
 $('#qheart').addEventListener('contextmenu',e=>{e.preventDefault();if(cur)pickEmoji(em=>{setChatSet(cur.id,{qe:em});toast('এই চ্যাটের দ্রুত ইমোজি বদলানো হয়েছে')})});
-$('#qshare').onclick=async()=>{const url=location.origin+location.pathname,txt='ChatNest-এ আমাকে খুঁজুন: @'+((me&&me.username)||'')+'\n'+url;
-  try{if(navigator.share){await navigator.share({title:'ChatNest',text:txt,url});return}}catch(e){if(e&&e.name==='AbortError')return}
-  clip(txt);toast('প্রোফাইলের লিংক কপি হয়েছে')};
-function drawSR(){const l=$('#srl');if(!l)return;l.innerHTML='';const arr=cleanSR(priv.sr);
-  if(!arr.length){const d=document.createElement('div');d.className='hint2';d.textContent='এখনো কোনো রিপ্লাই সেভ করা নেই। মেসেজ বক্সে লিখে উপরের বাটনে সেভ করুন।';l.appendChild(d);return}
-  arr.forEach((t,i)=>{const r=document.createElement('div');r.className='srrow';
-    const tx=document.createElement('button');tx.type='button';tx.className='srt';tx.textContent=t;tx.title='মেসেজ বক্সে বসান';
-    tx.onclick=()=>{const inp=$('#txt');inp.value=t;inp.oninput();inp.dispatchEvent(new Event('input'));$('#srp').classList.add('hide');inp.focus()};
-    const sd=document.createElement('button');sd.type='button';sd.className='srb pu';sd.title='এখনই পাঠান';sd.setAttribute('aria-label','এখনই পাঠান');
-    sd.innerHTML='<svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>';
-    sd.onclick=()=>{if(!cur||!isFriend(cur.u)){toast('ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হলেই মেসেজ পাঠানো যাবে');return}send({text:t}).then(()=>$('#srp').classList.add('hide')).catch(()=>alert('মেসেজ পাঠানো যায়নি'))};
-    const del=document.createElement('button');del.type='button';del.className='srb';del.textContent='✕';del.title='মুছুন';del.setAttribute('aria-label','মুছুন');
-    del.onclick=()=>{priv.sr=cleanSR(priv.sr).filter((_,j)=>j!==i);savePriv();drawSR();toast('সেভ করা রিপ্লাই মুছে ফেলা হয়েছে')};
-    r.append(tx,sd,del);l.appendChild(r)})}
-$('#qsr').onclick=()=>{const p=$('#srp');p.classList.toggle('hide');if(!p.classList.contains('hide')){$('#ep').classList.add('hide');drawSR()}};
-$('#srsave').onclick=()=>{const t=$('#txt').value.trim().slice(0,500);if(!t){toast('আগে মেসেজ বক্সে কিছু লিখুন');$('#txt').focus();return}
-  if(cleanSR(priv.sr).includes(t)){toast('এই রিপ্লাইটা আগেই সেভ করা আছে');return}
-  priv.sr=cleanSR([t,...cleanSR(priv.sr)]);savePriv();drawSR();toast('রিপ্লাই সেভ হয়েছে')};
 const ALLEM=Object.values(EM).join(' ').split(' ').filter(Boolean);
 
 /* ---- ইমোজি পিকার (+ বাটন) ---- */
