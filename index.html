@@ -628,7 +628,7 @@ body #chat .hd{background:linear-gradient(180deg,rgba(0,0,0,.48),rgba(0,0,0,.20)
 <div id="rd" class="scrm hide" style="z-index:31"><div class="setc g"><h3 id="rdt"></h3><small id="rdd" style="opacity:.75"></small><div id="rdl"></div></div></div>
 <div id="ed" class="scrm hide" style="z-index:31"><div class="setc g"><h3 id="edt"></h3><input id="edi" autocomplete="off" maxlength="128" aria-label="সম্পাদনা"><div id="edm" style="font-size:13px;min-height:16px;color:#ffb4c0"></div><div class="line" style="justify-content:flex-end"><button id="edc" class="gb">বাতিল</button><button id="eds" class="gb">সেভ</button></div></div></div>
 <div id="ex" class="scrm hide" style="z-index:31"><div class="setc g"><h3>কাকে বাদ দেবেন?</h3><small style="opacity:.75">যাদের টিক দেবেন তারা দেখতে পাবে না</small><div id="exl"></div><div class="line" style="justify-content:flex-end"><button id="exc" class="gb">বাতিল</button><button id="exs" class="gb">সেভ</button></div></div></div>
-<div id="crop" class="hide" role="dialog" aria-modal="true" aria-label="ছবি ক্রপ করুন"><h3 id="cro_t">ছবি ক্রপ করুন</h3><div id="crstage"><canvas id="crcv"></canvas></div><small>ছবিটা টেনে সরান, দুই আঙুলে বা স্লাইডারে জুম করুন</small><input id="crzoom" type="range" min="1" max="4" step="0.01" value="1" aria-label="জুম"><div class="crbtns"><button id="cro_ok" type="button">ক্রপ করে সেভ করুন</button><button id="cro_cancel" type="button">বাতিল</button></div></div>
+<div id="crop" class="hide" role="dialog" aria-modal="true" aria-label="ছবি ক্রপ করুন"><h3 id="cro_t">ছবি ক্রপ করুন</h3><div id="crstage"><canvas id="crcv"></canvas></div><small>ছবিটা টেনে সরান, দুই আঙুলে বা স্লাইডারে জুম করুন</small><input id="crzoom" type="range" min="1" max="12" step="0.01" value="1" aria-label="জুম"><div class="crbtns"><button id="cro_ok" type="button">ক্রপ করে সেভ করুন</button><button id="cro_cancel" type="button">বাতিল</button></div></div>
 <div id="vp" class="pg hide" style="z-index:60;background:#030816"></div>
 <div id="thl" class="pg hide"></div>
 <div id="ct" class="pg hide"></div>
@@ -1044,8 +1044,17 @@ $('#gal').onclick=()=>$('#pick').click();$('#camb').onclick=()=>$('#snap').click
 
 /* ---------- সেটিংস: প্রোফাইল ছবি, ইউজারনেম, পাসওয়ার্ড, ওয়ালপেপার ---------- */
 const shrink=(f,max,q)=>new Promise((r,j)=>{if(!validImgFile(f))return j(new Error('invalid_image'));const url=URL.createObjectURL(f),i=new Image();i.onload=()=>{URL.revokeObjectURL(url);if(!i.width||!i.height||i.width>12000||i.height>12000||i.width*i.height>40000000)return j(new Error('image_too_large'));const k=Math.min(1,max/Math.max(i.width||1,i.height||1)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));c.getContext('2d').drawImage(i,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',q);c.width=c.height=0;r(u)};i.onerror=()=>{URL.revokeObjectURL(url);j(new Error('image_load_failed'))};i.src=url});
-const shrinkHQ=(f,{ratio,maxW,cap,crop})=>new Promise((r,j)=>{if(!f||!f.size||f.size>25*1024*1024||!/^image\//.test(f.type||'image/'))return j(new Error('invalid_image'));const done=i=>{const iw=i.width||i.naturalWidth,ih=i.height||i.naturalHeight;if(!iw||!ih||iw>16000||ih>16000||iw*ih>60000000)return j(new Error('image_too_large'));let cw,ch,sx,sy;if(crop&&crop.cw>0&&crop.ch>0){cw=Math.min(iw,crop.cw);ch=Math.min(ih,crop.ch);sx=Math.max(0,Math.min(iw-cw,crop.sx));sy=Math.max(0,Math.min(ih-ch,crop.sy))}else{cw=iw;ch=iw/ratio;if(ch>ih){ch=ih;cw=ch*ratio}sx=(iw-cw)/2;sy=Math.max(0,(ih-ch)*.28)}let w=Math.min(maxW,Math.round(cw));const enc=(c,q)=>{let u='';try{u=c.toDataURL('image/webp',q)}catch(e){}if(!u.startsWith('data:image/webp')||u.length>cap){const v=c.toDataURL('image/jpeg',q);if(!u.startsWith('data:image/webp')||v.length<u.length)u=v}return u};while(w>=256){const h=Math.max(1,Math.round(w/ratio)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#14142b';x.fillRect(0,0,w,h);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(i,sx,sy,cw,ch,0,0,w,h);for(const q of [.94,.92,.90,.87,.84,.80,.76,.72,.68,.64,.60]){const u=enc(c,q);if(u.length<=cap&&safeImg(u,cap)){c.width=c.height=0;if(i.close)i.close();r(u);return}}c.width=c.height=0;w=Math.round(w*.88)}if(i.close)i.close();j(new Error('too_big'))};if(window.createImageBitmap){createImageBitmap(f,{imageOrientation:'from-image'}).then(done).catch(()=>{const url=URL.createObjectURL(f),i=new Image();i.onload=()=>{URL.revokeObjectURL(url);done(i)};i.onerror=()=>{URL.revokeObjectURL(url);j(new Error('image_load_failed'))};i.src=url})}else{const url=URL.createObjectURL(f),i=new Image();i.onload=()=>{URL.revokeObjectURL(url);done(i)};i.onerror=()=>{URL.revokeObjectURL(url);j(new Error('image_load_failed'))};i.src=url}});
-const pickFile=cb=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.className='fhid';const rm=()=>setTimeout(()=>i.remove(),1000);i.onchange=()=>{if(i.files[0])cb(i.files[0]);rm()};document.body.appendChild(i);i.click()};
+const PIC_MAX_BYTES=100*1024*1024;
+const decodePic=f=>new Promise((r,j)=>{if(!f||!f.size||f.size>PIC_MAX_BYTES||!/^image\//.test(f.type||'image/'))return j(new Error('invalid_image'));
+ const viaImg=()=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);(i.naturalWidth&&i.naturalHeight)?r(i):j(new Error('image_load_failed'))};i.onerror=()=>{URL.revokeObjectURL(u);j(new Error('image_load_failed'))};i.src=u};
+ if(!window.createImageBitmap)return viaImg();
+ createImageBitmap(f,{imageOrientation:'from-image'}).then(async i=>{const w=i.width,h=i.height;if(!w||!h){if(i.close)i.close();return j(new Error('image_load_failed'))}
+  /* খুব বড় ছবি (প্যানোরামা/হাই-রেজ) ক্রপের জন্য নিরাপদ সাইজে নামিয়ে আনা হয়,
+     অনুপাত একই থাকে; shrinkHQ-ও একই decode ব্যবহার করে বলে ক্রপ কো-অর্ডিনেট মেলে */
+  if(w>8192||h>8192||w*h>40000000){const k=Math.min(8192/w,8192/h,Math.sqrt(40000000/(w*h)));try{const b=await createImageBitmap(f,{imageOrientation:'from-image',resizeWidth:Math.max(1,Math.round(w*k)),resizeHeight:Math.max(1,Math.round(h*k)),resizeQuality:'high'});if(i.close)i.close();return r(b)}catch(e){}}
+  r(i)}).catch(viaImg)});
+const shrinkHQ=(f,{ratio,maxW,cap,crop})=>new Promise((r,j)=>{const done=i=>{const iw=i.width||i.naturalWidth,ih=i.height||i.naturalHeight;if(!iw||!ih)return j(new Error('image_load_failed'));let cw,ch,sx,sy;if(crop&&crop.cw>0&&crop.ch>0){cw=Math.min(iw,crop.cw);ch=Math.min(ih,crop.ch);sx=Math.max(0,Math.min(iw-cw,crop.sx));sy=Math.max(0,Math.min(ih-ch,crop.sy))}else{cw=iw;ch=iw/ratio;if(ch>ih){ch=ih;cw=ch*ratio}sx=(iw-cw)/2;sy=Math.max(0,(ih-ch)*.28)}let w=Math.min(maxW,Math.max(Math.round(cw),Math.min(maxW,512)));/* ছোট ছবি মসৃণভাবে বড় করে আউটপুট, যাতে প্রোফাইলে ঝাপসা-ভাঙা না লাগে */const enc=(c,q)=>{let u='';try{u=c.toDataURL('image/webp',q)}catch(e){}if(!u.startsWith('data:image/webp')||u.length>cap){const v=c.toDataURL('image/jpeg',q);if(!u.startsWith('data:image/webp')||v.length<u.length)u=v}return u};while(w>=64){const h=Math.max(1,Math.round(w/ratio)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#14142b';x.fillRect(0,0,w,h);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(i,sx,sy,cw,ch,0,0,w,h);for(const q of [.94,.92,.90,.87,.84,.80,.76,.72,.68,.64,.60]){const u=enc(c,q);if(u.length<=cap&&safeImg(u,cap)){c.width=c.height=0;if(i.close)i.close();r(u);return}}c.width=c.height=0;w=Math.round(w*.88)}if(i.close)i.close();j(new Error('too_big'))};decodePic(f).then(done).catch(j)});
+const pickFile=cb=>{const i=document.createElement('input');i.type='file';i.accept='image/*,.heic,.heif';i.className='fhid';const rm=()=>setTimeout(()=>i.remove(),1000);i.onchange=()=>{if(i.files[0])cb(i.files[0]);rm()};document.body.appendChild(i);i.click()};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{alert('সংরক্ষণ করা যায়নি। ছোট ছবি দিয়ে আবার চেষ্টা করুন')}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
 function clearLocalUserData(){try{const exact=new Set(['hid','blkd','delat','arch','mute','mutet','pin','cstar','unr','sreplies','nseen','nsn']);Object.keys(localStorage).forEach(k=>{if(exact.has(k)||k.startsWith('dr_')||k.startsWith('cs_'))localStorage.removeItem(k)})}catch(e){}}
 async function safeSignOut(){clearLocalUserData();await signOut(auth)}
@@ -1103,11 +1112,7 @@ applyWP();
 const PIC={cover:{ratio:820/312,maxW:2048,cap:520000,label:'কভার ছবি'},photo:{ratio:1,maxW:1024,cap:240000,label:'প্রোফাইল ছবি'}};
 /* ---- ছবি ক্রপ: টেনে সরানো + পিঞ্চ/স্লাইডার জুম, ফ্রেম কভার 820:312 / প্রোফাইল গোল ---- */
 let CR=null;
-const loadPicFile=f=>new Promise((r,j)=>{
-  if(!f||!f.size||f.size>25*1024*1024||!/^image\//.test(f.type||'image/'))return j(new Error('invalid_image'));
-  const chk=i=>{const w=i.width||i.naturalWidth,h=i.height||i.naturalHeight;if(!w||!h||w>16000||h>16000||w*h>60000000){if(i.close)i.close();j(new Error('image_too_large'))}else r(i)};
-  if(window.createImageBitmap){createImageBitmap(f,{imageOrientation:'from-image'}).then(chk).catch(()=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);chk(i)};i.onerror=()=>{URL.revokeObjectURL(u);j(new Error('image_load_failed'))};i.src=u})}
-  else{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);chk(i)};i.onerror=()=>{URL.revokeObjectURL(u);j(new Error('image_load_failed'))};i.src=u}});
+const loadPicFile=decodePic;
 function crDraw(){if(!CR)return;const{cv,img,fw,fh,zoom}=CR;const dpr=Math.min(2,window.devicePixelRatio||1);
   if(cv.width!==Math.round(fw*dpr)){cv.width=Math.round(fw*dpr);cv.height=Math.round(fh*dpr)}
   const iw=img.width||img.naturalWidth,ih=img.height||img.naturalHeight;
@@ -1117,7 +1122,7 @@ function crDraw(){if(!CR)return;const{cv,img,fw,fh,zoom}=CR;const dpr=Math.min(2
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(img,CR.x,CR.y,dw,dh)}
 function crClose(){if(CR&&CR.img&&CR.img.close)CR.img.close();CR=null;$('#crop').classList.add('hide')}
 async function openCrop(field,f){const cfg=PIC[field];
-  let img;try{img=await loadPicFile(f)}catch(e){toast(e&&e.message==='invalid_image'?'ছবি বেছে নিন (সর্বোচ্চ ২৫ MB)':e&&e.message==='image_load_failed'?'এই ছবিটা এই ফোনে খোলা যাচ্ছে না। JPG/PNG ছবি দিন':'ছবিটা তৈরি করা যায়নি। অন্য ছবি দিয়ে চেষ্টা করুন');return}
+  let img;try{img=await loadPicFile(f)}catch(e){toast(e&&e.message==='invalid_image'?'ছবি বেছে নিন (সর্বোচ্চ ১০০ MB)':e&&e.message==='image_load_failed'?'এই ছবিটা এই ফোনে খোলা যাচ্ছে না। JPG/PNG ছবি দিন':'ছবিটা তৈরি করা যায়নি। অন্য ছবি দিয়ে চেষ্টা করুন');return}
   const iw=img.width||img.naturalWidth,ih=img.height||img.naturalHeight;
   const maxW=Math.min(window.innerWidth-36,560),maxH=window.innerHeight*.58;
   let fw=maxW,fh=fw/cfg.ratio;if(fh>maxH){fh=maxH;fw=fh*cfg.ratio}
@@ -1130,12 +1135,12 @@ async function openCrop(field,f){const cfg=PIC[field];
 (()=>{const st=$('#crstage');
   st.addEventListener('pointerdown',e=>{if(!CR)return;st.setPointerCapture(e.pointerId);CR.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(CR.ptrs.size===2){const[a,b]=[...CR.ptrs.values()];CR.pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
   st.addEventListener('pointermove',e=>{if(!CR||!CR.ptrs.has(e.pointerId))return;const p=CR.ptrs.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
-    if(CR.ptrs.size===2){const[a,b]=[...CR.ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(CR.pinch>0){const z=Math.max(1,Math.min(4,CR.zoom*d/CR.pinch));crZoom(z)}CR.pinch=d}
+    if(CR.ptrs.size===2){const[a,b]=[...CR.ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(CR.pinch>0){const z=Math.max(1,Math.min(12,CR.zoom*d/CR.pinch));crZoom(z)}CR.pinch=d}
     else{CR.x+=dx;CR.y+=dy;crDraw()}});
   const up=e=>{if(CR){CR.ptrs.delete(e.pointerId);CR.pinch=0}};
   st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
   st.addEventListener('wheel',e=>{if(!CR)return;e.preventDefault();crZoom(CR.zoom*(e.deltaY<0?1.08:.93))},{passive:false});
-  function crZoom(z){if(!CR)return;z=Math.max(1,Math.min(4,z));const iw=CR.img.width||CR.img.naturalWidth,ih=CR.img.height||CR.img.naturalHeight;
+  function crZoom(z){if(!CR)return;z=Math.max(1,Math.min(12,z));const iw=CR.img.width||CR.img.naturalWidth,ih=CR.img.height||CR.img.naturalHeight;
     const base=Math.max(CR.fw/iw,CR.fh/ih),old=base*CR.zoom,nw=base*z;
     CR.x=CR.fw/2-(CR.fw/2-CR.x)*nw/old;CR.y=CR.fh/2-(CR.fh/2-CR.y)*nw/old;CR.zoom=z;$('#crzoom').value=z;crDraw()}
   $('#crzoom').addEventListener('input',e=>crZoom(+e.target.value));
