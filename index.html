@@ -425,6 +425,31 @@ button{cursor:pointer}
 #prof .sg{border-radius:22px;box-shadow:0 12px 30px rgba(0,0,0,.32)}
 @media (max-width:420px){.pav{width:148px;height:148px;margin-top:-74px}#prof .pav{margin-top:-74px}#mav,#vpav{width:148px!important;height:148px!important}#vpav{margin-top:-74px}.phinfo h2{font-size:24px}}
 @media (min-width:900px){.cov{max-height:380px}.pav{width:184px;height:184px;margin-top:-92px}#prof .pav{margin-top:-92px}#mav,#vpav{width:184px!important;height:184px!important}#vpav{margin-top:-92px}.phinfo h2{font-size:32px}}
+
+/* ===== প্রোফাইল হেডার: রেফারেন্স স্টাইল (নাম বাঁয়ে, ছবি ডানে) ===== */
+.phd{position:relative;margin:0 -12px 58px}
+.phd .cov{aspect-ratio:820/360;border-radius:0 0 26px 26px}
+.phd .cov::after{background:linear-gradient(180deg,rgba(5,8,22,.28),transparent 34%,rgba(5,8,22,.18) 58%,rgba(5,8,22,.88))}
+#mcov{margin:0}
+.phd .phinfo{position:absolute;left:18px;bottom:16px;right:158px;z-index:3;text-align:left;padding:0;color:#fff}
+.phd .phinfo h2{justify-content:flex-start;font-size:clamp(25px,7vw,34px);font-weight:850;line-height:1.12;text-shadow:0 2px 14px rgba(0,0,0,.75);word-break:break-word}
+.phd .phinfo .phu{opacity:.88;font-size:15px;margin-top:4px;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+.phd .pav{position:absolute;right:16px;bottom:-52px;width:128px;height:128px;margin:0;z-index:4}
+#mav{width:128px!important;height:128px!important}
+.cov button{bottom:auto;top:12px;right:12px}
+.pha{text-align:left;padding:0 6px 12px;max-width:calc(100% - 132px);min-height:20px;opacity:.92;font-size:15px;line-height:1.5;word-break:break-word}
+.pihd,.vphd{margin:0 0 58px;width:100%}
+.pihd .cov,.vphd .cov{border-radius:0 0 26px 26px}
+#piav{position:absolute;right:16px;bottom:-46px;width:112px!important;height:112px!important;margin:0;z-index:4}
+#vpav{position:absolute;right:16px;bottom:-52px;width:128px!important;height:128px!important;margin:0;z-index:4}
+#piab{align-self:stretch;text-align:left;padding:0 18px 8px;max-width:calc(100% - 124px);line-height:1.5;word-break:break-word}
+.vphd .pgh{position:absolute;top:0;left:0;z-index:5;padding:calc(8px + env(safe-area-inset-top,0)) 8px 8px}
+.vphd .pgh .ic{background:rgba(5,8,22,.45);border-radius:50%;backdrop-filter:blur(6px)}
+.vpc{justify-items:start;text-align:left;padding:0 18px 30px}
+.vpc .vpa{max-width:calc(100% - 132px);min-height:20px}
+.vpc .vpbt{justify-self:center}
+@media (max-width:420px){.phd .phinfo{right:142px;left:14px}.phd .pav{width:116px;height:116px;bottom:-48px;right:12px}#mav,#vpav{width:116px!important;height:116px!important}#vpav{bottom:-48px;right:12px}#piav{width:104px!important;height:104px!important;bottom:-42px;right:12px}.pha{max-width:calc(100% - 118px)}.vpc .vpa{max-width:calc(100% - 118px)}}
+@media (min-width:900px){.phd .cov{max-height:400px}.phd .phinfo{right:188px;left:22px;bottom:20px}.phd .phinfo h2{font-size:36px}.phd .pav{width:152px;height:152px;bottom:-60px;right:20px}#mav,#vpav{width:152px!important;height:152px!important}#vpav{bottom:-60px;right:20px}#piav{width:128px!important;height:128px!important;bottom:-52px;right:20px}.phd{margin-bottom:66px}.pha{max-width:calc(100% - 156px)}}
 </style>
 </head>
 <body>
@@ -466,9 +491,10 @@ button{cursor:pointer}
   <div class="srch hide" id="srch"><input id="find" class="g" placeholder="নাম বা @ইউজারনেম দিয়ে খুঁজুন" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="80" autocomplete="off" aria-label="নাম বা ইউজারনেম দিয়ে খুঁজুন"></div>
   <div id="list" class="pane"></div>
   <div id="prof" class="pane hide">
-    <div id="mcov" class="cov"><button id="scover" type="button">কভার ছবি বদলান</button></div>
-    <div class="pav"><div class="av" id="mav" style="width:132px;height:132px;font-size:52px"></div><button id="sphoto" class="cam" aria-label="ছবি বদলান"><svg class="ico" viewBox="0 0 24 24"><path d="M5 7h1a2 2 0 0 0 2-2a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2M9 13a3 3 0 1 0 6 0a3 3 0 0 0-6 0"/></svg></button></div>
-    <div class="phinfo"><h2 id="ph_n"></h2><div class="phu" id="ph_u"></div><div class="pha" id="ph_a"></div></div>
+    <div class="phd"><div id="mcov" class="cov"><button id="scover" type="button">কভার ছবি বদলান</button></div>
+    <div class="phinfo"><h2 id="ph_n"></h2><div class="phu" id="ph_u"></div></div>
+    <div class="pav"><div class="av" id="mav" style="width:132px;height:132px;font-size:52px"></div><button id="sphoto" class="cam" aria-label="ছবি বদলান"><svg class="ico" viewBox="0 0 24 24"><path d="M5 7h1a2 2 0 0 0 2-2a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2M9 13a3 3 0 1 0 6 0a3 3 0 0 0-6 0"/></svg></button></div></div>
+    <div class="pha" id="ph_a"></div>
     <div class="sg g"><button id="pr_n" class="sr pr"><svg class="ico" viewBox="0 0 24 24"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg><span class="tt"><small>নাম</small><b id="pv_n"></b></span><svg class="ico" viewBox="0 0 24 24"><path d="M4 20h4L18.5 9.5a2.828 2.828 0 1 0-4-4L4 16zM13.5 6.5l4 4"/></svg></button><button id="pr_a" class="sr pr"><svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 9h.01M11 12h1v4h1"/></svg><span class="tt"><small>আমার সম্পর্কে</small><b id="pv_a"></b></span><svg class="ico" viewBox="0 0 24 24"><path d="M4 20h4L18.5 9.5a2.828 2.828 0 1 0-4-4L4 16zM13.5 6.5l4 4"/></svg></button><button id="pr_u" class="sr pr"><svg class="ico" viewBox="0 0 24 24"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 0 0-8 0M16 12v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-5.5 8.28"/></svg><span class="tt"><small>ইউজারনেম</small><b id="pv_u"></b></span><svg class="ico" viewBox="0 0 24 24"><path d="M4 20h4L18.5 9.5a2.828 2.828 0 1 0-4-4L4 16zM13.5 6.5l4 4"/></svg></button></div>
   </div>
   <div id="notif" class="pane hide"><div id="nlist"></div></div>
@@ -516,7 +542,7 @@ button{cursor:pointer}
 </section>
 </div>
 
-<div id="pi" class="scrm hide"><div class="setc"><div class="ipt"><button id="pib" class="ic dk" aria-label="ফিরে যান"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M5 12l6 6M5 12l6-6"/></svg></button></div><div id="picov" class="cov picov"></div><div class="av" id="piav" style="width:110px;height:110px;font-size:42px"></div><b class="sh" id="pin" style="font-size:22px"></b><span class="sh" id="piu" style="opacity:.75"></span><span class="sh pab" id="piab"></span><div id="pix"></div></div></div>
+<div id="pi" class="scrm hide"><div class="setc"><div class="ipt"><button id="pib" class="ic dk" aria-label="ফিরে যান"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M5 12l6 6M5 12l6-6"/></svg></button></div><div class="phd pihd"><div id="picov" class="cov picov"></div><div class="phinfo"><h2 class="sh" id="pin"></h2><div class="phu sh" id="piu"></div></div><div class="av" id="piav" style="width:110px;height:110px;font-size:42px"></div></div><span class="sh pab" id="piab"></span><div id="pix"></div></div></div>
 
 <div id="vw" class="hide"><button id="vx" type="button" aria-label="বন্ধ করুন">✕</button><div id="vws"><img id="vwi" alt=""></div></div>
 <div id="ms" class="hide"><div id="mst"><button id="msx" type="button" aria-label="বন্ধ করুন" class="ic dk"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M5 12l6 6M5 12l6-6"/></svg></button><span class="grow"></span><button id="mrp" type="button" aria-label="রিপ্লাই" class="ic dk"><svg class="ico" viewBox="0 0 24 24"><path d="M9 14l-4-4l4-4M5 10h11a4 4 0 1 1 0 8h-1"/></svg></button><button id="mcp" type="button" aria-label="কপি" class="ic dk"><svg class="ico" viewBox="0 0 24 24"><path d="M7 9.667A2.667 2.667 0 0 1 9.667 7h8.666A2.667 2.667 0 0 1 21 9.667v8.666A2.667 2.667 0 0 1 18.333 21H9.667A2.667 2.667 0 0 1 7 18.333zM4.012 16.737A2.005 2.005 0 0 1 3 15V5c0-1.1.9-2 2-2h10c.75 0 1.158.385 1.5 1"/></svg></button><button id="mfw" type="button" aria-label="ফরওয়ার্ড" class="ic dk"><svg class="ico" viewBox="0 0 24 24"><path d="M15 14l4-4l-4-4M19 10H8a4 4 0 1 0 0 8h1"/></svg></button><button id="mdl" type="button" aria-label="মুছুন" class="ic dk"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg></button><button id="mmo" type="button" aria-label="আরও অপশন" class="ic dk"><svg class="ico" viewBox="0 0 24 24"><path d="M11 5a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 19a1 1 0 1 0 2 0a1 1 0 1 0-2 0"/></svg></button></div><div id="mid"><div id="msr"></div><div id="mpv"></div></div><div id="mmn" class="hide"></div></div>
@@ -1763,7 +1789,7 @@ function openPreview(start){
 /* ---- অন্যের প্রোফাইল (শুধু দেখা) ---- */
 function openVP(u0){
   const u=users[u0.uid]||u0,v=$('#vp'),ph=vis(u,'photo')&&u.photo;
-  v.innerHTML='<div id="vpcov" class="cov vpcov"></div><div class="pgh"><button id="vpb" class="ic" aria-label="ফিরে যান">'+SV('arrowl')+'</button></div><div class="vpc"><div class="av" id="vpav" style="width:150px;height:150px;font-size:58px"></div><b class="sh" id="vpn"></b><span class="sh" id="vpu" style="opacity:.75"></span><div class="vpa sh" id="vpa"></div><div class="vps sh" id="vps"></div><div class="vpbt"><button id="vpm"><i>'+SV('chat')+'</i><span>মেসেজ</span></button><button id="vpc1"><i>'+SV('phone')+'</i><span>ভয়েস কল</span></button><button id="vpc2"><i>'+SV('video')+'</i><span>ভিডিও কল</span></button></div></div>';
+  v.innerHTML='<div class="phd vphd"><div id="vpcov" class="cov vpcov"></div><div class="pgh"><button id="vpb" class="ic" aria-label="ফিরে যান">'+SV('arrowl')+'</button></div><div class="phinfo"><h2 class="sh" id="vpn"></h2><div class="phu sh" id="vpu"></div></div><div class="av" id="vpav" style="width:150px;height:150px;font-size:58px"></div></div><div class="vpc"><div class="vpa sh" id="vpa"></div><div class="vps sh" id="vps"></div><div class="vpbt"><button id="vpm"><i>'+SV('chat')+'</i><span>মেসেজ</span></button><button id="vpc1"><i>'+SV('phone')+'</i><span>ভয়েস কল</span></button><button id="vpc2"><i>'+SV('video')+'</i><span>ভিডিও কল</span></button></div></div>';
   paintCover($('#vpcov'),u);$('#vpcov').onclick=()=>u.cover&&vis(u,'photo')&&viewer(u.cover);setAv($('#vpav'),u);$('#vpav').onclick=()=>ph&&viewer(u.photo);
   $('#vpn').textContent=u.name||u.username;if(u.verified)$('#vpn').insertAdjacentHTML('beforeend',TICK);
   $('#vpu').textContent='@'+u.username;$('#vpa').textContent=vis(u,'about')?(u.about||''):'';$('#vps').textContent=stat(u);
