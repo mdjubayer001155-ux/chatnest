@@ -466,6 +466,13 @@ button{cursor:pointer}
 .vpbt button:disabled{opacity:.55;cursor:default}
 @media (max-width:420px){.srpvinfo{right:108px;left:13px}.srpvav{width:88px!important;height:88px!important;bottom:-34px;right:11px}.srpvh{margin-bottom:38px}.srpvbio{max-width:calc(100% - 92px)}}
 @media (min-width:900px){.srpv{max-width:560px}.srpv .srpvcov{max-height:340px}.srpvav{width:118px!important;height:118px!important;bottom:-44px;right:18px}.srpvh{margin-bottom:48px}.srpvinfo{right:146px;left:20px}.srpvbio{max-width:calc(100% - 124px)}}
+
+/* ===== অনুমোদিত প্রোফাইল: নাম এক লাইনে, ইউজারনেম নিচে, বায়ো রেফারেন্স স্টাইলে ===== */
+.phd .phinfo h2,.srpvinfo h3{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.phd .phinfo h2 .tk,.srpvinfo h3 .tk{flex:0 0 auto}
+.srpvinfo h3{display:flex;align-items:center;gap:6px}
+.phd .phinfo .phu,.srpvu{color:rgba(255,255,255,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pha,#piab,.vpc .vpa,.srpvbio{white-space:pre-line;text-align:left;color:rgba(255,255,255,.96);font-size:15.5px;font-weight:550;line-height:1.55;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -785,7 +792,7 @@ function searchPreview(u){
   c.querySelector('.srpvu').textContent='@'+u.username;
   c.querySelector('.srpvbio').textContent=vis(u,'about')?(u.about||''):'';
   c.querySelector('.srpvst').textContent=u.uid===me.uid?'এটা আপনার নিজের আইডি':stat(u);
-  pvAction(u,c.querySelector('.srpvbtn'));
+  pvAction(u,c.querySelector('.srpvbtn'));requestAnimationFrame(fitNames);
   c.onclick=()=>{if(u.uid!==me.uid)openVP(u)};
   return c;
 }
@@ -942,19 +949,24 @@ const applyWP=async()=>{let v=ls.get('wp');if(v&&v.startsWith('b:')){const i=+v.
   else{const cs=(v.match(/#[0-9a-f]{6}/gi)||['#6c5dff']).map(h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)));c=[0,1,2].map(i=>cs.reduce((a,x)=>a+x[i],0)/cs.length)}
   paint(c)};
 function paintCover(el,u){if(!el)return;const c=u&&(!me||u.uid===me.uid||vis(u,'photo'))&&u.cover;el.style.backgroundImage=safeImg(c,600000)?'url("'+c+'")':'';el.style.backgroundSize='cover';el.style.backgroundPosition='center 35%'}
+
+/* নাম সবসময় এক লাইনে: জায়গা অনুযায়ী ফন্ট ছোট হয়, খুব লম্বা হলে শেষে … */
+function fitNames(){document.querySelectorAll('.phd .phinfo h2,.srpvinfo h3').forEach(el=>{if(!el.clientWidth)return;el.style.fontSize='';let s=parseFloat(getComputedStyle(el).fontSize)||28;while(el.scrollWidth>el.clientWidth+1&&s>13){s-=.5;el.style.fontSize=s+'px'}})}
+addEventListener('resize',()=>requestAnimationFrame(fitNames));
 function paintMe(){
   if(!(window.__pend&&window.__pend.field==='cover'))paintCover($('#mcov'),me);
   $('#pv_n').textContent=me.name||me.username;if(me.verified)$('#pv_n').insertAdjacentHTML('beforeend',TICK);
   $('#pv_u').textContent='@'+me.username;$('#pv_a').textContent=me.about||'—';
   const hn=$('#ph_n');if(hn){hn.textContent=me.name||me.username;if(me.verified)hn.insertAdjacentHTML('beforeend',TICK);$('#ph_u').textContent='@'+me.username;$('#ph_a').textContent=me.about||''}
   if(!(window.__pend&&window.__pend.field==='photo'))setAv($('#mav'),me);
-  gate();try{syncSet()}catch(e){}
+  gate();try{syncSet()}catch(e){}requestAnimationFrame(fitNames)
 }
 const TT={list:'ChatNest',prof:'প্রোফাইল',notif:'নোটিফিকেশন',sett:'সেটিংস'};
 function tabTo(t){
   ['list','prof','notif','sett'].forEach(k=>$('#'+k).classList.toggle('hide',k!==t));
   document.querySelectorAll('.tab button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   {const m=$('#mname');m.textContent=TT[t];if(t==='list'){const i=document.createElement('img');i.src=window.__LOGO;i.className='lgo';m.prepend(i)}}
+  if(t==='prof')requestAnimationFrame(fitNames);
   $('#sbtn').classList.toggle('hide',t!=='list');if(t!=='list')$('#srch').classList.add('hide');else if($('#find').value)$('#srch').classList.remove('hide');
   if(t==='notif'){try{drawNotifs()}catch(e){}setTimeout(()=>{if(!$('#notif').classList.contains('hide'))nSeen()},1500)}
 }
@@ -1280,7 +1292,7 @@ function openInfo(){
   if(!cur)return;
   const u=users[cur.u.uid]||cur.u,p=$('#pix'),uid=u.uid,R=()=>openInfo();
   paintCover($('#picov'),u);$('#picov').onclick=()=>u.cover&&vis(u,'photo')&&viewer(u.cover);setAv($('#piav'),u);$('#pin').textContent=u.name||u.username;if(u.verified)$('#pin').insertAdjacentHTML('beforeend',TICK);
-  $('#piu').textContent='@'+u.username+(stat(u)?' · '+stat(u):'');$('#piab').textContent=vis(u,'about')?(u.about||''):'';p.innerHTML='';
+  $('#piu').textContent='@'+u.username+(stat(u)?' · '+stat(u):'');$('#piab').textContent=vis(u,'about')?(u.about||''):'';requestAnimationFrame(fitNames);p.innerHTML='';
   const c=chatSet(cur.id);
   const ab=document.createElement('div');ab.className='iab';
   const AB=(ic,t,f)=>{const b=document.createElement('button');b.innerHTML='<i>'+ico(ic)+'</i><span>'+t+'</span>';b.onclick=f;ab.appendChild(b)};
@@ -1840,7 +1852,7 @@ function openVP(u0){
   const canCall=isConn(u)&&!inList('blkd',u.uid)&&!isBl(u)&&u.uid!==me.uid;
   $('#vpc1').style.display=canCall?'':'none';$('#vpc2').style.display=canCall?'':'none';
   $('#vpc1').onclick=()=>startCall('audio');$('#vpc2').onclick=()=>startCall('video');
-  v.classList.remove('hide')}
+  v.classList.remove('hide');requestAnimationFrame(fitNames)}
 
 /* ---- অ্যাপ লক (শুধু ইনস্টল করা অ্যাপে) ---- */
 const LKON=()=>sa&&!!ls.get('lkh');
