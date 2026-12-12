@@ -107,6 +107,30 @@ service cloud.firestore {
         && validPriv(data);
     }
 
+
+    // Self-update validation checks only the fields being changed, so a
+    // legacy document with an old/invalid untouched field cannot block
+    // saving a new profile/cover photo. Create still uses validSelfUser.
+    function validSelfChanged(data, changed) {
+      return (!('username' in changed) || validUsername(data.username))
+        && (!('photo' in changed) || data.photo == '' || safeImage(data.photo, 300000))
+        && (!('cover' in changed) || !('cover' in data) || data.cover == '' || safeImage(data.cover, 600000))
+        && (!('name' in changed) || !('name' in data) || (data.name is string && data.name.size() >= 1 && data.name.size() <= 30))
+        && (!('about' in changed) || !('about' in data) || (data.about is string && data.about.size() <= 60))
+        && (!('online' in changed) || !('online' in data) || data.online is bool)
+        && (!('lastActive' in changed) || !('lastActive' in data) || data.lastActive is int)
+        && (!('readOff' in changed) || !('readOff' in data) || data.readOff is bool)
+        && (!('hideSeen' in changed) || !('hideSeen' in data) || data.hideSeen is bool)
+        && (!('warnSeen' in changed) || !('warnSeen' in data) || data.warnSeen is int || (data.warnSeen is string && data.warnSeen.size() <= 64))
+        && (!('chatWith' in changed) || !('chatWith' in data) || (data.chatWith is list && data.chatWith.size() <= 500))
+        && (!('reads' in changed) || !('reads' in data) || (data.reads is map && data.reads.size() <= 500))
+        && (!('typing' in changed) || !('typing' in data) || (data.typing is map && data.typing.size() <= 100))
+        && (!('rx' in changed) || !('rx' in data) || (data.rx is map && data.rx.size() <= 1000))
+        && (!('pm' in changed) || !('pm' in data) || (data.pm is map && data.pm.size() <= 500))
+        && (!('privEx' in changed) || !('privEx' in data) || (data.privEx is map && data.privEx.keys().hasOnly(['seen', 'photo', 'about', 'status'])))
+        && (!('priv' in changed) || validPriv(data));
+    }
+
     function validAdminUser(data) {
       return (!('verified' in data) || data.verified is bool)
         && (!('blocked' in data) || data.blocked is bool)
@@ -199,9 +223,9 @@ service cloud.firestore {
              'reads', 'chatWith', 'typing', 'rx', 'pm', 'priv', 'privEx',
              'hideSeen', 'readOff', 'warnSeen'
            ])
-        && validSelfUser(request.resource.data)
+        && validSelfChanged(request.resource.data, request.resource.data.diff(resource.data).affectedKeys())
         && (
-          request.resource.data.username == resource.data.username
+          request.resource.data.get('username', '') == resource.data.get('username', '')
           || (
             existsAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username))
             && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == uid
