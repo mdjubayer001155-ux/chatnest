@@ -7,7 +7,7 @@
      itself once when a new worker takes control (see index.html).
    - Handles Web Push payloads IF a push sender is configured later.
    - Never caches Firebase/API traffic or user data. */
-const CACHE = 'chatnest-shell-v6';
+const CACHE = 'chatnest-shell-v7';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
