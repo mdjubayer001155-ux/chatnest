@@ -236,17 +236,20 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Per-user private state: messages deleted "for me" and chats deleted
-    // from this user's view. Only the owner can read or write it; it is not
-    // part of the public users/{uid} profile document.
+    // Per-user private state: messages deleted "for me", chats deleted
+    // from this user's view, and per-chat settings (cs: theme/wallpaper
+    // index and quick emoji per conversation). Only the owner can read or
+    // write it; it is not part of the public users/{uid} profile document.
     match /users/{uid}/private/state {
       allow get: if isSelf(uid);
       allow create, update: if isSelf(uid)
-        && request.resource.data.keys().hasOnly(['hid', 'delat'])
+        && request.resource.data.keys().hasOnly(['hid', 'delat', 'cs'])
         && (!('hid' in request.resource.data)
             || (request.resource.data.hid is map && request.resource.data.hid.size() <= 2000))
         && (!('delat' in request.resource.data)
-            || (request.resource.data.delat is map && request.resource.data.delat.size() <= 500));
+            || (request.resource.data.delat is map && request.resource.data.delat.size() <= 500))
+        && (!('cs' in request.resource.data)
+            || (request.resource.data.cs is map && request.resource.data.cs.size() <= 500));
       allow delete: if false;
     }
 
