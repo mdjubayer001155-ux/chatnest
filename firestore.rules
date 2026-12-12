@@ -253,6 +253,140 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Friend requests / friendships. Document id is the sorted uid pair
+    // (same id as the 1:1 chat), so a pair can only ever have one document:
+    //   friends/{a}_{b} { a, b, from, to, status, createdAt, updatedAt }
+    // status: pending | accepted | declined | cancelled | removed.
+    // Only the two involved users can read it; admins cannot.
+    // Messaging/calling require status == 'accepted', except grandfathered
+    // pre-existing chats (see legacyEngaged) which the client migrates to an
+    // accepted document on login.
+    function pairParts(pairId) {
+      return pairId.split('_');
+    }
+
+    function isPairParticipant(pairId) {
+      return signedIn()
+        && pairParts(pairId).size() == 2
+        && request.auth.uid in pairParts(pairId);
+    }
+
+    function otherPairUid(pairId) {
+      return pairParts(pairId)[0] == request.auth.uid
+        ? pairParts(pairId)[1]
+        : pairParts(pairId)[0];
+    }
+
+    function pairIdFor(x, y) {
+      return x < y ? x + '_' + y : y + '_' + x;
+    }
+
+    // Proof the OTHER user engaged with this chat before friend requests
+    // existed. These fields live in the other user's document, so the
+    // requester cannot forge them (adding someone to your own chatWith
+    // is not enough to bypass the friend gate).
+    function legacyEngaged(otherUid, chatId) {
+      return userExists(otherUid) && (
+        get(/databases/$(database)/documents/users/$(otherUid)).data.get('chatWith', []).hasAny([request.auth.uid])
+        || chatId in get(/databases/$(database)/documents/users/$(otherUid)).data.get('typing', {})
+        || chatId in get(/databases/$(database)/documents/users/$(otherUid)).data.get('reads', {})
+      );
+    }
+
+    function friendDoc(pairId) {
+      return get(/databases/$(database)/documents/friends/$(pairId)).data;
+    }
+
+    function canMessagePair(pairId, otherUid) {
+      return (
+          exists(/databases/$(database)/documents/friends/$(pairId))
+          && friendDoc(pairId).status == 'accepted'
+        )
+        || (
+          !exists(/databases/$(database)/documents/friends/$(pairId))
+          && legacyEngaged(otherUid, pairId)
+        );
+    }
+
+    function validFriendFields(data, pairId) {
+      return data.keys().hasOnly(['a', 'b', 'from', 'to', 'status', 'createdAt', 'updatedAt'])
+        && data.a == pairParts(pairId)[0]
+        && data.b == pairParts(pairId)[1]
+        && data.a < data.b
+        && data.from in [data.a, data.b]
+        && data.to in [data.a, data.b]
+        && data.from != data.to
+        && data.status in ['pending', 'accepted', 'declined', 'cancelled', 'removed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /friends/{pairId} {
+      allow get, list: if isPairParticipant(pairId)
+        && (resource.data.a == request.auth.uid || resource.data.b == request.auth.uid);
+
+      // Send a request, or create an accepted document when migrating a
+      // pre-existing chat (only with proof the other side engaged).
+      allow create: if isPairParticipant(pairId)
+        && validFriendFields(request.resource.data, pairId)
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to == otherPairUid(pairId)
+        && userExists(otherPairUid(pairId))
+        && !isBlocked(request.auth.uid)
+        && !isBlocked(otherPairUid(pairId))
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && (
+          request.resource.data.status == 'pending'
+          || (
+            request.resource.data.status == 'accepted'
+            && legacyEngaged(otherPairUid(pairId), pairId)
+          )
+        );
+
+      // Accept / decline: only the receiver, from pending.
+      allow update: if isPairParticipant(pairId)
+        && validFriendFields(request.resource.data, pairId)
+        && resource.data.status == 'pending'
+        && resource.data.to == request.auth.uid
+        && request.resource.data.status in ['accepted', 'declined']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && !isBlocked(request.auth.uid);
+
+      // Cancel my outgoing request.
+      allow update: if isPairParticipant(pairId)
+        && validFriendFields(request.resource.data, pairId)
+        && resource.data.status == 'pending'
+        && resource.data.from == request.auth.uid
+        && request.resource.data.status == 'cancelled'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time;
+
+      // Remove a friendship (either side). Status stays as 'removed' so
+      // the grandfather migration cannot silently recreate the friendship.
+      allow update: if isPairParticipant(pairId)
+        && validFriendFields(request.resource.data, pairId)
+        && resource.data.status == 'accepted'
+        && request.resource.data.status == 'removed'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time;
+
+      // Re-send a request after decline/cancel/removal (either side).
+      allow update: if isPairParticipant(pairId)
+        && validFriendFields(request.resource.data, pairId)
+        && resource.data.status in ['declined', 'cancelled', 'removed']
+        && request.resource.data.status == 'pending'
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to == otherPairUid(pairId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['from', 'to', 'status', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && !isBlocked(request.auth.uid)
+        && !isBlocked(otherPairUid(pairId));
+
+      allow delete: if false;
+    }
+
     function chatParts(chatId) {
       return chatId.split('_');
     }
@@ -311,6 +445,7 @@ service cloud.firestore {
       allow create: if isChatParticipant(chatId)
         && userExists(otherChatUid(chatId))
         && !isBlocked(request.auth.uid)
+        && canMessagePair(chatId, otherChatUid(chatId))
         && validNewMessage(request.resource.data);
 
       // Edit own text message.
@@ -415,6 +550,7 @@ service cloud.firestore {
         && request.resource.data.to is string
         && request.resource.data.to != request.auth.uid
         && userExists(request.resource.data.to)
+        && canMessagePair(pairIdFor(request.auth.uid, request.resource.data.to), request.resource.data.to)
         && request.resource.data.kind in ['audio', 'video']
         && request.resource.data.status == 'ringing'
         && approxNow(request.resource.data.at)

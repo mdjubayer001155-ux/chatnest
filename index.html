@@ -473,6 +473,13 @@ button{cursor:pointer}
 .srpvinfo h3{display:flex;align-items:center;gap:6px}
 .phd .phinfo .phu,.srpvu{color:rgba(255,255,255,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pha,#piab,.vpc .vpa,.srpvbio{white-space:pre-line;text-align:left;color:rgba(255,255,255,.96);font-size:15.5px;font-weight:550;line-height:1.55;overflow-wrap:anywhere}
+/* ফ্রেন্ড রিকোয়েস্ট + ভেরিফাইড টিক */
+.tk{flex:0 0 auto;width:1em;height:1em;vertical-align:-.12em}
+.srpvbtns{display:flex;gap:10px;margin:12px 16px 16px}.srpvbtns .srpvbtn{flex:1;width:auto;margin:0}
+.srpvbtn.alt{background:rgba(255,255,255,.14);box-shadow:none}
+.nt .frb{display:flex;gap:8px;margin-top:8px}.nt .frb button{border:0;border-radius:999px;padding:8px 16px;font:inherit;font-size:13.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,#ff3b5c,#6c5dff);cursor:pointer}
+.nt .frb button.alt{background:rgba(255,255,255,.16)}
+.frnote{padding:2px 16px 0;font-size:13px;opacity:.75}
 </style>
 </head>
 <body>
@@ -711,17 +718,18 @@ async function route(u){
   }
   me={uid:u.uid,...d.data()};
   paintMe();$('#find').value='';
-  show('#home');tabTo('list');pres(true);logEv('open');watchPriv();listUsers();watchNotice();watchNotifs();watchCalls();
+  show('#home');tabTo('list');pres(true);logEv('open');watchPriv();listUsers();watchFriends();watchNotice();watchNotifs();watchCalls();
 }
 onAuthStateChanged(auth,u=>{
-  unsubs.forEach(f=>f());unsubs=[];chatInfo={};watched={};seen={};priv={hid:{},delat:{},cs:{}};try{if(!cEnded)endCall(true,'ended');incHide()}catch(e){}if(msgUnsub)msgUnsub();msgUnsub=null;cur=null;
+  unsubs.forEach(f=>f());unsubs=[];chatInfo={};watched={};seen={};priv={hid:{},delat:{},cs:{}};fr={};frA={};frB={};frReady=false;frMig={};vpUid=null;try{if(!cEnded)endCall(true,'ended');incHide()}catch(e){}if(msgUnsub)msgUnsub();msgUnsub=null;cur=null;
   if(!u){me=null;if(reg)$('#toggle').onclick();$('#pw').value='';$('#spw').value='';show('#auth');return}
   if(claiming)return;
   route(u).catch(()=>{$('#aerr').textContent='অ্যাকাউন্ট লোড করা যায়নি। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন';show('#auth')});
 });
 
 /* ---------- অ্যাডমিন: লগ, ব্লক, সতর্কবার্তা (মেসেজের লেখা কখনো সেভ হয় না) ---------- */
-const TICK='<svg viewBox="0 0 24 24" style="width:1em;height:1em;vertical-align:-.12em;margin-left:4px"><path fill="#1d9bf0" d="M12 1l2.6 2 3.2-.2 1.2 3 2.8 1.6-.8 3.1.8 3.1-2.8 1.6-1.2 3-3.2-.2L12 23l-2.6-2-3.2.2-1.2-3L2.2 16.6l.8-3.1-.8-3.1L5 8.8l1.2-3 3.2.2z"/><path d="M7.6 12.4l3 3 5.8-6" fill="none" stroke="#fff" stroke-width="2.2"/></svg>';
+const TICK='<svg class="tk" viewBox="0 0 24 24" style="width:1em;height:1em;vertical-align:-.12em;margin-left:4px"><path fill="#1d9bf0" d="M12 1l2.6 2 3.2-.2 1.2 3 2.8 1.6-.8 3.1.8 3.1-2.8 1.6-1.2 3-3.2-.2L12 23l-2.6-2-3.2.2-1.2-3L2.2 16.6l.8-3.1-.8-3.1L5 8.8l1.2-3 3.2.2z"/><path d="M7.6 12.4l3 3 5.8-6" fill="none" stroke="#fff" stroke-width="2.2"/></svg>';
+const isVer=u=>!!u&&(u.verified===true||u.verified==='true'||u.verified===1);
 const isBl=u=>!!(u&&u.blocked&&(!u.blockedUntil||u.blockedUntil>Date.now()));
 function watchNotice(){unsubs.push(onSnapshot(query(collection(db,'notices'),orderBy('at','desc'),limit(1)),s=>{
   const n=s.docs.length&&s.docs[s.docs.length-1].data();if(!n||String(n.at)===localStorage.getItem('nseen'))return;
@@ -738,15 +746,15 @@ function gate(){
 $('#blkout').onclick=()=>safeSignOut();
 $('#wok').onclick=()=>{const a=me.warn&&me.warn.at;me.warnSeen=a;$('#wrn').classList.add('hide');updateDoc(doc(db,'users',me.uid),{warnSeen:a}).catch(()=>{})};
 /* ---------- অনলাইন স্ট্যাটাস, আনরিড, রিপ্লাই ---------- */
-const isOn=u=>!!(u&&u.online&&vis(u,'status')&&Date.now()-(u.lastActive||0)<80000);
+const isOn=u=>!!(u&&me&&(u.uid===me.uid||isFriend(u))&&u.online&&vis(u,'status')&&Date.now()-(u.lastActive||0)<80000);
 const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);return LANG==='en'?(m<1?'just now':m<60?m+' min ago':m<1440?Math.floor(m/60)+' hr ago':Math.floor(m/1440)+' days ago'):(m<1?'এইমাত্র':m<60?m+' মিনিট আগে':m<1440?Math.floor(m/60)+' ঘণ্টা আগে':Math.floor(m/1440)+' দিন আগে')};
-const stat=u=>isOn(u)?'অনলাইনে আছে':(u&&u.lastActive&&vis(u,'seen')?(LANG==='en'?'last seen '+ago(u.lastActive):ago(u.lastActive)+' অনলাইনে ছিল'):'');
+const stat=u=>!u||!me||(u.uid!==me.uid&&!isFriend(u))?'':isOn(u)?'অনলাইনে আছে':(u.lastActive&&vis(u,'seen')?(LANG==='en'?'last seen '+ago(u.lastActive):ago(u.lastActive)+' অনলাইনে ছিল'):'');
 const pres=on=>me?updateDoc(doc(db,'users',me.uid),{online:on,lastActive:Date.now()}).catch(()=>{}):null;
 setInterval(()=>{if(document.visibilityState==='visible')pres(true)},30000);
 document.addEventListener('visibilitychange',()=>pres(document.visibilityState==='visible'));
 addEventListener('pagehide',()=>pres(false));
 setInterval(()=>{if(!me)return;gate();drawUsers();if(cur)paintHead(users[cur.u.uid]||cur.u)},30000);
-function paintHead(u){$('#cname').textContent=u.name||u.username;if(u.verified)$('#cname').insertAdjacentHTML('beforeend',TICK);const ty=u.typing&&cur&&Date.now()-(u.typing[cur.id]||0)<4000;$('#csub').textContent=ty?'টাইপ করছে…':stat(u);clearTimeout(tT);if(ty)tT=setTimeout(()=>cur&&paintHead(users[cur.u.uid]||cur.u),4200);setAv($('#cav'),u);$('#cdot').style.display=isOn(u)?'block':'none'}
+function paintHead(u){$('#cname').textContent=u.name||u.username;if(isVer(u))$('#cname').insertAdjacentHTML('beforeend',TICK);const ty=isFriend(u)&&u.typing&&cur&&Date.now()-(u.typing[cur.id]||0)<4000;$('#csub').textContent=ty?'টাইপ করছে…':stat(u);clearTimeout(tT);if(ty)tT=setTimeout(()=>cur&&paintHead(users[cur.u.uid]||cur.u),4200);setAv($('#cav'),u);$('#cdot').style.display=isOn(u)?'block':'none'}
 const nm=id=>{const u=users[id]||{};return u.name||u.username||''};
 const snip=x=>x.deleted?'এই মেসেজ মুছে ফেলা হয়েছে':x.type==='audio'?'🎤 ভয়েস মেসেজ':x.type==='image'?'📷 ছবি':(x.text||'').slice(0,80);
 const tf=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):n-d<6048e5?d.toLocaleDateString([],{weekday:'short'}):d.toLocaleDateString([],{day:'numeric',month:'short'})};
@@ -757,13 +765,13 @@ function watch(id){if(watched[id])return;watched[id]=1;unsubs.push(onSnapshot(qu
 function rowFill(el,u){
   const {id,un,l}=cinfo(u);watch(id);
   setAv(el.querySelector('.av'),u);el.querySelector('.pd').style.display=isOn(u)?'block':'none';
-  el.querySelector('b').textContent=u.name||u.username;if(u.verified)el.querySelector('b').insertAdjacentHTML('beforeend',TICK);
+  el.querySelector('b').textContent=u.name||u.username;if(isVer(u))el.querySelector('b').insertAdjacentHTML('beforeend',TICK);
   el.querySelector('small').textContent=un?un+(un>1?' new messages':' new message'):l?(l.from===me.uid?'You: ':'')+snip(l):'@'+u.username;
   if(un||inList('unr',u.uid))el.classList.add('un');
   el.querySelector('.tm').textContent=l&&l.ts?tf(l.ts.seconds*1000):'';el.querySelector('.bd').style.display=(un||inList('unr',u.uid))&&!isMuted(u.uid)?'block':'none';{const bb=el.querySelector('b'),sty='width:13px;height:13px;margin-left:6px;vertical-align:-2px;opacity:.7';if(isMuted(u.uid))bb.insertAdjacentHTML('beforeend',ico('bellOff',sty));if(isPin(u.uid))bb.insertAdjacentHTML('beforeend',ico('pin',sty));if(inList('cstar',u.uid))bb.insertAdjacentHTML('beforeend',ico('star',sty))}
 }
 let rpl=null;
-function setReply(x){rpl={id:x._id,from:x.from,text:snip(x)};$('#rpl').textContent=x.from===me.uid?'Replying to yourself':'Replying to '+nm(x.from);if((users[x.from]||{}).verified)$('#rpl').insertAdjacentHTML('beforeend',TICK);$('#rpt').textContent=rpl.text;$('#rpb').classList.remove('hide');$('#txt').focus();vib(15)}
+function setReply(x){rpl={id:x._id,from:x.from,text:snip(x)};$('#rpl').textContent=x.from===me.uid?'Replying to yourself':'Replying to '+nm(x.from);if(isVer(users[x.from]))$('#rpl').insertAdjacentHTML('beforeend',TICK);$('#rpt').textContent=rpl.text;$('#rpb').classList.remove('hide');$('#txt').focus();vib(15)}
 function clrReply(){if(edS){edS=null;$('#txt').value='';if(cur)ls.del('dr_'+cur.id)}rpl=null;$('#rpb').classList.add('hide')}
 $('#rpx').onclick=()=>{clrReply();$('#txt').oninput()};
 function swipe(n,x){
@@ -777,29 +785,99 @@ function swipe(n,x){
 /* ---------- ইউজার লিস্ট ও সার্চ ---------- */
 /* ---------- ইউজারনেম সার্চ প্রিভিউ ---------- */
 const isConn=u=>{const cw=(users[me.uid]||me).chatWith||[];return cw.includes(u.uid)||(u.chatWith||[]).includes(me.uid)};
-function pvAction(u,btn){
-  const set=(t,dis,fn)=>{const sp=btn.querySelector('span');if(sp)sp.textContent=t;else btn.textContent=t;btn.disabled=!!dis;btn.onclick=fn||null};
+/* ---------- ফ্রেন্ড রিকোয়েস্ট ----------
+   friends/{sortedUidPair} ডক: {a,b,from,to,status,createdAt,updatedAt}
+   status: pending | accepted | declined | cancelled | removed
+   পুরোনো চ্যাট (chatWith-এ থাকা) grandfathered: ডক না থাকলে বন্ধু ধরা হয়,
+   লগইনের পর accepted ডক তৈরি করে migrate করা হয় (Rules-এ অপর পক্ষের
+   chatWith/typing/reads প্রমাণ লাগে, নিজে chatWith-এ যোগ করে বাইপাস করা যায় না)। */
+let fr={},frA={},frB={},frReady=false,frMig={},vpUid=null;
+const pairId=uid=>[me.uid,uid].sort().join('_');
+const frDoc=u=>u&&me?fr[pairId(u.uid)]:null;
+const isFriend=u=>{if(!u||!me)return false;if(u.uid===me.uid)return true;const d=frDoc(u);
+  if(d)return d.status==='accepted'||(d.status==='pending'&&isConn(u));
+  return isConn(u)};
+const legacyProof=u=>{const id=pairId(u.uid);return (u.chatWith||[]).includes(me.uid)||!!(u.typing&&id in u.typing)||!!(u.reads&&id in u.reads)};
+const canMsg=u=>{const d=frDoc(u);return d?d.status==='accepted':legacyProof(u)};
+const frState=u=>{const d=frDoc(u);if(isFriend(u))return'friend';if(!d)return'none';
+  if(d.status==='pending')return d.from===me.uid?'out':'in';return'none'};
+function frRefresh(changedUid){
+  drawUsers();try{drawNotifs()}catch(e){}
+  if(vpUid&&changedUid===vpUid&&!$('#vp').classList.contains('hide')&&users[vpUid])openVP(users[vpUid]);
+  if(cur&&changedUid===cur.u.uid)paintHead(users[cur.u.uid]||cur.u);
+}
+function watchFriends(){
+  fr={};frA={};frB={};frReady=false;let gotA=false,gotB=false;
+  const merge=()=>{const old=fr;fr={...frA,...frB};frReady=gotA&&gotB;
+    const keys=new Set([...Object.keys(old),...Object.keys(fr)]);
+    keys.forEach(k=>{if(JSON.stringify(old[k])!==JSON.stringify(fr[k]))frRefresh(k.split('_').find(x=>x!==me.uid))});
+    if(frReady)migrateFriends()};
+  unsubs.push(onSnapshot(query(collection(db,'friends'),where('a','==',me.uid)),s=>{frA={};s.forEach(d=>frA[d.id]={id:d.id,...d.data()});gotA=true;merge()},()=>{gotA=true;merge()}));
+  unsubs.push(onSnapshot(query(collection(db,'friends'),where('b','==',me.uid)),s=>{frB={};s.forEach(d=>frB[d.id]={id:d.id,...d.data()});gotB=true;merge()},()=>{gotB=true;merge()}));
+}
+function migrateFriends(){
+  if(!me||!frReady)return;
+  Object.values(users).forEach(u=>{
+    if(u.uid===me.uid||!isConn(u))return;const id=pairId(u.uid);
+    if(fr[id]||frMig[id])return;frMig[id]=1;
+    const[a,b]=[me.uid,u.uid].sort();
+    setDoc(doc(db,'friends',id),{a,b,from:me.uid,to:u.uid,status:'accepted',createdAt:serverTimestamp(),updatedAt:serverTimestamp()}).catch(()=>{});
+  });
+}
+async function frSend(u){
+  const id=pairId(u.uid),[a,b]=[me.uid,u.uid].sort(),d=fr[id];
+  try{
+    if(d)await updateDoc(doc(db,'friends',id),{from:me.uid,to:u.uid,status:'pending',updatedAt:serverTimestamp()});
+    else await setDoc(doc(db,'friends',id),{a,b,from:me.uid,to:u.uid,status:'pending',createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+    toast('ফ্রেন্ড রিকোয়েস্ট পাঠানো হয়েছে');
+  }catch(e){toast('রিকোয়েস্ট পাঠানো যায়নি')}
+}
+async function frSet(u,status,msg){
+  try{await updateDoc(doc(db,'friends',pairId(u.uid)),{status,updatedAt:serverTimestamp()});if(msg)toast(msg)}
+  catch(e){toast('করা যায়নি। আবার চেষ্টা করুন')}
+}
+function pvAction(u,btn,btn2){
+  const set=(t,dis,fn)=>{const sp=btn.querySelector('span');if(sp)sp.textContent=t;else btn.textContent=t;btn.disabled=!!dis;btn.onclick=fn||null;btn.style.display=''};
+  const set2=(t,fn)=>{if(!btn2)return;if(!t){btn2.style.display='none';btn2.onclick=null;return}
+    const sp=btn2.querySelector('span');if(sp)sp.textContent=t;else btn2.textContent=t;btn2.disabled=false;btn2.style.display='';btn2.onclick=fn||null};
+  set2(null);
   if(u.uid===me.uid)return set('এটা আপনার নিজের আইডি',1);
   if(isBl(u))return set('এই আইডিতে এখন মেসেজ পাঠানো যাবে না',1);
   if(inList('blkd',u.uid))return set('আনব্লক করুন',0,e=>{e&&e.stopPropagation();togList('blkd',u.uid);toast('আনব্লক করা হয়েছে');drawUsers()});
-  return set(isConn(u)?'মেসেজ':'চ্যাট শুরু করুন',0,e=>{e&&e.stopPropagation();$('#vp').classList.add('hide');$('#pi').classList.add('hide');openChat(u)});
+  const st=frState(u);
+  if(st==='friend'){
+    set('মেসেজ',0,e=>{e&&e.stopPropagation();$('#vp').classList.add('hide');$('#pi').classList.add('hide');openChat(u)});
+    if(frDoc(u)&&frDoc(u).status==='accepted')set2('বন্ধু সরান',e=>{e&&e.stopPropagation();if(confirm('বন্ধু তালিকা থেকে সরাবেন? তারপর মেসেজ পাঠাতে আবার রিকোয়েস্ট লাগবে।'))frSet(u,'removed','বন্ধু সরানো হয়েছে')});
+    return;
+  }
+  if(st==='out'){
+    set('রিকোয়েস্ট পাঠানো হয়েছে',1);
+    set2('বাতিল করুন',e=>{e&&e.stopPropagation();frSet(u,'cancelled','রিকোয়েস্ট বাতিল করা হয়েছে')});
+    return;
+  }
+  if(st==='in'){
+    set('অ্যাক্সেপ্ট করুন',0,e=>{e&&e.stopPropagation();frSet(u,'accepted','ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হয়েছে')});
+    set2('বাতিল করুন',e=>{e&&e.stopPropagation();frSet(u,'declined','রিকোয়েস্ট বাতিল করা হয়েছে')});
+    return;
+  }
+  return set('ফ্রেন্ড রিকোয়েস্ট পাঠান',0,e=>{e&&e.stopPropagation();frSend(u)});
 }
 function searchPreview(u){
   const c=document.createElement('div');c.className='srpv';
-  c.innerHTML='<div class="srpvh"><div class="cov srpvcov"></div><div class="srpvinfo"><h3 class="sh"></h3><div class="srpvu sh"></div></div><div class="av srpvav"></div></div><div class="srpvbio sh"></div><div class="srpvst sh"></div><button type="button" class="srpvbtn"></button>';
+  c.innerHTML='<div class="srpvh"><div class="cov srpvcov"></div><div class="srpvinfo"><h3 class="sh"></h3><div class="srpvu sh"></div></div><div class="av srpvav"></div></div><div class="srpvbio sh"></div><div class="srpvst sh"></div><div class="srpvbtns"><button type="button" class="srpvbtn"></button><button type="button" class="srpvbtn alt" style="display:none"></button></div>';
   paintCover(c.querySelector('.srpvcov'),u);setAv(c.querySelector('.srpvav'),u);
-  const h=c.querySelector('h3');h.textContent=u.name||u.username;if(u.verified)h.insertAdjacentHTML('beforeend',TICK);
+  const h=c.querySelector('h3');h.textContent=u.name||u.username;if(isVer(u))h.insertAdjacentHTML('beforeend',TICK);
   c.querySelector('.srpvu').textContent='@'+u.username;
   c.querySelector('.srpvbio').textContent=vis(u,'about')?(u.about||''):'';
   c.querySelector('.srpvst').textContent=u.uid===me.uid?'এটা আপনার নিজের আইডি':stat(u);
-  pvAction(u,c.querySelector('.srpvbtn'));requestAnimationFrame(fitNames);
+  pvAction(u,c.querySelector('.srpvbtn'),c.querySelector('.srpvbtn.alt'));requestAnimationFrame(fitNames);
   c.onclick=()=>{if(u.uid!==me.uid)openVP(u)};
   return c;
 }
 function drawUsers(){
   const box=$('#list'),t=$('#find').value.trim().toLowerCase().replace(/^@+/,'');box.innerHTML='';
   const cw=(users[me.uid]||me).chatWith||[];
-  const arr=Object.values(users).filter(x=>t||(showArch?isArch(x.uid):!isArch(x.uid))).filter(x=>x.uid!==me.uid&&(t?((x.username||'').toLowerCase().includes(t)||(x.name||'').toLowerCase().includes(t)):(cw.includes(x.uid)||(x.chatWith||[]).includes(me.uid)))).sort((a,b)=>(isPin(b.uid)-isPin(a.uid))||lastT(b)-lastT(a)||(a.username||'').localeCompare(b.username||''));
+  const arr=Object.values(users).filter(x=>t||(showArch?isArch(x.uid):!isArch(x.uid))).filter(x=>x.uid!==me.uid&&(t?((x.username||'').toLowerCase().includes(t)||(x.name||'').toLowerCase().includes(t)):(cw.includes(x.uid)||(x.chatWith||[]).includes(me.uid)||isFriend(x)))).sort((a,b)=>(isPin(b.uid)-isPin(a.uid))||lastT(b)-lastT(a)||(a.username||'').localeCompare(b.username||''));
   const exact=t?Object.values(users).find(x=>x.uid!==me.uid&&(x.username||'').toLowerCase()===t):null;
   const own=!!t&&(me.username||'').toLowerCase()===t;
   if(own)box.appendChild(searchPreview(users[me.uid]||me));
@@ -816,9 +894,9 @@ function drawUsers(){
 }
 function listUsers(){
   unsubs.push(onSnapshot(collection(db,'users'),s=>{
-    const o={};s.forEach(x=>o[x.id]={uid:x.id,...x.data()});const rk=u=>JSON.stringify([(u&&u.reads)||0,u&&u.photo&&u.photo.length,u&&u.verified,u&&u.rx]),was=cur&&rk(users[cur.u.uid]);users=o;
+    const o={};s.forEach(x=>o[x.id]={uid:x.id,...x.data()});const rk=u=>JSON.stringify([(u&&u.reads)||0,u&&u.photo&&u.photo.length,u&&isVer(u),u&&u.rx]),was=cur&&rk(users[cur.u.uid]);users=o;
     if(users[me.uid]){me={...me,...users[me.uid]};paintMe()}
-    if(cur){const cu=users[cur.u.uid];if(cu){cur.u=cu;paintHead(cu)}}drawUsers();if(cur&&was!==rk(users[cur.u.uid]))redraw(true);if(cur)paintPin();
+    if(cur){const cu=users[cur.u.uid];if(cu){cur.u=cu;paintHead(cu)}}drawUsers();migrateFriends();if(cur&&was!==rk(users[cur.u.uid]))redraw(true);if(cur)paintPin();
   },()=>{$('#list').textContent='ইউজার লিস্ট লোড হয়নি। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন'}));
 }
 $('#find').oninput=drawUsers;
@@ -841,7 +919,7 @@ function render(x,id){
     el.classList.add('imgm');if(safeImg(x.image)){const i=document.createElement('img');i.src=x.image;i.alt='পাঠানো ছবি';i.loading='lazy';i.className='pic';i.onload=()=>{const m=$('#msgs');if(m&&m.scrollHeight-m.scrollTop-m.clientHeight<160)m.scrollTop=m.scrollHeight};i.onclick=()=>viewer(x.image);el.appendChild(i)}else el.textContent='📷 ছবিটি দেখানো যায়নি';
   }else linkify(el,x.text||'');
   if(x.reply){const q=document.createElement('div'),a=document.createElement('b'),t=document.createElement('div'),w=x.reply.from===x.from?(mine?'yourself':'themselves'):(x.reply.from===me.uid?'you':nm(x.reply.from));
-    q.className='rq';a.textContent=(mine?'You':nm(x.from))+' replied to '+w;if((users[x.from]||{}).verified)a.insertAdjacentHTML('beforeend',TICK);const orig=msgDocs.find(m=>m._id===x.reply.id);t.textContent=(orig&&(orig.deleted||isHid(cur.id,orig)))||priv.hid[x.reply.id]?'এই মেসেজ মুছে ফেলা হয়েছে':(x.reply.text||'');q.append(a,t);el.prepend(q)}
+    q.className='rq';a.textContent=(mine?'You':nm(x.from))+' replied to '+w;if(isVer(users[x.from]))a.insertAdjacentHTML('beforeend',TICK);const orig=msgDocs.find(m=>m._id===x.reply.id);t.textContent=(orig&&(orig.deleted||isHid(cur.id,orig)))||priv.hid[x.reply.id]?'এই মেসেজ মুছে ফেলা হয়েছে':(x.reply.text||'');q.append(a,t);el.prepend(q)}
   const showT=x.type!=='audio'&&x.type!=='image'&&x.ts&&x.ts.seconds;
   if(showT||mine){
     const f=document.createElement('div');f.className='ft';
@@ -878,6 +956,7 @@ function markRead(){
 }
 document.addEventListener('visibilitychange',markRead);
 function openChat(u){
+  if(u.uid!==me.uid&&!isFriend(u)){toast('ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হলেই মেসেজ পাঠানো যাবে');openVP(u);return}
   if(inList('unr',u.uid))togList('unr',u.uid);srClose();$('#ep').classList.add('hide');cur={id:[me.uid,u.uid].sort().join('_'),u};msgDocs=[];
   paintHead(u);
   loadChatUI();show('#chat');document.querySelectorAll('#list .row').forEach(r=>r.classList.toggle('active',r.dataset.uid===u.uid));if(msgUnsub)msgUnsub();$('#msgs').innerHTML='';
@@ -889,7 +968,7 @@ function openChat(u){
 }
 $('#back').onclick=()=>{srClose();stopRec(false);clrReply();$('#ep').classList.add('hide');$('#srch').classList.add('hide');if(msgUnsub)msgUnsub();msgUnsub=null;cur=null;msgDocs=[];$('#find').value='';drawUsers();show('#home')};
 let lastSendAt=0;
-async function send(data){if(!cur||isBl(me))return;const now=Date.now();if(now-lastSendAt<250)throw new Error('too_fast');lastSendAt=now;
+async function send(data){if(!cur||isBl(me))return;if(!canMsg(cur.u)){toast(isFriend(cur.u)?'অপর পক্ষ একবার অ্যাপে ঢুকলেই মেসেজ পাঠানো যাবে':'ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হলেই মেসেজ পাঠানো যাবে');throw new Error('not_friend')}const now=Date.now();if(now-lastSendAt<250)throw new Error('too_fast');lastSendAt=now;
   const clean={};if(data.type==='image'){if(!safeImg(data.image,900000))throw new Error('invalid_image');clean.type='image';clean.image=data.image}
   else if(data.type==='audio'){if(!safeAud(data.audio,900000))throw new Error('invalid_audio');clean.type='audio';clean.audio=data.audio;clean.dur=Math.max(1,Math.min(31,Math.round(+data.dur||1)))}
   else{clean.text=cleanText(data.text,4000);if(!clean.text)throw new Error('empty_message')}
@@ -955,9 +1034,9 @@ function fitNames(){document.querySelectorAll('.phd .phinfo h2,.srpvinfo h3').fo
 addEventListener('resize',()=>requestAnimationFrame(fitNames));
 function paintMe(){
   if(!(window.__pend&&window.__pend.field==='cover'))paintCover($('#mcov'),me);
-  $('#pv_n').textContent=me.name||me.username;if(me.verified)$('#pv_n').insertAdjacentHTML('beforeend',TICK);
+  $('#pv_n').textContent=me.name||me.username;if(isVer(me))$('#pv_n').insertAdjacentHTML('beforeend',TICK);
   $('#pv_u').textContent='@'+me.username;$('#pv_a').textContent=me.about||'—';
-  const hn=$('#ph_n');if(hn){hn.textContent=me.name||me.username;if(me.verified)hn.insertAdjacentHTML('beforeend',TICK);$('#ph_u').textContent='@'+me.username;$('#ph_a').textContent=me.about||''}
+  const hn=$('#ph_n');if(hn){hn.textContent=me.name||me.username;if(isVer(me))hn.insertAdjacentHTML('beforeend',TICK);$('#ph_u').textContent='@'+me.username;$('#ph_a').textContent=me.about||''}
   if(!(window.__pend&&window.__pend.field==='photo'))setAv($('#mav'),me);
   gate();try{syncSet()}catch(e){}requestAnimationFrame(fitNames)
 }
@@ -1170,7 +1249,7 @@ function hold(el,x){let t,sx,sy;
 
 /* ফরওয়ার্ড */
 function fwd(x){const l=$('#fwl');l.innerHTML='';const cw=(users[me.uid]||me).chatWith||[];
-  Object.values(users).filter(u=>u.uid!==me.uid&&(cw.includes(u.uid)||(u.chatWith||[]).includes(me.uid))).forEach(u=>{const b=document.createElement('button');b.className='gb';b.textContent=u.name||u.username;
+  Object.values(users).filter(u=>u.uid!==me.uid&&isFriend(u)).forEach(u=>{const b=document.createElement('button');b.className='gb';b.textContent=u.name||u.username;
     b.onclick=async()=>{$('#fw').classList.add('hide');const id=[me.uid,u.uid].sort().join('_'),p={from:me.uid,fwd:true,ts:serverTimestamp()};
       if(x.type==='image'){if(!safeImg(x.image,900000))return alert('ফরওয়ার্ড হয়নি');p.type='image';p.image=x.image}else if(x.type==='audio'){if(!safeAud(x.audio,900000))return alert('ফরওয়ার্ড হয়নি');p.type='audio';p.audio=x.audio;p.dur=Math.max(1,Math.min(31,Math.round(+x.dur||1)))}else{p.text=cleanText(x.text,4000);if(!p.text)return alert('ফরওয়ার্ড হয়নি')}
       try{await addDoc(collection(db,'chats',id,'messages'),p);if(!cw.includes(u.uid))updateDoc(doc(db,'users',me.uid),{chatWith:[...cw,u.uid]}).catch(()=>{});logEv('fwd')}catch(e){alert('ফরওয়ার্ড হয়নি')}};l.appendChild(b)});
@@ -1291,7 +1370,7 @@ const CWPS=["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAsHCAoIBwsK
 function openInfo(){
   if(!cur)return;
   const u=users[cur.u.uid]||cur.u,p=$('#pix'),uid=u.uid,R=()=>openInfo();
-  paintCover($('#picov'),u);$('#picov').onclick=()=>u.cover&&vis(u,'photo')&&viewer(u.cover);setAv($('#piav'),u);$('#pin').textContent=u.name||u.username;if(u.verified)$('#pin').insertAdjacentHTML('beforeend',TICK);
+  paintCover($('#picov'),u);$('#picov').onclick=()=>u.cover&&vis(u,'photo')&&viewer(u.cover);setAv($('#piav'),u);$('#pin').textContent=u.name||u.username;if(isVer(u))$('#pin').insertAdjacentHTML('beforeend',TICK);
   $('#piu').textContent='@'+u.username+(stat(u)?' · '+stat(u):'');$('#piab').textContent=vis(u,'about')?(u.about||''):'';requestAnimationFrame(fitNames);p.innerHTML='';
   const c=chatSet(cur.id);
   const ab=document.createElement('div');ab.className='iab';
@@ -1300,6 +1379,7 @@ function openInfo(){
   AB('search','খুঁজুন',()=>{$('#pi').classList.add('hide');srOpen()});
   p.appendChild(ab);
   const ROW=(ic,t,f,o)=>{o=o||{};const b=document.createElement('button');b.className='ir'+(o.dg?' dg':'');b.innerHTML=ico(ic)+'<span>'+t+(o.sub?'<small style="display:block;opacity:.65;font-size:12.5px;font-weight:400">'+o.sub+'</small>':'')+'</span>'+(o.r?'<b style="font-size:24px;margin-left:auto">'+o.r+'</b>':'')+(o.tg!==undefined?'<i class="tgl'+(o.tg?' on':'')+'"></i>':o.ch?ico('chevronR','width:18px;height:18px;opacity:.5'):'');b.onclick=f;p.appendChild(b)};
+  {const fst=frState(u);if(fst!=='friend')ROW('user',fst==='in'?'ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট করুন':fst==='out'?'রিকোয়েস্ট পাঠানো হয়েছে':'ফ্রেন্ড রিকোয়েস্ট পাঠান',()=>{if(fst==='in')frSet(u,'accepted','ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হয়েছে');else if(fst==='none')frSend(u);setTimeout(R,600)},{sub:'অ্যাক্সেপ্ট হলেই মেসেজ পাঠানো যাবে'})}
   ROW('palette','অ্যাপিয়ারেন্স',()=>openThemes(),{ch:1,sub:'এই চ্যাটের ওয়ালপেপার'});
   ROW('heart','দ্রুত ইমোজি',()=>pickEmoji(e=>{setChatSet(cur.id,{qe:e});smsg('এই চ্যাটের দ্রুত ইমোজি বদলানো হয়েছে',1);R()}),{sub:'এই চ্যাটের লাভ বাটন',r:QE()});
   if(c.wp!=null)ROW('x','ডিফল্ট থিমে ফিরুন',()=>{setChatSet(cur.id,{wp:null});R()});
@@ -1322,7 +1402,7 @@ function banner(u,title,body,quote){let b=$('#nbn');if(b)b.remove();b=document.c
   b.onclick=()=>{b.remove();if(u.uid&&users[u.uid]&&!(cur&&cur.u.uid===u.uid))openChat(users[u.uid])};document.body.appendChild(b);setTimeout(()=>b.isConnected&&b.remove(),5000)}
 function sysNotify(t,b){try{if(!(window.Notification&&Notification.permission==='granted'))return;const o={body:cleanText(b,160),icon:'icon-192.png',badge:'icon-192.png',tag:'chatnest-message',data:{url:location.href}};const show=()=>{const n=new Notification(cleanText(t,80),{...o,icon:window.__LOGO});n.onclick=()=>{window.focus();n.close()}};if(window.__swReg&&window.__swReg.showNotification)window.__swReg.showNotification(cleanText(t,80),o).catch(show);else if('serviceWorker' in navigator)navigator.serviceWorker.getRegistration().then(r=>r&&r.showNotification?r.showNotification(cleanText(t,80),o):show()).catch(show);else show()}catch(e){}}
 function notifyMsg(id,u,x){
-  if(!me||isMuted(u.uid)||inList('blkd',u.uid)||isBl(me))return;
+  if(!me||!isFriend(u)||isMuted(u.uid)||inList('blkd',u.uid)||isBl(me))return;
   const here=cur&&cur.id===id&&document.visibilityState==='visible';if(here)return;
   const rep=x.reply&&x.reply.from===me.uid,name=u.name||u.username||'',title=name+(rep?' replied to you':'');
   vib(60);
@@ -1436,6 +1516,7 @@ async function startCall(kind){
   if(!cur||pc||!cEnded)return;
   if(!window.RTCPeerConnection||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert('এই ব্রাউজারে কল চলবে না। HTTPS লিংকে Chrome/Safari দিয়ে খুলুন।');return}
   const peer=users[cur.u.uid]||cur.u;
+  if(!isFriend(peer)){toast('ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হলেই কল করা যাবে');return}
   if(inList('blkd',peer.uid)){toast('আগে আনব্লক করুন');return}
   prepRemote();warmRing();
   try{lstream=await getMedia(kind)}catch(e){ringStop();rstream=null;ra.srcObject=rv.srcObject=null;alert(mediaErr(e,kind));return}
@@ -1693,7 +1774,7 @@ Object.assign(IC,{"bell": "M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4
 const SV=(n,x)=>ico(n,x);
 
 /* ---- ভাষা (সম্পূর্ণ অ্যাপ বাংলা/English) ---- */
-const D={"নতুন সংস্করণ v3": "New version v3", "Google দিয়ে লগইন": "Continue with Google", "অথবা": "or", "ইমেইল বা ইউজারনেম": "Email or username", "ইউজারনেম (a-z, 0-9, . _)": "Username (a-z, 0-9, . _)", "আমন্ত্রণ কোড (থাকলে)": "Invite code (if any)", "পাসওয়ার্ড": "Password", "লগইন": "Log in", "পাসওয়ার্ড ভুলে গেছি?": "Forgot password?", "নতুন অ্যাকাউন্ট খুলুন": "Create new account", "অ্যাকাউন্ট আছে? লগইন": "Have an account? Log in", "অ্যাকাউন্ট খুলুন": "Create account", "ইমেইল": "Email", "অ্যাকাউন্ট সেটআপ": "Account setup", "পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)": "Password (min. 6 characters)", "বাতিল": "Cancel", "সেভ": "Save", "ইউজারনেম ৩-২০ অক্ষর, শুধু a-z 0-9 . _": "Username must be 3-20 characters, only a-z 0-9 . _", "এই ইউজারনেম আগেই নেওয়া": "This username is already taken", "ইউজার পাওয়া যায়নি": "User not found", "এই অ্যাকাউন্টে ইমেইল দিয়ে লগইন করুন": "Log in with email for this account", "আমন্ত্রণ কোড সঠিক নয়": "Invalid invite code", "পাসওয়ার্ড কমপক্ষে ৬ অক্ষর দিন": "Password must be at least 6 characters", "পাসওয়ার্ড আরও শক্ত দিন": "Use a stronger password", "ইমেইল বা ইউজারনেম লিখুন": "Enter your email or username", "ইমেইল পাওয়া যায়নি": "Email not found", "রিসেট লিংক ইমেইলে পাঠানো হয়েছে (স্প্যামও দেখুন)": "Reset link sent to your email (check spam too)", "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট আছে, ইমেইল-পাসওয়ার্ড দিয়ে লগইন করুন": "An account already exists with this email. Log in with email and password", "এই ডোমেইন Firebase-এ অনুমোদিত নয় (Authorized domains-এ যোগ করুন)": "This domain is not authorised in Firebase (add it to Authorized domains)", "সার্চ": "Search", "পুরো ইউজারনেম লিখে সার্চ করুন": "Search by full username", "কারও সাথে চ্যাট শুরু করতে উপরে তার ইউজারনেম লিখে সার্চ করুন": "To start a chat, search for their username above", "এই ইউজারনেমে কাউকে পাওয়া যায়নি": "No one found with this username", "ফিরে যান": "Back", "প্রোফাইল": "Profile", "এই চ্যাটে খুঁজুন…": "Search in this chat…", "বন্ধ": "Close", "আগের": "Previous", "পরের": "Next", "পিন করা মেসেজ": "Pinned message", "আনপিন": "Unpin", "ক্যামেরা": "Camera", "ছবি": "Photo", "ভয়েস": "Voice", "পাঠান": "Send", "ইমোজি": "Emoji", "নিচে": "Down", "অনলাইনে আছে": "Online", "টাইপ করছে…": "typing…", "এই মেসেজ মুছে ফেলা হয়েছে": "This message was deleted", "🎤 ভয়েস মেসেজ": "🎤 Voice message", "📷 ছবি": "📷 Photo", "ফরওয়ার্ড করা": "Forwarded", "কপি": "Copy", "ফরওয়ার্ড": "Forward", "মেসেজ পিন করুন": "Pin message", "পিন সরান": "Unpin", "এডিট": "Edit", "নিজের জন্য মুছুন": "Delete for me", "সবার জন্য মুছুন": "Delete for everyone", "মেসেজ মুছবেন?": "Delete message?", "মেসেজ এডিট করছেন": "Editing message", "কাকে ফরওয়ার্ড করবেন?": "Forward to whom?", "ফরওয়ার্ড করার মতো কোনো চ্যাট নেই": "No chats to forward to", "কপি হয়েছে": "Copied", "সবার জন্য মুছে ফেলা হয়েছে": "Deleted for everyone", "এডিট করা যায়নি (Firestore rules-এ মেসেজ update-এর অনুমতি দিন)": "Could not edit (allow message update in Firestore rules)", "ফরওয়ার্ড হয়নি": "Could not forward", "ছবিটা বেশি বড়": "Image is too large", "ভয়েসটা বেশি বড়": "Voice message is too large", "মাইক্রোফোনের অনুমতি দিন": "Please allow microphone access", "মাইক্রোফোন ও ক্যামেরার অনুমতি দিন": "Please allow microphone and camera access", "এই ব্রাউজারে কল চলবে না। HTTPS লিংকে Chrome/Safari দিয়ে খুলুন।": "Calls are not supported in this browser. Open the HTTPS link in Chrome/Safari.", "আগে আনব্লক করুন": "Unblock first", "কল করা হচ্ছে…": "Calling…", "রিং হচ্ছে…": "Ringing…", "সংযোগ হচ্ছে…": "Connecting…", "কল রিসিভ করেননি": "Call not answered", "কেউ ধরেনি": "No answer", "সংযোগ হয়নি": "Could not connect", "সংযোগ হয়নি, নেটওয়ার্ক পরীক্ষা করুন": "Could not connect, check your network", "সংযোগ বিচ্ছিন্ন": "Disconnected", "ইনকামিং ভিডিও কল…": "Incoming video call…", "ইনকামিং ভয়েস কল…": "Incoming voice call…", "আর্কাইভ থেকে সরান": "Remove from archive", "আর্কাইভ": "Archive", "পিন": "Pin", "আনমিউট": "Unmute", "মিউট": "Mute", "পড়া হিসেবে চিহ্নিত": "Mark as read", "না পড়া হিসেবে চিহ্নিত": "Mark as unread", "তারকা সরান": "Remove star", "তারকা": "Star", "মুছুন": "Delete", "আনব্লক": "Unblock", "ব্লক": "Block", "রিপোর্ট": "Report", "এই চ্যাটের সব মেসেজ আপনার ফোন থেকে মুছবেন?": "Delete all messages in this chat from your phone?", "ব্লক করবেন?": "Block this user?", "এই ইউজারকে রিপোর্ট করবেন?": "Report this user?", "রিপোর্ট পাঠানো হয়েছে": "Report sent", "রিপোর্ট পাঠানো যায়নি": "Could not send report", "সব চ্যাটে ফিরুন": "Back to all chats", "কতক্ষণ মিউট করবেন?": "Mute for how long?", "৮ ঘণ্টা": "8 hours", "১ সপ্তাহ": "1 week", "সবসময়": "Always", "ব্লক করা ইউজার": "Blocked users", "কেউ ব্লক করা নেই": "No one is blocked", "ইউজার": "User", "🚫 আইডি ব্লক করা হয়েছে": "🚫 Your ID has been blocked", "অ্যাডমিন আপনার আইডি ব্লক করেছেন।": "The admin has blocked your ID.", "লগআউট": "Log out", "⚠️ সতর্কবার্তা": "⚠️ Warning", "বুঝেছি": "Understood", "ঠিক আছে": "OK", "খুঁজুন": "Search", "ওয়ালপেপার": "Wallpaper", "মেসেজ মিউট": "Mute messages", "উপরে পিন করুন": "Pin to top", "চ্যাট মুছুন": "Delete chat", "প্রোফাইল ছবি নেই": "No profile picture", "আজ": "Today", "গতকাল": "Yesterday", "এইমাত্র": "just now", "ছবি বদলান": "Change photo", "চ্যাট": "Chats", "নোটিফিকেশন": "Notifications", "সেটিংস": "Settings", "মেনু": "Menu", "নাম": "Name", "আমার সম্পর্কে": "About", "ইউজারনেম": "Username", "অ্যাপিয়ারেন্স": "Appearance", "অ্যাপের ওয়ালপেপার": "App wallpaper", "দ্রুত ইমোজি": "Quick emoji", "চ্যাটের লাভ বাটন": "The love button in chat", "এই চ্যাটের ওয়ালপেপার": "Wallpaper for this chat", "এই চ্যাটের লাভ বাটন": "The love button in this chat", "এই চ্যাটের দ্রুত ইমোজি বদলানো হয়েছে": "Quick emoji changed for this chat", "এই চ্যাটের থিম সেট হয়েছে": "Theme set for this chat", "ছবি ক্রপ করুন": "Crop photo", "ক্রপ করে সেভ করুন": "Crop and save", "ছবিটা টেনে সরান, দুই আঙুলে বা স্লাইডারে জুম করুন": "Drag to move, pinch or use the slider to zoom", "দ্রুত ইমোজি বদলানো হয়েছে": "Quick emoji changed", "অনলাইন ও শেষ দেখা লুকান": "Hide online and last seen", "গোপনীয়তা — কে দেখতে পারবে": "Privacy — who can see", "শেষ দেখা ও অনলাইন": "Last seen and online", "প্রোফাইল ছবি": "Profile picture", "স্ট্যাটাস": "Status", "রিড রিসিপ্ট": "Read receipts", "বন্ধ করলে কেউ কারও পড়া দেখবে না": "If turned off, no one sees read status", "রিড রিসিপ্ট বন্ধ": "Read receipts off", "রিড রিসিপ্ট চালু": "Read receipts on", "অ্যাপ": "App", "অ্যাপের ভাষা": "App language", "বাংলা": "বাংলা", "থিম কাস্টমাইজ": "Customize Themes", "অ্যাপের ওয়ালপেপার · নিজের ছবি দিন · আগের মতো": "App wallpaper · your own photo · reset", "নোটিফিকেশন চালু করুন": "Enable notifications", "ফোনে পুশ নোটিফিকেশন": "Push notifications on your phone", "অ্যাপ ইনস্টল করুন": "Install app", "শুধু ওয়েবসাইটে দেখাবে; ইনস্টলের পর লুকাবে": "Shown on the website only; hidden after install", "অ্যাপ লক": "App lock", "শুধু ইনস্টল করা অ্যাপে · পিন দিয়ে লক": "Installed app only · lock with PIN", "চালু · পিন দিয়ে লক": "On · locked with PIN", "অ্যাকাউন্ট": "Account", "পাসওয়ার্ড পরিবর্তন": "Change password", "নতুন পাসওয়ার্ড দিয়ে সেভ": "Save a new password", "নতুন পাসওয়ার্ড": "New password", "যাদের ব্লক করেছেন তাদের তালিকা": "List of people you blocked", "সবাই": "Everyone", "আমার কন্টাক্ট": "My contacts", "আমার কন্টাক্ট, তবে…": "My contacts except…", "কেউ না": "Nobody", "কে আপনার শেষ দেখা দেখতে পারবে": "Who can see your last seen", "কে আপনার প্রোফাইল ছবি দেখতে পারবে": "Who can see your profile picture", "কে আপনার \"আমার সম্পর্কে\" দেখতে পারবে": "Who can see your About", "কে দেখতে পারবে আপনি এখন অনলাইনে আছেন কি না": "Who can see whether you are online now", "কাকে বাদ দেবেন?": "Exclude whom?", "যাদের টিক দেবেন তারা দেখতে পাবে না": "People you tick will not be able to see", "কোনো কন্টাক্ট নেই": "No contacts", "সেভ হয়েছে": "Saved", "সেভ করা যায়নি": "Could not save", "বদলানো যায়নি": "Could not change", "নাম সেভ হয়েছে": "Name saved", "ইউজারনেম বদলানো হয়েছে": "Username changed", "পাসওয়ার্ড বদলানো হয়েছে": "Password changed", "নিরাপত্তার জন্য লগআউট করে আবার লগইন করে চেষ্টা করুন": "For security, log out, log in again and retry", "যেমন: ব্যস্ত / চ্যাটে আছি": "e.g. Busy / On chat", "ছবি বদলানো হয়েছে": "Photo changed", "ছবি বদলানো যায়নি": "Could not change photo", "এই ব্রাউজারে নোটিফিকেশন সাপোর্ট নেই": "Notifications are not supported in this browser", "নোটিফিকেশন চালু হয়েছে": "Notifications enabled", "অনুমতি দেওয়া হয়নি": "Permission not granted", "চালু করা যায়নি": "Could not enable", "ব্রাউজারের মেনু (⋮) থেকে \"Install app\" বা \"Add to Home screen\" চাপুন।": "Use the browser menu (⋮) and tap \"Install app\" or \"Add to Home screen\".", "Safari-তে শেয়ার বাটন চেপে \"Add to Home Screen\" দিন।": "In Safari, tap the Share button and choose \"Add to Home Screen\".", "নিজের ছবি দিন": "Use your own photo", "আগের মতো": "Reset", "এটা পুরো অ্যাপের ব্যাকগ্রাউন্ড। প্রতিটা চ্যাটের থিম আলাদা, চ্যাটের তথ্য পেজ থেকে বদলান।": "This is the background of the whole app. Each chat has its own theme; change it from the chat info page.", "কোনো নোটিফিকেশন নেই": "No notifications", "আপনাকে রিপোর্ট করা হয়েছে": "You have been reported", "কেউ আপনার আইডি রিপোর্ট করেছে। অ্যাডমিন বিষয়টি যাচাই করবেন।": "Someone has reported your ID. The admin will review it.", "অ্যাডমিনের সতর্কবার্তা": "Admin warning", "অ্যাডমিন": "Admin", "প্রকৃতি ১": "Nature 1", "প্রকৃতি ২": "Nature 2", "প্রকৃতি ৩": "Nature 3", "প্রকৃতি ৪": "Nature 4", "প্রকৃতি ৫": "Nature 5", "প্রকৃতি ৬": "Nature 6", "কালো বাবল": "Black bubbles", "কালো ফুল": "Black flower", "নীল গ্রেডিয়েন্ট": "Blue gradient", "থিম বাছাই": "Choose theme", "ছবিতে চাপলে প্রিভিউ দেখা যাবে। এই থিম শুধু আপনি দেখবেন।": "Tap a theme to preview it. Only you will see this theme.", "এই থিম বাছুন": "Select this theme", "থিম সেট হয়েছে": "Theme applied", "ডিফল্ট থিমে ফিরুন": "Back to default theme", "বামে-ডানে সোয়াইপ করে আরও থিম দেখুন": "Swipe left or right to see more themes", "এই থিম শুধু আপনি দেখবেন।": "Only you will see this theme.", "মেসেজ": "Message", "ভয়েস কল": "Voice call", "ভিডিও কল": "Video call", "অ্যাপ আনলক করুন": "Unlock app", "৪ ডিজিটের পিন দিন": "Enter your 4-digit PIN", "৪ ডিজিটের পিন": "4-digit PIN", "নতুন পিন দিন": "Enter a new PIN", "পিন আবার দিন": "Enter the PIN again", "পিন ভুলে গেছেন? লগআউট": "Forgot PIN? Log out", "অ্যাপ লক চালু হয়েছে": "App lock turned on", "অ্যাপ লক বন্ধ হয়েছে": "App lock turned off", "এখনই লক (প্রতিবার)": "Lock immediately (every time)", "১ মিনিট পরে": "After 1 minute", "৩০ মিনিট পরে": "After 30 minutes", "পিন বদলান": "Change PIN", "বর্তমান পিন দিন": "Enter current PIN", "অ্যাপ লক বন্ধ করুন": "Turn off app lock", "পিন দিয়ে বন্ধ করুন": "Enter PIN to turn off", "রিপোর্টের কারণ": "Reason for report", "স্প্যাম / বিরক্ত করা": "Spam / annoying", "হয়রানি / অশালীন আচরণ": "Harassment / inappropriate behaviour", "ভুয়া অ্যাকাউন্ট": "Fake account", "অন্য কারণ": "Other reason", "বাম পাশ থেকে যেকোনো চ্যাট বেছে নিন, অথবা সার্চ করে নতুন কথোপকথন শুরু করুন।": "Pick a chat from the left sidebar, or search to start a new conversation.", "নাম বা @ইউজারনেম দিয়ে খুঁজুন": "Search by name or @username", "এই নামে বা ইউজারনেমে কাউকে পাওয়া যায়নি": "No user found matching that name or username", "কারও সাথে চ্যাট শুরু করতে উপরে তার নাম বা ইউজারনেম লিখে সার্চ করুন": "Search above by name or username to start a chat", "অডিও চালু করতে ট্যাপ করুন": "Tap to enable audio", "ক্যামেরা বা মাইক্রোফোন পাওয়া যায়নি": "Camera or microphone not found", "মাইক্রোফোন পাওয়া যায়নি": "Microphone not found", "মাইক্রোফোন বা ক্যামেরা অন্য অ্যাপে ব্যবহার হচ্ছে": "Microphone or camera is in use by another app", "ডিভাইস কনফিগারেশন সমর্থিত নয়": "Device configuration not supported", "মিডিয়া চালু করা যায়নি": "Could not start media", "গ্রুপ কল পরের আপডেটে যুক্ত হচ্ছে": "Group calling is coming in the next update", "আর কোনো ক্যামেরা পাওয়া যায়নি": "No other camera found", "ক্যামেরা বদলানো যায়নি": "Could not switch camera", "লাউড ভলিউম": "Full volume", "কম ভলিউম": "Low volume", "স্ক্রিন শেয়ার সমর্থিত নয়": "Screen sharing is not supported", "স্ক্রিন শেয়ার করা যায়নি": "Could not share screen", "ছোট করুন": "Minimize", "মানুষ যোগ করুন": "Add participant", "ক্যামেরা ঘোরান": "Flip camera", "স্পিকার": "Speaker", "ভিডিও": "Video", "মিউট": "Mute", "স্ক্রিন শেয়ার": "Share screen", "কল শেষ করুন": "End call", "কলে ফিরে যান": "Return to call", "চ্যাট শুরু করুন": "Start chat", "এটা আপনার নিজের আইডি": "This is your own ID", "এই আইডিতে এখন মেসেজ পাঠানো যাবে না": "You cannot message this ID right now", "আনব্লক করা হয়েছে": "Unblocked", "এই ইউজারনেমে কাউকে পাওয়া যায়নি। ইউজারনেমটা ঠিকমতো লিখেছেন কি না দেখুন।": "No one found with this username. Check that you typed it correctly."};
+const D={"নতুন সংস্করণ v3": "New version v3", "Google দিয়ে লগইন": "Continue with Google", "অথবা": "or", "ইমেইল বা ইউজারনেম": "Email or username", "ইউজারনেম (a-z, 0-9, . _)": "Username (a-z, 0-9, . _)", "আমন্ত্রণ কোড (থাকলে)": "Invite code (if any)", "পাসওয়ার্ড": "Password", "লগইন": "Log in", "পাসওয়ার্ড ভুলে গেছি?": "Forgot password?", "নতুন অ্যাকাউন্ট খুলুন": "Create new account", "অ্যাকাউন্ট আছে? লগইন": "Have an account? Log in", "অ্যাকাউন্ট খুলুন": "Create account", "ইমেইল": "Email", "অ্যাকাউন্ট সেটআপ": "Account setup", "পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)": "Password (min. 6 characters)", "বাতিল": "Cancel", "সেভ": "Save", "ইউজারনেম ৩-২০ অক্ষর, শুধু a-z 0-9 . _": "Username must be 3-20 characters, only a-z 0-9 . _", "এই ইউজারনেম আগেই নেওয়া": "This username is already taken", "ইউজার পাওয়া যায়নি": "User not found", "এই অ্যাকাউন্টে ইমেইল দিয়ে লগইন করুন": "Log in with email for this account", "আমন্ত্রণ কোড সঠিক নয়": "Invalid invite code", "পাসওয়ার্ড কমপক্ষে ৬ অক্ষর দিন": "Password must be at least 6 characters", "পাসওয়ার্ড আরও শক্ত দিন": "Use a stronger password", "ইমেইল বা ইউজারনেম লিখুন": "Enter your email or username", "ইমেইল পাওয়া যায়নি": "Email not found", "রিসেট লিংক ইমেইলে পাঠানো হয়েছে (স্প্যামও দেখুন)": "Reset link sent to your email (check spam too)", "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট আছে, ইমেইল-পাসওয়ার্ড দিয়ে লগইন করুন": "An account already exists with this email. Log in with email and password", "এই ডোমেইন Firebase-এ অনুমোদিত নয় (Authorized domains-এ যোগ করুন)": "This domain is not authorised in Firebase (add it to Authorized domains)", "সার্চ": "Search", "পুরো ইউজারনেম লিখে সার্চ করুন": "Search by full username", "কারও সাথে চ্যাট শুরু করতে উপরে তার ইউজারনেম লিখে সার্চ করুন": "To start a chat, search for their username above", "এই ইউজারনেমে কাউকে পাওয়া যায়নি": "No one found with this username", "ফিরে যান": "Back", "প্রোফাইল": "Profile", "এই চ্যাটে খুঁজুন…": "Search in this chat…", "বন্ধ": "Close", "আগের": "Previous", "পরের": "Next", "পিন করা মেসেজ": "Pinned message", "আনপিন": "Unpin", "ক্যামেরা": "Camera", "ছবি": "Photo", "ভয়েস": "Voice", "পাঠান": "Send", "ইমোজি": "Emoji", "নিচে": "Down", "অনলাইনে আছে": "Online", "টাইপ করছে…": "typing…", "এই মেসেজ মুছে ফেলা হয়েছে": "This message was deleted", "🎤 ভয়েস মেসেজ": "🎤 Voice message", "📷 ছবি": "📷 Photo", "ফরওয়ার্ড করা": "Forwarded", "কপি": "Copy", "ফরওয়ার্ড": "Forward", "মেসেজ পিন করুন": "Pin message", "পিন সরান": "Unpin", "এডিট": "Edit", "নিজের জন্য মুছুন": "Delete for me", "সবার জন্য মুছুন": "Delete for everyone", "মেসেজ মুছবেন?": "Delete message?", "মেসেজ এডিট করছেন": "Editing message", "কাকে ফরওয়ার্ড করবেন?": "Forward to whom?", "ফরওয়ার্ড করার মতো কোনো চ্যাট নেই": "No chats to forward to", "কপি হয়েছে": "Copied", "সবার জন্য মুছে ফেলা হয়েছে": "Deleted for everyone", "এডিট করা যায়নি (Firestore rules-এ মেসেজ update-এর অনুমতি দিন)": "Could not edit (allow message update in Firestore rules)", "ফরওয়ার্ড হয়নি": "Could not forward", "ছবিটা বেশি বড়": "Image is too large", "ভয়েসটা বেশি বড়": "Voice message is too large", "মাইক্রোফোনের অনুমতি দিন": "Please allow microphone access", "মাইক্রোফোন ও ক্যামেরার অনুমতি দিন": "Please allow microphone and camera access", "এই ব্রাউজারে কল চলবে না। HTTPS লিংকে Chrome/Safari দিয়ে খুলুন।": "Calls are not supported in this browser. Open the HTTPS link in Chrome/Safari.", "আগে আনব্লক করুন": "Unblock first", "কল করা হচ্ছে…": "Calling…", "রিং হচ্ছে…": "Ringing…", "সংযোগ হচ্ছে…": "Connecting…", "কল রিসিভ করেননি": "Call not answered", "কেউ ধরেনি": "No answer", "সংযোগ হয়নি": "Could not connect", "সংযোগ হয়নি, নেটওয়ার্ক পরীক্ষা করুন": "Could not connect, check your network", "সংযোগ বিচ্ছিন্ন": "Disconnected", "ইনকামিং ভিডিও কল…": "Incoming video call…", "ইনকামিং ভয়েস কল…": "Incoming voice call…", "আর্কাইভ থেকে সরান": "Remove from archive", "আর্কাইভ": "Archive", "পিন": "Pin", "আনমিউট": "Unmute", "মিউট": "Mute", "পড়া হিসেবে চিহ্নিত": "Mark as read", "না পড়া হিসেবে চিহ্নিত": "Mark as unread", "তারকা সরান": "Remove star", "তারকা": "Star", "মুছুন": "Delete", "আনব্লক": "Unblock", "ব্লক": "Block", "রিপোর্ট": "Report", "এই চ্যাটের সব মেসেজ আপনার ফোন থেকে মুছবেন?": "Delete all messages in this chat from your phone?", "ব্লক করবেন?": "Block this user?", "এই ইউজারকে রিপোর্ট করবেন?": "Report this user?", "রিপোর্ট পাঠানো হয়েছে": "Report sent", "রিপোর্ট পাঠানো যায়নি": "Could not send report", "সব চ্যাটে ফিরুন": "Back to all chats", "কতক্ষণ মিউট করবেন?": "Mute for how long?", "৮ ঘণ্টা": "8 hours", "১ সপ্তাহ": "1 week", "সবসময়": "Always", "ব্লক করা ইউজার": "Blocked users", "কেউ ব্লক করা নেই": "No one is blocked", "ইউজার": "User", "🚫 আইডি ব্লক করা হয়েছে": "🚫 Your ID has been blocked", "অ্যাডমিন আপনার আইডি ব্লক করেছেন।": "The admin has blocked your ID.", "লগআউট": "Log out", "⚠️ সতর্কবার্তা": "⚠️ Warning", "বুঝেছি": "Understood", "ঠিক আছে": "OK", "খুঁজুন": "Search", "ওয়ালপেপার": "Wallpaper", "মেসেজ মিউট": "Mute messages", "উপরে পিন করুন": "Pin to top", "চ্যাট মুছুন": "Delete chat", "প্রোফাইল ছবি নেই": "No profile picture", "আজ": "Today", "গতকাল": "Yesterday", "এইমাত্র": "just now", "ছবি বদলান": "Change photo", "চ্যাট": "Chats", "নোটিফিকেশন": "Notifications", "সেটিংস": "Settings", "মেনু": "Menu", "নাম": "Name", "আমার সম্পর্কে": "About", "ইউজারনেম": "Username", "অ্যাপিয়ারেন্স": "Appearance", "অ্যাপের ওয়ালপেপার": "App wallpaper", "দ্রুত ইমোজি": "Quick emoji", "চ্যাটের লাভ বাটন": "The love button in chat", "এই চ্যাটের ওয়ালপেপার": "Wallpaper for this chat", "এই চ্যাটের লাভ বাটন": "The love button in this chat", "এই চ্যাটের দ্রুত ইমোজি বদলানো হয়েছে": "Quick emoji changed for this chat", "এই চ্যাটের থিম সেট হয়েছে": "Theme set for this chat", "ছবি ক্রপ করুন": "Crop photo", "ক্রপ করে সেভ করুন": "Crop and save", "ছবিটা টেনে সরান, দুই আঙুলে বা স্লাইডারে জুম করুন": "Drag to move, pinch or use the slider to zoom", "দ্রুত ইমোজি বদলানো হয়েছে": "Quick emoji changed", "অনলাইন ও শেষ দেখা লুকান": "Hide online and last seen", "গোপনীয়তা — কে দেখতে পারবে": "Privacy — who can see", "শেষ দেখা ও অনলাইন": "Last seen and online", "প্রোফাইল ছবি": "Profile picture", "স্ট্যাটাস": "Status", "রিড রিসিপ্ট": "Read receipts", "বন্ধ করলে কেউ কারও পড়া দেখবে না": "If turned off, no one sees read status", "রিড রিসিপ্ট বন্ধ": "Read receipts off", "রিড রিসিপ্ট চালু": "Read receipts on", "অ্যাপ": "App", "অ্যাপের ভাষা": "App language", "বাংলা": "বাংলা", "থিম কাস্টমাইজ": "Customize Themes", "অ্যাপের ওয়ালপেপার · নিজের ছবি দিন · আগের মতো": "App wallpaper · your own photo · reset", "নোটিফিকেশন চালু করুন": "Enable notifications", "ফোনে পুশ নোটিফিকেশন": "Push notifications on your phone", "অ্যাপ ইনস্টল করুন": "Install app", "শুধু ওয়েবসাইটে দেখাবে; ইনস্টলের পর লুকাবে": "Shown on the website only; hidden after install", "অ্যাপ লক": "App lock", "শুধু ইনস্টল করা অ্যাপে · পিন দিয়ে লক": "Installed app only · lock with PIN", "চালু · পিন দিয়ে লক": "On · locked with PIN", "অ্যাকাউন্ট": "Account", "পাসওয়ার্ড পরিবর্তন": "Change password", "নতুন পাসওয়ার্ড দিয়ে সেভ": "Save a new password", "নতুন পাসওয়ার্ড": "New password", "যাদের ব্লক করেছেন তাদের তালিকা": "List of people you blocked", "সবাই": "Everyone", "আমার কন্টাক্ট": "My contacts", "আমার কন্টাক্ট, তবে…": "My contacts except…", "কেউ না": "Nobody", "কে আপনার শেষ দেখা দেখতে পারবে": "Who can see your last seen", "কে আপনার প্রোফাইল ছবি দেখতে পারবে": "Who can see your profile picture", "কে আপনার \"আমার সম্পর্কে\" দেখতে পারবে": "Who can see your About", "কে দেখতে পারবে আপনি এখন অনলাইনে আছেন কি না": "Who can see whether you are online now", "কাকে বাদ দেবেন?": "Exclude whom?", "যাদের টিক দেবেন তারা দেখতে পাবে না": "People you tick will not be able to see", "কোনো কন্টাক্ট নেই": "No contacts", "সেভ হয়েছে": "Saved", "সেভ করা যায়নি": "Could not save", "বদলানো যায়নি": "Could not change", "নাম সেভ হয়েছে": "Name saved", "ইউজারনেম বদলানো হয়েছে": "Username changed", "পাসওয়ার্ড বদলানো হয়েছে": "Password changed", "নিরাপত্তার জন্য লগআউট করে আবার লগইন করে চেষ্টা করুন": "For security, log out, log in again and retry", "যেমন: ব্যস্ত / চ্যাটে আছি": "e.g. Busy / On chat", "ছবি বদলানো হয়েছে": "Photo changed", "ছবি বদলানো যায়নি": "Could not change photo", "এই ব্রাউজারে নোটিফিকেশন সাপোর্ট নেই": "Notifications are not supported in this browser", "নোটিফিকেশন চালু হয়েছে": "Notifications enabled", "অনুমতি দেওয়া হয়নি": "Permission not granted", "চালু করা যায়নি": "Could not enable", "ব্রাউজারের মেনু (⋮) থেকে \"Install app\" বা \"Add to Home screen\" চাপুন।": "Use the browser menu (⋮) and tap \"Install app\" or \"Add to Home screen\".", "Safari-তে শেয়ার বাটন চেপে \"Add to Home Screen\" দিন।": "In Safari, tap the Share button and choose \"Add to Home Screen\".", "নিজের ছবি দিন": "Use your own photo", "আগের মতো": "Reset", "এটা পুরো অ্যাপের ব্যাকগ্রাউন্ড। প্রতিটা চ্যাটের থিম আলাদা, চ্যাটের তথ্য পেজ থেকে বদলান।": "This is the background of the whole app. Each chat has its own theme; change it from the chat info page.", "কোনো নোটিফিকেশন নেই": "No notifications", "আপনাকে রিপোর্ট করা হয়েছে": "You have been reported", "কেউ আপনার আইডি রিপোর্ট করেছে। অ্যাডমিন বিষয়টি যাচাই করবেন।": "Someone has reported your ID. The admin will review it.", "অ্যাডমিনের সতর্কবার্তা": "Admin warning", "অ্যাডমিন": "Admin", "প্রকৃতি ১": "Nature 1", "প্রকৃতি ২": "Nature 2", "প্রকৃতি ৩": "Nature 3", "প্রকৃতি ৪": "Nature 4", "প্রকৃতি ৫": "Nature 5", "প্রকৃতি ৬": "Nature 6", "কালো বাবল": "Black bubbles", "কালো ফুল": "Black flower", "নীল গ্রেডিয়েন্ট": "Blue gradient", "থিম বাছাই": "Choose theme", "ছবিতে চাপলে প্রিভিউ দেখা যাবে। এই থিম শুধু আপনি দেখবেন।": "Tap a theme to preview it. Only you will see this theme.", "এই থিম বাছুন": "Select this theme", "থিম সেট হয়েছে": "Theme applied", "ডিফল্ট থিমে ফিরুন": "Back to default theme", "বামে-ডানে সোয়াইপ করে আরও থিম দেখুন": "Swipe left or right to see more themes", "এই থিম শুধু আপনি দেখবেন।": "Only you will see this theme.", "মেসেজ": "Message", "ভয়েস কল": "Voice call", "ভিডিও কল": "Video call", "অ্যাপ আনলক করুন": "Unlock app", "৪ ডিজিটের পিন দিন": "Enter your 4-digit PIN", "৪ ডিজিটের পিন": "4-digit PIN", "নতুন পিন দিন": "Enter a new PIN", "পিন আবার দিন": "Enter the PIN again", "পিন ভুলে গেছেন? লগআউট": "Forgot PIN? Log out", "অ্যাপ লক চালু হয়েছে": "App lock turned on", "অ্যাপ লক বন্ধ হয়েছে": "App lock turned off", "এখনই লক (প্রতিবার)": "Lock immediately (every time)", "১ মিনিট পরে": "After 1 minute", "৩০ মিনিট পরে": "After 30 minutes", "পিন বদলান": "Change PIN", "বর্তমান পিন দিন": "Enter current PIN", "অ্যাপ লক বন্ধ করুন": "Turn off app lock", "পিন দিয়ে বন্ধ করুন": "Enter PIN to turn off", "রিপোর্টের কারণ": "Reason for report", "স্প্যাম / বিরক্ত করা": "Spam / annoying", "হয়রানি / অশালীন আচরণ": "Harassment / inappropriate behaviour", "ভুয়া অ্যাকাউন্ট": "Fake account", "অন্য কারণ": "Other reason", "বাম পাশ থেকে যেকোনো চ্যাট বেছে নিন, অথবা সার্চ করে নতুন কথোপকথন শুরু করুন।": "Pick a chat from the left sidebar, or search to start a new conversation.", "নাম বা @ইউজারনেম দিয়ে খুঁজুন": "Search by name or @username", "এই নামে বা ইউজারনেমে কাউকে পাওয়া যায়নি": "No user found matching that name or username", "কারও সাথে চ্যাট শুরু করতে উপরে তার নাম বা ইউজারনেম লিখে সার্চ করুন": "Search above by name or username to start a chat", "অডিও চালু করতে ট্যাপ করুন": "Tap to enable audio", "ক্যামেরা বা মাইক্রোফোন পাওয়া যায়নি": "Camera or microphone not found", "মাইক্রোফোন পাওয়া যায়নি": "Microphone not found", "মাইক্রোফোন বা ক্যামেরা অন্য অ্যাপে ব্যবহার হচ্ছে": "Microphone or camera is in use by another app", "ডিভাইস কনফিগারেশন সমর্থিত নয়": "Device configuration not supported", "মিডিয়া চালু করা যায়নি": "Could not start media", "গ্রুপ কল পরের আপডেটে যুক্ত হচ্ছে": "Group calling is coming in the next update", "আর কোনো ক্যামেরা পাওয়া যায়নি": "No other camera found", "ক্যামেরা বদলানো যায়নি": "Could not switch camera", "লাউড ভলিউম": "Full volume", "কম ভলিউম": "Low volume", "স্ক্রিন শেয়ার সমর্থিত নয়": "Screen sharing is not supported", "স্ক্রিন শেয়ার করা যায়নি": "Could not share screen", "ছোট করুন": "Minimize", "মানুষ যোগ করুন": "Add participant", "ক্যামেরা ঘোরান": "Flip camera", "স্পিকার": "Speaker", "ভিডিও": "Video", "মিউট": "Mute", "স্ক্রিন শেয়ার": "Share screen", "কল শেষ করুন": "End call", "কলে ফিরে যান": "Return to call", "চ্যাট শুরু করুন": "Start chat", "ফ্রেন্ড রিকোয়েস্ট পাঠান": "Send friend request", "রিকোয়েস্ট পাঠানো হয়েছে": "Request sent", "অ্যাক্সেপ্ট করুন": "Accept", "বাতিল করুন": "Cancel", "বন্ধু সরান": "Remove friend", "ফ্রেন্ড রিকোয়েস্ট পাঠানো হয়েছে": "Friend request sent", "ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হয়েছে": "Friend request accepted", "ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হলেই মেসেজ পাঠানো যাবে": "You can message after the friend request is accepted", "এটা আপনার নিজের আইডি": "This is your own ID", "এই আইডিতে এখন মেসেজ পাঠানো যাবে না": "You cannot message this ID right now", "আনব্লক করা হয়েছে": "Unblocked", "এই ইউজারনেমে কাউকে পাওয়া যায়নি। ইউজারনেমটা ঠিকমতো লিখেছেন কি না দেখুন।": "No one found with this username. Check that you typed it correctly."};
 const RULES=[["^ইমেইল: (.*)\\nএকটি ইউজারনেম ও পাসওয়ার্ড ঠিক করুন। পরে এগুলো দিয়েই লগইন করতে পারবেন।$", "Email: $1\\nChoose a username and password. You can use them to log in later."], ["^(\\d+) টি চ্যাট$", "$1 chats"], ["^সম্পাদিত · (.*)$", "Edited · $1"], ["^ইউজার লিস্ট লোড হয়নি: (.*)$", "Could not load user list: $1"], ["^মেসেজ লোড হয়নি: (.*)$", "Could not load messages: $1"], ["^কল শুরু হয়নি: (.*)$", "Call could not start: $1"], ["^কল ডেটা পাওয়া যায়নি \\((.*)\\)$", "Call data unavailable ($1)"], ["^কল ধরা যায়নি: (.*)$", "Could not answer the call: $1"], ["^সবার জন্য মোছা যায়নি \\((.*)\\)\\. Firebase Firestore Rules-এ messages-এর update ও delete অনুমতি দিন।$", "Could not delete for everyone ($1). Allow update and delete on messages in Firebase Firestore Rules."]];
 const tr=s=>{if(LANG!=='en'||!s)return s;const k=String(s).trim();if(!k)return s;if(D[k])return String(s).replace(k,D[k]);for(const [r,v] of RULES){const x=new RegExp(r,'s');if(x.test(k))return String(s).replace(k,k.replace(x,v))}return s};
 if(LANG==='en'){
@@ -1718,7 +1799,7 @@ function radioDlg(title,desc,opts,curv,cb){
   opts.forEach(([v,t])=>{const b=document.createElement('button');b.className='rdo';b.innerHTML='<i class="r'+(v===curv?' on':'')+'"></i><span></span>';b.querySelector('span').textContent=t;b.onclick=()=>{$('#rd').classList.add('hide');cb(v)};l.appendChild(b)});
   $('#rd').classList.remove('hide')}
 $('#rd').onclick=e=>e.target.id==='rd'&&$('#rd').classList.add('hide');
-const myContacts=()=>{const cw=(users[me.uid]||me).chatWith||[];return Object.values(users).filter(u=>u.uid!==me.uid&&(cw.includes(u.uid)||(u.chatWith||[]).includes(me.uid)))};
+const myContacts=()=>Object.values(users).filter(u=>u.uid!==me.uid&&isFriend(u));
 function pickExcept(f,done){
   const sel=new Set(((me.privEx||{})[f])||[]),l=$('#exl');l.innerHTML='';
   const cs=myContacts();
@@ -1743,7 +1824,7 @@ function vis(u,f){
   if(!u||!me||u.uid===me.uid)return true;
   let m=(u.priv||{})[f]||'all';if((f==='seen'||f==='status')&&u.hideSeen)m='none';
   if(m==='all')return true;if(m==='none')return false;
-  const ok=(u.chatWith||[]).includes(me.uid)||((users[me.uid]||me).chatWith||[]).includes(u.uid);
+  const ok=isFriend(u);
   if(m==='contacts')return ok;
   if(m==='except')return ok&&!(((u.privEx||{})[f])||[]).includes(me.uid);
   return false}
@@ -1798,14 +1879,27 @@ function nItems(){
   NF.report.forEach(r=>a.push({k:'rp',ic:'flag',t:'আপনাকে রিপোর্ট করা হয়েছে',p:'কেউ আপনার আইডি রিপোর্ট করেছে। অ্যাডমিন বিষয়টি যাচাই করবেন।',at:+r.at||0}));
   const w=me&&me.warn;if(w&&w.text)a.push({k:'wr',ic:'alert',t:'অ্যাডমিনের সতর্কবার্তা',p:w.text,at:+w.at||0});
   ((me&&me.notifs)||[]).forEach(n=>a.push({k:n.type==='warn'?'wr':n.type==='report'?'rp':'notice',ic:n.type==='warn'?'alert':n.type==='report'?'flag':'megaphone',t:n.title||'অ্যাডমিন',p:n.text||'',at:+n.at||0}));
+  Object.values(fr).forEach(d=>{
+    if(d.status!=='pending')return;
+    const other=users[d.from===me.uid?d.to:d.from];if(!other)return;
+    const at=d.updatedAt&&d.updatedAt.seconds?d.updatedAt.seconds*1000:(d.createdAt&&d.createdAt.seconds?d.createdAt.seconds*1000:0);
+    if(d.to===me.uid)a.push({k:'frq',ic:'user',u:other,t:(other.name||other.username)+' ফ্রেন্ড রিকোয়েস্ট পাঠিয়েছেন',p:'অ্যাক্সেপ্ট করলে মেসেজ পাঠাতে পারবেন',at});
+    else a.push({k:'fro',ic:'user',u:other,t:(other.name||other.username)+'-কে রিকোয়েস্ট পাঠানো হয়েছে',p:'অ্যাক্সেপ্টের অপেক্ষায়',at});
+  });
   return a.sort((x,y)=>y.at-x.at)}
 function drawNotifs(){
   if(!me)return;const L=nItems(),seenAt=+ls.get('nsn')||0,box=$('#nlist'),open=!$('#notif').classList.contains('hide');box.innerHTML='';
-  const nw=L.filter(i=>i.at>seenAt).length,b=$('#nbadge');b.textContent=nw>9?'9+':nw;b.style.display=nw&&!open?'grid':'none';
+  const pend=L.filter(i=>i.k==='frq').length,nw=L.filter(i=>i.k!=='frq'&&i.at>seenAt).length+pend,b=$('#nbadge');b.textContent=nw>9?'9+':nw;b.style.display=nw&&!open?'grid':'none';
   if(!L.length){const e=document.createElement('div');e.className='hint2 sh';e.textContent='কোনো নোটিফিকেশন নেই';box.appendChild(e);return}
   L.forEach(i=>{const el=document.createElement('div');el.className='nt g '+i.k+(i.at>seenAt?' nw':'');
     el.innerHTML='<div class="ni">'+SV(i.ic)+'</div><div class="tt"><b class="sh"></b><p class="sh"></p></div><small class="sh"></small>';
-    el.querySelector('b').textContent=i.t;if(i.tick)el.querySelector('b').insertAdjacentHTML('beforeend',TICK);el.querySelector('p').textContent=i.p;el.querySelector('small').textContent=i.at?tf(i.at):'';if(!i.p)el.querySelector('p').remove();box.appendChild(el)})}
+    el.querySelector('b').textContent=i.t;if(i.tick||(i.u&&isVer(i.u)))el.querySelector('b').insertAdjacentHTML('beforeend',TICK);el.querySelector('p').textContent=i.p;el.querySelector('small').textContent=i.at?tf(i.at):'';if(!i.p)el.querySelector('p').remove();
+    if(i.k==='frq'||i.k==='fro'){const fb=document.createElement('div');fb.className='frb';
+      const mk=(t,alt,fn)=>{const b2=document.createElement('button');b2.type='button';if(alt)b2.className='alt';b2.textContent=t;b2.onclick=e=>{e.stopPropagation();fn()};fb.appendChild(b2)};
+      if(i.k==='frq'){mk('অ্যাক্সেপ্ট করুন',0,()=>frSet(i.u,'accepted','ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হয়েছে'));mk('বাতিল করুন',1,()=>frSet(i.u,'declined','রিকোয়েস্ট বাতিল করা হয়েছে'))}
+      else mk('বাতিল করুন',1,()=>frSet(i.u,'cancelled','রিকোয়েস্ট বাতিল করা হয়েছে'));
+      el.querySelector('.tt').appendChild(fb);el.style.cursor='pointer';el.onclick=()=>openVP(i.u)}
+    box.appendChild(el)})}
 const nSeen=()=>{ls.set('nsn',String(Date.now()));const b=$('#nbadge');if(b)b.style.display='none'};
 
 /* ---- চ্যাট থিম (১০টা) ---- */
@@ -1842,16 +1936,16 @@ function openPreview(start){
 
 /* ---- অন্যের প্রোফাইল (শুধু দেখা) ---- */
 function openVP(u0){
-  const u=users[u0.uid]||u0,v=$('#vp'),ph=vis(u,'photo')&&u.photo;
-  v.innerHTML='<div class="phd vphd"><div id="vpcov" class="cov vpcov"></div><div class="pgh"><button id="vpb" class="ic" aria-label="ফিরে যান">'+SV('arrowl')+'</button></div><div class="phinfo"><h2 class="sh" id="vpn"></h2><div class="phu sh" id="vpu"></div></div><div class="av" id="vpav" style="width:150px;height:150px;font-size:58px"></div></div><div class="vpc"><div class="vpa sh" id="vpa"></div><div class="vps sh" id="vps"></div><div class="vpbt"><button id="vpm"><i>'+SV('chat')+'</i><span>মেসেজ</span></button><button id="vpc1"><i>'+SV('phone')+'</i><span>ভয়েস কল</span></button><button id="vpc2"><i>'+SV('video')+'</i><span>ভিডিও কল</span></button></div></div>';
+  const u=users[u0.uid]||u0;vpUid=u.uid;v=$('#vp'),ph=vis(u,'photo')&&u.photo;
+  v.innerHTML='<div class="phd vphd"><div id="vpcov" class="cov vpcov"></div><div class="pgh"><button id="vpb" class="ic" aria-label="ফিরে যান">'+SV('arrowl')+'</button></div><div class="phinfo"><h2 class="sh" id="vpn"></h2><div class="phu sh" id="vpu"></div></div><div class="av" id="vpav" style="width:150px;height:150px;font-size:58px"></div></div><div class="vpc"><div class="vpa sh" id="vpa"></div><div class="vps sh" id="vps"></div><div class="vpbt"><button id="vpm"><i>'+SV('chat')+'</i><span>মেসেজ</span></button><button id="vpx" style="display:none"><i>'+SV('x')+'</i><span></span></button><button id="vpc1"><i>'+SV('phone')+'</i><span>ভয়েস কল</span></button><button id="vpc2"><i>'+SV('video')+'</i><span>ভিডিও কল</span></button></div></div>';
   paintCover($('#vpcov'),u);$('#vpcov').onclick=()=>u.cover&&vis(u,'photo')&&viewer(u.cover);setAv($('#vpav'),u);$('#vpav').onclick=()=>ph&&viewer(u.photo);
-  $('#vpn').textContent=u.name||u.username;if(u.verified)$('#vpn').insertAdjacentHTML('beforeend',TICK);
+  $('#vpn').textContent=u.name||u.username;if(isVer(u))$('#vpn').insertAdjacentHTML('beforeend',TICK);
   $('#vpu').textContent='@'+u.username;$('#vpa').textContent=vis(u,'about')?(u.about||''):'';$('#vps').textContent=stat(u);
-  $('#vpb').onclick=()=>v.classList.add('hide');
-  pvAction(u,$('#vpm'));
-  const canCall=isConn(u)&&!inList('blkd',u.uid)&&!isBl(u)&&u.uid!==me.uid;
+  $('#vpb').onclick=()=>{vpUid=null;v.classList.add('hide')};
+  pvAction(u,$('#vpm'),$('#vpx'));
+  const canCall=isFriend(u)&&!inList('blkd',u.uid)&&!isBl(u)&&u.uid!==me.uid;
   $('#vpc1').style.display=canCall?'':'none';$('#vpc2').style.display=canCall?'':'none';
-  $('#vpc1').onclick=()=>startCall('audio');$('#vpc2').onclick=()=>startCall('video');
+  $('#vpc1').onclick=()=>{openChat(u);startCall('audio')};$('#vpc2').onclick=()=>{openChat(u);startCall('video')};
   v.classList.remove('hide');requestAnimationFrame(fitNames)}
 
 /* ---- অ্যাপ লক (শুধু ইনস্টল করা অ্যাপে) ---- */
