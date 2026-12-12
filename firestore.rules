@@ -18,7 +18,10 @@ service cloud.firestore {
     function isAdmin() {
       return signedIn() && (
         request.auth.token.admin == true ||
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        (
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+          && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.get('enabled', false) == true
+        )
       );
     }
 
@@ -87,6 +90,7 @@ service cloud.firestore {
     function validSelfUser(data) {
       return validUsername(data.username)
         && (data.photo == '' || safeImage(data.photo, 300000))
+        && (!('cover' in data) || data.cover == '' || safeImage(data.cover, 600000))
         && (!('name' in data) || (data.name is string && data.name.size() >= 1 && data.name.size() <= 30))
         && (!('about' in data) || (data.about is string && data.about.size() <= 60))
         && (!('online' in data) || data.online is bool)
@@ -182,7 +186,7 @@ service cloud.firestore {
 
       allow update: if isAdmin()
         && request.resource.data.keys().hasOnly([
-             'username', 'photo', 'createdAt', 'invite', 'name', 'about',
+             'username', 'photo', 'cover', 'createdAt', 'invite', 'name', 'about',
              'online', 'lastActive', 'reads', 'chatWith', 'typing', 'rx', 'pm',
              'priv', 'privEx', 'hideSeen', 'readOff', 'warnSeen',
              'verified', 'blocked', 'blockedUntil', 'warn', 'notifs'
@@ -191,7 +195,7 @@ service cloud.firestore {
 
       allow update: if isSelf(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-             'username', 'photo', 'name', 'about', 'online', 'lastActive',
+             'username', 'photo', 'cover', 'name', 'about', 'online', 'lastActive',
              'reads', 'chatWith', 'typing', 'rx', 'pm', 'priv', 'privEx',
              'hideSeen', 'readOff', 'warnSeen'
            ])
@@ -206,6 +210,20 @@ service cloud.firestore {
         );
 
       allow delete: if isAdmin();
+    }
+
+    // Per-user private state: messages deleted "for me" and chats deleted
+    // from this user's view. Only the owner can read or write it; it is not
+    // part of the public users/{uid} profile document.
+    match /users/{uid}/private/state {
+      allow get: if isSelf(uid);
+      allow create, update: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(['hid', 'delat'])
+        && (!('hid' in request.resource.data)
+            || (request.resource.data.hid is map && request.resource.data.hid.size() <= 2000))
+        && (!('delat' in request.resource.data)
+            || (request.resource.data.delat is map && request.resource.data.delat.size() <= 500));
+      allow delete: if false;
     }
 
     function chatParts(chatId) {
@@ -272,6 +290,7 @@ service cloud.firestore {
       allow update: if isChatParticipant(chatId)
         && resource.data.from == request.auth.uid
         && resource.data.get('deleted', false) != true
+        && (!('type' in resource.data) || resource.data.type == 'text')
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'edited'])
         && request.resource.data.text is string
         && request.resource.data.text.size() >= 1
@@ -282,13 +301,15 @@ service cloud.firestore {
       allow update: if isChatParticipant(chatId)
         && resource.data.from == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['deleted', 'text', 'type', 'image', 'audio', 'reply'])
+             .hasOnly(['deleted', 'text', 'type', 'image', 'audio', 'reply', 'edited', 'fwd'])
         && request.resource.data.deleted == true
         && request.resource.data.text == ''
         && request.resource.data.type == 'text'
         && !('image' in request.resource.data)
         && !('audio' in request.resource.data)
-        && !('reply' in request.resource.data);
+        && !('reply' in request.resource.data)
+        && !('edited' in request.resource.data)
+        && !('fwd' in request.resource.data);
 
       allow delete: if isChatParticipant(chatId)
         && resource.data.from == request.auth.uid;
