@@ -243,13 +243,15 @@ service cloud.firestore {
     match /users/{uid}/private/state {
       allow get: if isSelf(uid);
       allow create, update: if isSelf(uid)
-        && request.resource.data.keys().hasOnly(['hid', 'delat', 'cs'])
+        && request.resource.data.keys().hasOnly(['hid', 'delat', 'cs', 'sr'])
         && (!('hid' in request.resource.data)
             || (request.resource.data.hid is map && request.resource.data.hid.size() <= 2000))
         && (!('delat' in request.resource.data)
             || (request.resource.data.delat is map && request.resource.data.delat.size() <= 500))
         && (!('cs' in request.resource.data)
-            || (request.resource.data.cs is map && request.resource.data.cs.size() <= 500));
+            || (request.resource.data.cs is map && request.resource.data.cs.size() <= 500))
+        && (!('sr' in request.resource.data)
+            || (request.resource.data.sr is list && request.resource.data.sr.size() <= 50));
       allow delete: if false;
     }
 
