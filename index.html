@@ -954,7 +954,11 @@ function render(x,id){
     a.ontimeupdate=()=>{const k=Math.floor(24*a.currentTime/(x.dur||a.duration||1));[...w.children].forEach((e,i)=>e.style.opacity=i<k?1:.55)};
     const sp=document.createElement('button');sp.className='spd';sp.textContent='1x';sp.onclick=e=>{e.stopPropagation();const n=a.playbackRate>=2?1:a.playbackRate>=1.5?2:1.5;a.playbackRate=n;sp.textContent=n+'x'};el.append(b,w,d,sp);
   }else if(x.type==='image'){
-    el.classList.add('imgm');if(safeImg(x.image)){const w=document.createElement('div');w.className='vidw';const i=document.createElement('img');i.src=x.image;i.alt='পাঠানো ছবি';i.loading='lazy';i.className='pic';i.onload=()=>{const m=$('#msgs');if(m&&m.scrollHeight-m.scrollTop-m.clientHeight<160)m.scrollTop=m.scrollHeight};i.onclick=()=>viewer(x.image);const d=document.createElement('button');d.className='mdl';d.title='ডাউনলোড';d.setAttribute('aria-label','ছবি ডাউনলোড');d.innerHTML=ico('download');d.onclick=e=>{e.stopPropagation();dlMedia(x)};w.append(i,d);el.appendChild(w)}else el.textContent='📷 ছবিটি দেখানো যায়নি';
+    el.classList.add('imgm');if(safeImg(x.image)||x.media){const w=document.createElement('div');w.className='vidw';const i=document.createElement('img');i.alt='পাঠানো ছবি';i.loading='lazy';i.className='pic';i.onload=()=>{const m=$('#msgs');if(m&&m.scrollHeight-m.scrollTop-m.clientHeight<160)m.scrollTop=m.scrollHeight};const d=document.createElement('button');d.className='mdl';d.title='ডাউনলোড';d.setAttribute('aria-label','ছবি ডাউনলোড');d.innerHTML=ico('download');d.onclick=e=>{e.stopPropagation();dlMedia(x)};w.append(i,d);el.appendChild(w);
+      if(safeImg(x.image)){i.src=x.image;i.onclick=()=>viewer(x.image,x)}
+      else{i.style.cssText='min-height:180px;min-width:220px;background:#14142b';loadMedia(cur.id,x).then(u=>{i.src=u;i.onclick=()=>viewer(u,x)}).catch(()=>{i.remove();const ph=document.createElement('div');ph.style.cssText='min-height:180px;min-width:220px;display:grid;place-items:center;padding:16px;text-align:center';ph.textContent='📷 ছবি লোড করা যায়নি, ডাউনলোড করে দেখুন';w.prepend(ph)});
+        i.onerror=()=>{if(i.src&&i.src.startsWith('blob:')){i.remove();const ph=document.createElement('div');ph.style.cssText='min-height:180px;min-width:220px;display:grid;place-items:center;padding:16px;text-align:center';ph.textContent='📷 এই ফরম্যাটের ছবি এখানে দেখা যাচ্ছে না, ডাউনলোড করে দেখুন';w.prepend(ph)}}}
+    }else el.textContent='📷 ছবিটি দেখানো যায়নি';
   }else if(x.type==='video'){
     el.classList.add('vidm');const w=document.createElement('div');w.className='vidw';
     if(safeImg(x.poster,150000)){const i=document.createElement('img');i.src=x.poster;i.alt='ভিডিও';i.className='poster';w.appendChild(i)}
@@ -1015,7 +1019,8 @@ function openChat(u){
 $('#back').onclick=()=>{srClose();stopRec(false);clrReply();$('#srch').classList.add('hide');if(msgUnsub)msgUnsub();msgUnsub=null;cur=null;msgDocs=[];$('#find').value='';drawUsers();show('#home')};
 let lastSendAt=0;
 async function send(data){if(!cur)throw new Error('no_chat');if(isBl(me))throw new Error('blocked');if(!canMsg(cur.u)){toast(isFriend(cur.u)?'অপর পক্ষ একবার অ্যাপে ঢুকলেই মেসেজ পাঠানো যাবে':'ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হলেই মেসেজ পাঠানো যাবে');throw new Error('not_friend')}const now=Date.now();if(now-lastSendAt<250)throw new Error('too_fast');lastSendAt=now;
-  const clean={};if(data.type==='image'){if(!safeImg(data.image,900000))throw new Error('invalid_image');clean.type='image';clean.image=data.image}
+  const clean={};if(data.type==='image'&&data.media){clean.type='image';clean.media=String(data.media).slice(0,64);clean.mime=String(data.mime||'image/jpeg').slice(0,40);clean.size=Math.round(data.size||0);clean.chunks=Math.round(data.chunks||0);if(data.name)clean.name=String(data.name).replace(/[\\/\u0000-\u001f]/g,'').slice(0,80)}
+  else if(data.type==='image'){if(!safeImg(data.image,900000))throw new Error('invalid_image');clean.type='image';clean.image=data.image}
   else if(data.type==='video'){if(!data.media||!Number.isInteger(data.dur)||data.dur<1||data.dur>30)throw new Error('invalid_video');clean.type='video';clean.media=String(data.media).slice(0,64);clean.mime=String(data.mime||'video/mp4').slice(0,40);clean.dur=data.dur;clean.size=Math.round(data.size||0);clean.chunks=Math.round(data.chunks||0);if(safeImg(data.poster,150000))clean.poster=data.poster}
   else if(data.type==='audio'){if(!safeAud(data.audio,900000))throw new Error('invalid_audio');clean.type='audio';clean.audio=data.audio;clean.dur=Math.max(1,Math.min(31,Math.round(+data.dur||1)))}
   else{clean.text=cleanText(data.text,4000);if(!clean.text)throw new Error('empty_message')}
@@ -1061,7 +1066,7 @@ function loadMedia(chatId,x){
     const snap=await getDocs(query(collection(db,'chats',chatId,'media',x.media,'chunks'),orderBy('i')));
     if(!snap.size)throw new Error('no_chunks');
     const parts=snap.docs.map(d=>b64dec(d.data().d||''));
-    return URL.createObjectURL(new Blob(parts,{type:x.mime||'video/mp4'}));
+    return URL.createObjectURL(new Blob(parts,{type:x.mime||(x.type==='image'?'image/jpeg':'video/mp4')}));
   })();
   mediaCache.set(k,pr);pr.catch(()=>mediaCache.delete(k));return pr;
 }
@@ -1069,14 +1074,15 @@ async function dlMedia(x){
   try{
     toast('ডাউনলোড হচ্ছে…');
     let href,name;
-    if(x.type==='image'){href=x.image;name='chatnest-photo.'+(/webp/.test(x.image)?'webp':/png/.test(x.image)?'png':'jpg')}
+    if(x.type==='image'&&x.media){href=await loadMedia(cur.id,x);name=(x.name&&String(x.name).replace(/[\\/\u0000-\u001f]/g,'').slice(0,80))||('chatnest-photo.'+((x.mime||'').split('/')[1]||'jpg').replace('jpeg','jpg'))}
+    else if(x.type==='image'){href=x.image;name='chatnest-photo.'+(/webp/.test(x.image)?'webp':/png/.test(x.image)?'png':'jpg')}
     else{href=await loadMedia(cur.id,x);name='chatnest-video.'+(/webm/.test(x.mime||'')?'webm':/quicktime/.test(x.mime||'')?'mov':'mp4')}
     const a=document.createElement('a');a.href=href;a.download=name;document.body.appendChild(a);a.click();a.remove();
     toast('ডাউনলোড শুরু হয়েছে ✓');
   }catch(e){alert('ডাউনলোড করা যায়নি। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন')}
 }
 async function deleteMedia(chatId,x){
-  if(!x||x.type!=='video'||!x.media)return;
+  if(!x||(x.type!=='video'&&x.type!=='image')||!x.media)return;
   try{const snap=await getDocs(collection(db,'chats',chatId,'media',x.media,'chunks'));
     await Promise.all(snap.docs.map(d=>deleteDoc(d.ref).catch(()=>{})));
     await deleteDoc(doc(db,'chats',chatId,'media',x.media)).catch(()=>{});
@@ -1093,6 +1099,39 @@ const vidMeta=f=>new Promise((r,j)=>{const u=URL.createObjectURL(f),v=document.c
     setTimeout(()=>{if(v.readyState<2){URL.revokeObjectURL(u);r({dur,poster:''})}},2500)};
   v.onerror=()=>{URL.revokeObjectURL(u);j(new Error('video_load_failed'))};
   v.src=u});
+
+/* ছবি মেসেজের বাড়তি decode চেষ্টা: decodePic ব্যর্থ হলে FileReader→dataURL→<img>,
+   objectURL→<img>.decode(), mime ঠিক করে createImageBitmap-এর নানা রূপ।
+   তবু না খুললে (যেমন HEIC) আসল ফাইলটাই chunk করে পাঠানো হয়। */
+const imgMimeOf=f=>{const t=(f.type||'').toLowerCase();if(/^image\/(jpeg|png|webp|gif|bmp|avif|heic|heif|tiff|x-icon)$/.test(t))return t;
+  const m=/\.(jpe?g|png|webp|gif|bmp|avif|heic|heif|tiff?|ico)$/i.exec(f.name||'');
+  if(m){const e=m[1].toLowerCase();return 'image/'+(e==='jpg'?'jpeg':e==='tif'?'tiff':e==='ico'?'x-icon':e)}return 'image/jpeg'};
+const imgFromSrc=src=>new Promise((r,j)=>{const i=new Image();let done=false;
+  const ok=()=>{if(done)return;done=true;(i.naturalWidth&&i.naturalHeight)?r(i):j(new Error('image_load_failed'))};
+  const bad=()=>{if(done)return;done=true;j(new Error('image_load_failed'))};
+  i.onload=ok;i.onerror=bad;setTimeout(bad,12000);i.src=src;
+  if(i.decode)i.decode().then(ok).catch(()=>{})});
+async function decodeForMsg(f){
+  try{return await decodePic(f)}catch(e){}
+  if(f.size<=30*1024*1024){
+    try{const du=await new Promise((r,j)=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>j(new Error('image_load_failed'));fr.readAsDataURL(f)});return await imgFromSrc(du)}catch(e){}
+    try{const u=URL.createObjectURL(f);try{return await imgFromSrc(u)}finally{setTimeout(()=>URL.revokeObjectURL(u),4000)}}catch(e){}
+  }
+  if(window.createImageBitmap){
+    const typed=new Blob([f],{type:imgMimeOf(f)});
+    for(const src of [typed,f])for(const opt of [undefined,{imageOrientation:'from-image'},{resizeWidth:1920,resizeQuality:'high'}]){
+      try{const b=opt?await createImageBitmap(src,opt):await createImageBitmap(src);if(b.width&&b.height)return b;if(b.close)b.close()}catch(e){}
+    }
+  }
+  throw new Error('image_load_failed');
+}
+async function sendOriginalPhoto(f){
+  if(f.size>30*1024*1024)throw new Error('image_too_big');
+  const mime=imgMimeOf(f),name=String(f.name||'chatnest-photo').replace(/[\\/\u0000-\u001f]/g,'').slice(0,80);
+  upShow('ছবি পাঠানো হচ্ছে… ০%',8);
+  const up=await uploadMedia(cur.id,f,mime,p=>upShow('ছবি পাঠানো হচ্ছে… '+p+'%',8+p*.87));
+  await send({type:'image',media:up.media,chunks:up.chunks,mime,size:f.size,name});
+}
 async function pickMedia(f){
   if(!f||!cur)return;
   if(!canMsg(cur.u)){toast(isFriend(cur.u)?'অপর পক্ষ একবার অ্যাপে ঢুকলেই মেসেজ পাঠানো যাবে':'ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হলেই মেসেজ পাঠানো যাবে');return}
@@ -1111,7 +1150,12 @@ async function pickMedia(f){
       upShow('ভিডিও পাঠানো হয়েছে ✓',100);setTimeout(upHide,1200);
     }else{
       upShow('ছবি তৈরি হচ্ছে…',15);
-      const im=await decodePic(f);
+      let im=null;
+      try{im=await decodeForMsg(f)}catch(e){
+        /* এই ফোনে ছবিটা খোলা যাচ্ছে না (HEIC ইত্যাদি) — আসল ফাইলটাই পাঠানো হচ্ছে */
+        await sendOriginalPhoto(f);
+        upShow('ছবি পাঠানো হয়েছে ✓',100);setTimeout(upHide,1200);return;
+      }
       const iw=im.width||im.naturalWidth,ih=im.height||im.naturalHeight;
       const encode=(maxD,cap)=>{
         const k=Math.min(1,maxD/Math.max(iw,ih)),c=document.createElement('canvas');
@@ -1129,7 +1173,7 @@ async function pickMedia(f){
       };
       let u='';
       for(const maxD of [1920,1536,1228,982,786,640,512,400]){u=encode(maxD,900000);if(u)break}
-      if(!u){if(im.close)im.close();upHide();return alert('ছবিটা বেশি বড়। অন্য ছবি দিয়ে চেষ্টা করুন')}
+      if(!u){if(im.close)im.close();await sendOriginalPhoto(f);upShow('ছবি পাঠানো হয়েছে ✓',100);setTimeout(upHide,1200);return}
       upShow('ছবি পাঠানো হচ্ছে…',80);
       try{await send({type:'image',image:u})}
       catch(e){
@@ -1148,7 +1192,8 @@ async function pickMedia(f){
   }catch(e){
     upHide();
     const code=e&&e.code||'',em=e&&e.message||'';
-    const msg=em==='image_load_failed'||em==='invalid_image'?'পাঠানো যায়নি: এই ছবিটা এই ফোনে খোলা যাচ্ছে না। JPG/PNG ছবি দিয়ে চেষ্টা করুন।'
+    const msg=em==='image_too_big'?'পাঠানো যায়নি: ছবিটা বেশি বড় (সর্বোচ্চ ৩০ MB)।'
+      :em==='image_load_failed'||em==='invalid_image'?'পাঠানো যায়নি: ছবিটা পাঠানো যায়নি।'
       :em==='not_friend'?'পাঠানো যায়নি: ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হলেই মেসেজ পাঠানো যাবে।'
       :em==='blocked'?'পাঠানো যায়নি: আপনার আইডি ব্লক করা আছে।'
       :code==='permission-denied'?'পাঠানো যায়নি: অনুমতি মিলছে না। ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হয়েছে কিনা দেখুন।'
@@ -1402,7 +1447,7 @@ const isArch=id=>inList('arch',id),isMuted=id=>{const o=J('mutet')||{};if(id in 
 function archFoot(box){const n=(J('arch')||[]).length;if(!n&&!showArch)return;const b=document.createElement('div');b.className='row g';b.innerHTML='<div class="aw"><div class="av arc"></div></div><div class="grow"><b class="sh"></b><small class="sh"></small></div>';b.querySelector('.av').innerHTML=ico(showArch?'arrowl':'archive','width:26px;height:26px');b.querySelector('b').textContent=showArch?'সব চ্যাটে ফিরুন':'আর্কাইভ';b.querySelector('small').textContent=n+' টি চ্যাট';b.onclick=()=>{showArch=!showArch;drawUsers()};box.insertBefore(b,box.firstChild)}
 const dayLbl=t=>{const d=new Date(t),n=new Date(),y=new Date(Date.now()-864e5);return d.toDateString()===n.toDateString()?'আজ':d.toDateString()===y.toDateString()?'গতকাল':d.toLocaleDateString(LANG==='en'?'en-US':'bn-BD',{day:'numeric',month:'long',year:'numeric'})};
 /* ছবি পুরো স্ক্রিনে */
-function viewer(src){if(!safeImg(src,1200000))return;$('#vwi').src=src;$('#vwd').onclick=()=>dlMedia({type:'image',image:src});$('#vwi').classList.remove('z');$('#vw').classList.remove('hide')}
+function viewer(src,x){if(!(safeImg(src,1200000)||String(src||'').startsWith('blob:')))return;$('#vwi').src=src;$('#vwd').onclick=()=>dlMedia(x&&x.type==='image'?x:{type:'image',image:src});$('#vwi').classList.remove('z');$('#vw').classList.remove('hide')}
 $('#vx').onclick=()=>$('#vw').classList.add('hide');$('#vwi').ondblclick=()=>$('#vwi').classList.toggle('z');
 $('#pi').addEventListener('click',e=>{if(e.target.closest('#piav')){const u=users[cur.u.uid]||cur.u;u.photo&&vis(u,'photo')&&viewer(u.photo)}});
 /* নিচে যাওয়ার বাটন */
@@ -1437,6 +1482,7 @@ function fwd(x){const l=$('#fwl');l.innerHTML='';const cw=(users[me.uid]||me).ch
   Object.values(users).filter(u=>u.uid!==me.uid&&isFriend(u)).forEach(u=>{const b=document.createElement('button');b.className='gb';b.textContent=u.name||u.username;
     b.onclick=async()=>{$('#fw').classList.add('hide');const id=[me.uid,u.uid].sort().join('_'),p={from:me.uid,fwd:true,ts:serverTimestamp()};
       if(x.type==='video'){try{toast('ভিডিও ফরওয়ার্ড হচ্ছে…');const url=await loadMedia(cur.id,x),blob=await(await fetch(url)).blob();const up=await uploadMedia(id,blob,x.mime||'video/mp4');p.type='video';p.media=up.media;p.chunks=up.chunks;p.mime=x.mime||'video/mp4';p.dur=x.dur;p.size=x.size;if(safeImg(x.poster,150000))p.poster=x.poster}catch(e){return alert('ফরওয়ার্ড হয়নি')}}
+      else if(x.type==='image'&&x.media){try{toast('ছবি ফরওয়ার্ড হচ্ছে…');const url=await loadMedia(cur.id,x),blob=await(await fetch(url)).blob();const up=await uploadMedia(id,blob,x.mime||'image/jpeg');p.type='image';p.media=up.media;p.chunks=up.chunks;p.mime=x.mime||'image/jpeg';p.size=x.size;if(x.name)p.name=String(x.name).slice(0,80)}catch(e){return alert('ফরওয়ার্ড হয়নি')}}
       else if(x.type==='image'){if(!safeImg(x.image,900000))return alert('ফরওয়ার্ড হয়নি');p.type='image';p.image=x.image}else if(x.type==='audio'){if(!safeAud(x.audio,900000))return alert('ফরওয়ার্ড হয়নি');p.type='audio';p.audio=x.audio;p.dur=Math.max(1,Math.min(31,Math.round(+x.dur||1)))}else{p.text=cleanText(x.text,4000);if(!p.text)return alert('ফরওয়ার্ড হয়নি')}
       try{await addDoc(collection(db,'chats',id,'messages'),p);if(!cw.includes(u.uid))updateDoc(doc(db,'users',me.uid),{chatWith:[...cw,u.uid]}).catch(()=>{});logEv('fwd')}catch(e){alert('ফরওয়ার্ড হয়নি')}};l.appendChild(b)});
   if(!l.children.length)l.textContent='ফরওয়ার্ড করার মতো কোনো চ্যাট নেই';$('#fw').classList.remove('hide')}
@@ -1500,13 +1546,13 @@ const closeMs=()=>{$('#ms').classList.add('hide');$('#mmn').classList.add('hide'
 function copyTxt(t){clip(t);toast('কপি হয়েছে')}
 function delMe(x){priv.hid[x._id]=1;savePriv();redraw(true);drawUsers();paintPin()}
 function delAll(x){const cid=cur.id,r=doc(db,'chats',cid,'messages',x._id);
-  const orig={...x},tomb=o=>{o.deleted=true;o.text='';o.type='text';['image','audio','reply','edited','fwd','media','mime','size','chunks','poster','dur'].forEach(k=>delete o[k])};
+  const orig={...x},tomb=o=>{o.deleted=true;o.text='';o.type='text';['image','audio','reply','edited','fwd','media','mime','size','chunks','poster','dur','name'].forEach(k=>delete o[k])};
   [msgDocs,chatInfo[cid]||[]].forEach(a=>a.forEach(m=>{if(m._id===x._id)tomb(m)}));
   if(rpl&&rpl.id===x._id)clrReply();
   const pm=((users[me.uid]||me).pm||{})[cid];if(pm&&pm.id===x._id)setPin(null,false);
   if(((users[me.uid]||me).rx||{})[x._id])updateDoc(doc(db,'users',me.uid),{['rx.'+x._id]:deleteField()}).catch(()=>{});
   redraw(true);drawUsers();paintPin();
-  updateDoc(r,{deleted:true,text:'',type:'text',image:deleteField(),audio:deleteField(),reply:deleteField(),edited:deleteField(),fwd:deleteField(),media:deleteField(),mime:deleteField(),size:deleteField(),chunks:deleteField(),poster:deleteField(),dur:deleteField()}).then(()=>{deleteMedia(cid,orig);toast('সবার জন্য মুছে ফেলা হয়েছে')}).catch(e=>{
+  updateDoc(r,{deleted:true,text:'',type:'text',image:deleteField(),audio:deleteField(),reply:deleteField(),edited:deleteField(),fwd:deleteField(),media:deleteField(),mime:deleteField(),size:deleteField(),chunks:deleteField(),poster:deleteField(),dur:deleteField(),name:deleteField()}).then(()=>{deleteMedia(cid,orig);toast('সবার জন্য মুছে ফেলা হয়েছে')}).catch(e=>{
     deleteDoc(r).then(()=>toast('সবার জন্য মুছে ফেলা হয়েছে')).catch(()=>{
       [msgDocs,chatInfo[cid]||[]].forEach(a=>a.forEach(m=>{if(m._id===x._id)Object.assign(m,orig)}));
       redraw(true);drawUsers();paintPin();alert('সবার জন্য মোছা যায়নি')})})}

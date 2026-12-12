@@ -422,7 +422,7 @@ service cloud.firestore {
     }
 
     function validNewMessage(data) {
-      return data.keys().hasOnly(['from', 'text', 'type', 'image', 'audio', 'dur', 'reply', 'fwd', 'ts', 'media', 'mime', 'size', 'chunks', 'poster'])
+      return data.keys().hasOnly(['from', 'text', 'type', 'image', 'audio', 'dur', 'reply', 'fwd', 'ts', 'media', 'mime', 'size', 'chunks', 'poster', 'name'])
         && data.from == request.auth.uid
         && data.ts == request.time
         && (!('fwd' in data) || data.fwd is bool)
@@ -431,18 +431,28 @@ service cloud.firestore {
           (
             (!('type' in data) || data.type == 'text')
             && data.text is string && data.text.size() >= 1 && data.text.size() <= 4000
-            && !('image' in data) && !('audio' in data) && !('dur' in data) && !('media' in data)
+            && !('image' in data) && !('audio' in data) && !('dur' in data) && !('media' in data) && !('name' in data)
           )
           || (
             data.type == 'image'
-            && safeImage(data.image, 900000)
-            && !('text' in data) && !('audio' in data) && !('dur' in data) && !('media' in data)
+            && !('text' in data) && !('audio' in data) && !('dur' in data)
+            && (
+              (safeImage(data.get('image', ''), 900000) && !('media' in data) && !('name' in data))
+              || (
+                !('image' in data)
+                && data.get('media', '') is string && data.get('media', '').size() >= 8 && data.get('media', '').size() <= 64
+                && data.get('mime', '') in ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/bmp', 'image/avif', 'image/heic', 'image/heif', 'image/tiff', 'image/x-icon']
+                && data.get('size', 0) is int && data.get('size', 0) >= 1 && data.get('size', 0) <= 31457280
+                && data.get('chunks', 0) is int && data.get('chunks', 0) >= 1 && data.get('chunks', 0) <= 80
+                && (!('name' in data) || (data.name is string && data.name.size() <= 80))
+              )
+            )
           )
           || (
             data.type == 'audio'
             && safeAudio(data.audio, 900000)
             && data.dur is int && data.dur >= 1 && data.dur <= 31
-            && !('text' in data) && !('image' in data)
+            && !('text' in data) && !('image' in data) && !('name' in data)
           )
           || (
             data.type == 'video'
@@ -452,7 +462,7 @@ service cloud.firestore {
             && data.size is int && data.size >= 1 && data.size <= 31457280
             && data.chunks is int && data.chunks >= 1 && data.chunks <= 80
             && (!('poster' in data) || safeImage(data.poster, 150000))
-            && !('text' in data) && !('image' in data) && !('audio' in data)
+            && !('text' in data) && !('image' in data) && !('audio' in data) && !('name' in data)
           )
         );
     }
@@ -481,7 +491,7 @@ service cloud.firestore {
       allow update: if isChatParticipant(chatId)
         && resource.data.from == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['deleted', 'text', 'type', 'image', 'audio', 'reply', 'edited', 'fwd', 'media', 'mime', 'size', 'chunks', 'poster', 'dur'])
+             .hasOnly(['deleted', 'text', 'type', 'image', 'audio', 'reply', 'edited', 'fwd', 'media', 'mime', 'size', 'chunks', 'poster', 'dur', 'name'])
         && request.resource.data.deleted == true
         && request.resource.data.text == ''
         && request.resource.data.type == 'text'
@@ -491,13 +501,14 @@ service cloud.firestore {
         && !('edited' in request.resource.data)
         && !('fwd' in request.resource.data)
         && !('media' in request.resource.data)
+        && !('name' in request.resource.data)
         && !('poster' in request.resource.data);
 
       allow delete: if isChatParticipant(chatId)
         && resource.data.from == request.auth.uid;
     }
 
-    // Video media, chunked because a Firestore document is limited to 1MiB.
+    // Video / original-photo media, chunked because a Firestore document is limited to 1MiB.
     // Only the two chat participants can read; only a participant who may
     // message (accepted friend / legacy chat) can upload. Admin cannot read.
     match /chats/{chatId}/media/{mediaId} {
@@ -509,7 +520,7 @@ service cloud.firestore {
         && canMessagePair(chatId, otherChatUid(chatId))
         && request.resource.data.keys().hasOnly(['from', 'mime', 'size', 'chunks', 'createdAt'])
         && request.resource.data.from == request.auth.uid
-        && request.resource.data.mime in ['video/mp4', 'video/webm', 'video/quicktime', 'video/3gpp', 'video/x-matroska']
+        && request.resource.data.mime in ['video/mp4', 'video/webm', 'video/quicktime', 'video/3gpp', 'video/x-matroska'] + ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/bmp', 'image/avif', 'image/heic', 'image/heif', 'image/tiff', 'image/x-icon']
         && request.resource.data.size is int
         && request.resource.data.size >= 1 && request.resource.data.size <= 31457280
         && request.resource.data.chunks is int
