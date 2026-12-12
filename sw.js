@@ -1,4 +1,4 @@
-/* ChatNest service worker v2.
+/* ChatNest service worker v3.
    - Installable PWA shell + offline fallback.
    - Updates: cache name is versioned; old caches are deleted on activate,
      skipWaiting + clients.claim take over immediately, and navigations are
@@ -7,7 +7,7 @@
      itself once when a new worker takes control (see index.html).
    - Handles Web Push payloads IF a push sender is configured later.
    - Never caches Firebase/API traffic or user data. */
-const CACHE = 'chatnest-shell-v2';
+const CACHE = 'chatnest-shell-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {

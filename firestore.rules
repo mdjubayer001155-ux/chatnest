@@ -56,6 +56,7 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/users/$(uid)).data.get('blocked', false) == true
         && (
           !('blockedUntil' in get(/databases/$(database)/documents/users/$(uid)).data)
+          || !(get(/databases/$(database)/documents/users/$(uid)).data.blockedUntil is int)
           || get(/databases/$(database)/documents/users/$(uid)).data.blockedUntil == 0
           || get(/databases/$(database)/documents/users/$(uid)).data.blockedUntil > request.time.toMillis()
         );
@@ -113,7 +114,7 @@ service cloud.firestore {
     // saving a new profile/cover photo. Create still uses validSelfUser.
     function validSelfChanged(data, changed) {
       return (!('username' in changed) || validUsername(data.username))
-        && (!('photo' in changed) || data.photo == '' || safeImage(data.photo, 300000))
+        && (!('photo' in changed) || !('photo' in data) || data.photo == '' || safeImage(data.photo, 300000))
         && (!('cover' in changed) || !('cover' in data) || data.cover == '' || safeImage(data.cover, 600000))
         && (!('name' in changed) || !('name' in data) || (data.name is string && data.name.size() >= 1 && data.name.size() <= 30))
         && (!('about' in changed) || !('about' in data) || (data.about is string && data.about.size() <= 60))
@@ -305,7 +306,12 @@ service cloud.firestore {
           && friendDoc(pairId).status == 'accepted'
         )
         || (
-          !exists(/databases/$(database)/documents/friends/$(pairId))
+          // Pre-existing chat: a pending request document must not lock
+          // out a conversation that already existed before friend requests.
+          (
+            !exists(/databases/$(database)/documents/friends/$(pairId))
+            || friendDoc(pairId).status == 'pending'
+          )
           && legacyEngaged(otherUid, pairId)
         );
     }
