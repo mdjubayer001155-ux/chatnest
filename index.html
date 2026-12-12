@@ -85,7 +85,7 @@ button{font:inherit;color:#fff;border:0;cursor:pointer;background:none}
 .wv{display:flex;align-items:center;justify-content:space-between;height:34px;flex:1;min-width:0;overflow:hidden}
 .wv i{width:3px;border-radius:2px;background:#fff;opacity:.55}
 .du{font-size:13px;white-space:nowrap;flex:none}
-.imgm{padding:4px}.pic{display:block;max-width:100%;max-height:300px;border-radius:18px}
+.imgm{padding:4px}.pic{display:block;max-width:100%;max-height:300px;border-radius:18px}.vidm{padding:4px}.vidw{position:relative;max-width:320px}.vidw video,.vidw img.poster{display:block;width:100%;max-height:360px;border-radius:16px;background:#000}.vplay{position:absolute;inset:0;display:grid;place-items:center;font-size:52px;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.8);cursor:pointer}.vdur{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;border-radius:8px;padding:2px 7px;font-size:12px}.mdl{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;z-index:2}.mdl svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#upbar{margin:6px 10px 0;padding:10px 14px;border-radius:16px;font-size:14px}#upbar .trk{height:6px;border-radius:99px;background:rgba(255,255,255,.18);margin-top:7px;overflow:hidden}#upfill{height:100%;width:0;background:linear-gradient(90deg,#6c5dff,#3b82f6,#ff3b5c);transition:width .25s}#vwd{position:absolute;top:16px;right:70px;z-index:2;background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:10px 16px;font-weight:700}
 #msgs{gap:10px}
 .scrm{position:fixed;inset:0;z-index:15;background:rgba(3,8,22,.72);display:grid;place-items:center;padding:16px;overflow:auto}
 .setc{width:100%;max-width:400px;max-height:92vh;max-height:92dvh;overflow:auto;border-radius:28px;padding:20px;display:grid;gap:10px}
@@ -594,24 +594,25 @@ body #chat .hd{background:linear-gradient(180deg,rgba(0,0,0,.48),rgba(0,0,0,.20)
   <div class="qchips" id="qchips">
     <button id="qheart" type="button" class="qchip heart" aria-label="দ্রুত ইমোজি পাঠান" title="দ্রুত ইমোজি (রাইট-ক্লিক/চেপে ধরলে বদলানো যাবে)"><span id="qhearti">❤️</span></button>
   </div>
+  <div id="upbar" class="g hide"><span id="upt">পাঠানো হচ্ছে…</span><div class="trk"><div id="upfill"></div></div></div>
   <div id="gatebar" class="g hide">ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হলেই মেসেজ পাঠানো যাবে</div>
   <div class="cb" id="cbar">
     <button id="camb" class="ic pu" aria-label="ক্যামেরা"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
     <div id="rb" class="rb g"><button id="rcan" class="ic" aria-label="বাতিল"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button><i class="rdot"></i><span id="rt">0:00</span><div id="rw" class="rwv"></div><button id="rsend" class="ic" aria-label="পাঠান"><svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button></div>
     <div class="inp g"><input id="txt" placeholder="মেসেজ লিখুন" autocomplete="off" maxlength="4000" aria-label="মেসেজ লিখুন"></div>
-    <button id="gal" class="ic pu" aria-label="ছবি"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></button>
+    <button id="gal" class="ic pu" aria-label="ছবি বা ভিডিও" title="ছবি বা ভিডিও (সর্বোচ্চ ৩০ সেকেন্ড)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></button>
     <button id="mic" class="ic pu" aria-label="ভয়েস"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4"/></svg></button>
     <button id="act" class="ic hr" aria-label="পাঠান" style="display:none">❤️</button>
   </div>
   <button id="mdn" class="mdn g hide" aria-label="নিচে"><svg class="ico" viewBox="0 0 24 24"><path d="M7 7l5 5l5-5M7 13l5 5l5-5"/></svg></button>
-  <input id="pick" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="fhid" aria-label="ছবি বেছে নিন"><input id="snap" type="file" accept="image/jpeg,image/png,image/webp,image/gif" capture="environment" class="fhid" aria-label="ক্যামেরা দিয়ে ছবি তুলুন">
+  <input id="pick" type="file" accept="image/*,video/*,.heic,.heif" class="fhid" aria-label="ছবি বা ভিডিও বেছে নিন"><input id="snap" type="file" accept="image/*,video/*" capture="environment" class="fhid" aria-label="ক্যামেরা দিয়ে ছবি বা ভিডিও তুলুন">
   <div id="cempty" class="cempty"><div class="ce-card g"><img class="lgo" alt="ChatNest"><b class="sh">ChatNest Desktop</b><p class="sh">বাম পাশ থেকে যেকোনো চ্যাট বেছে নিন, অথবা সার্চ করে নতুন কথোপকথন শুরু করুন।</p></div></div>
 </section>
 </div>
 
 <div id="pi" class="scrm hide"><div class="setc"><div class="ipt"><button id="pib" class="ic dk" aria-label="ফিরে যান"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M5 12l6 6M5 12l6-6"/></svg></button></div><div class="phd pihd"><div id="picov" class="cov picov"></div><div class="phinfo"><h2 class="sh" id="pin"></h2><div class="phu sh" id="piu"></div></div><div class="av" id="piav" style="width:110px;height:110px;font-size:42px"></div></div><span class="sh pab" id="piab"></span><div id="pix"></div></div></div>
 
-<div id="vw" class="hide"><button id="vx" type="button" aria-label="বন্ধ করুন">✕</button><div id="vws"><img id="vwi" alt=""></div></div>
+<div id="vw" class="hide"><button id="vwd" type="button">ডাউনলোড</button><button id="vx" type="button" aria-label="বন্ধ করুন">✕</button><div id="vws"><img id="vwi" alt=""></div></div>
 <div id="ms" class="hide"><div id="mst"><button id="msx" type="button" aria-label="বন্ধ করুন" class="ic dk"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M5 12l6 6M5 12l6-6"/></svg></button><span class="grow"></span><button id="mrp" type="button" aria-label="রিপ্লাই" class="ic dk"><svg class="ico" viewBox="0 0 24 24"><path d="M9 14l-4-4l4-4M5 10h11a4 4 0 1 1 0 8h-1"/></svg></button><button id="mcp" type="button" aria-label="কপি" class="ic dk"><svg class="ico" viewBox="0 0 24 24"><path d="M7 9.667A2.667 2.667 0 0 1 9.667 7h8.666A2.667 2.667 0 0 1 21 9.667v8.666A2.667 2.667 0 0 1 18.333 21H9.667A2.667 2.667 0 0 1 7 18.333zM4.012 16.737A2.005 2.005 0 0 1 3 15V5c0-1.1.9-2 2-2h10c.75 0 1.158.385 1.5 1"/></svg></button><button id="mfw" type="button" aria-label="ফরওয়ার্ড" class="ic dk"><svg class="ico" viewBox="0 0 24 24"><path d="M15 14l4-4l-4-4M19 10H8a4 4 0 1 0 0 8h1"/></svg></button><button id="mdl" type="button" aria-label="মুছুন" class="ic dk"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg></button><button id="mmo" type="button" aria-label="আরও অপশন" class="ic dk"><svg class="ico" viewBox="0 0 24 24"><path d="M11 5a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 19a1 1 0 1 0 2 0a1 1 0 1 0-2 0"/></svg></button></div><div id="mid"><div id="msr"></div><div id="mpv"></div></div><div id="mmn" class="hide"></div></div>
 <div id="fw" class="scrm hide" style="z-index:26"><div class="setc g"><h3>কাকে ফরওয়ার্ড করবেন?</h3><div class="act2" id="fwl"></div></div></div>
 
@@ -775,7 +776,7 @@ function watchNotice(){unsubs.push(onSnapshot(query(collection(db,'notices'),ord
   const h=document.createElement('b');if(safeImg(n.photo,300000)){const im=document.createElement('img');im.src=n.photo;im.alt='';im.style.cssText='width:36px;height:36px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px';h.appendChild(im)}else h.append(document.createTextNode('📢 '));h.append(document.createTextNode(cleanText(n.name||'Official',80)));h.insertAdjacentHTML('beforeend',TICK);const t=document.createElement('div');t.style.cssText='margin:10px 0 14px;white-space:pre-wrap';t.textContent=cleanText(n.text,2000);
   const b=document.createElement('button');b.textContent='ঠিক আছে';b.style.cssText='padding:10px 22px;border:0;border-radius:12px;background:#3b5bdb;color:#fff;font-weight:700';
   b.onclick=()=>{try{localStorage.setItem('nseen',String(n.at))}catch(e){}o.remove()};c.append(h,t,b);o.appendChild(c);document.body.appendChild(o)},()=>{}))}
-const logEv=t=>me&&['open','text','image','audio','fwd'].includes(t)&&addDoc(collection(db,'logs'),{uid:me.uid,type:t,at:Date.now()}).catch(()=>{});
+const logEv=t=>me&&['open','text','image','audio','video','fwd'].includes(t)&&addDoc(collection(db,'logs'),{uid:me.uid,type:t,at:Date.now()}).catch(()=>{});
 function gate(){
   const B=isBl(me);$('#blk').classList.toggle('hide',!B);
   const w=me.warn;if(w&&w.at!==me.warnSeen&&!B){$('#wt').textContent=w.text;$('#wrn').classList.remove('hide')}else $('#wrn').classList.add('hide');
@@ -793,7 +794,7 @@ addEventListener('pagehide',()=>pres(false));
 setInterval(()=>{if(!me)return;gate();drawUsers();if(cur)paintHead(users[cur.u.uid]||cur.u)},30000);
 function paintHead(u){$('#cname').textContent=u.name||u.username;if(isVer(u))$('#cname').insertAdjacentHTML('beforeend',TICK);const ty=isFriend(u)&&u.typing&&cur&&Date.now()-(u.typing[cur.id]||0)<4000;$('#csub').textContent=ty?'টাইপ করছে…':stat(u);clearTimeout(tT);if(ty)tT=setTimeout(()=>cur&&paintHead(users[cur.u.uid]||cur.u),4200);setAv($('#cav'),u);$('#cdot').style.display=isOn(u)?'block':'none';if(typeof paintChatTools==='function')paintChatTools()}
 const nm=id=>{const u=users[id]||{};return u.name||u.username||''};
-const snip=x=>x.deleted?'এই মেসেজ মুছে ফেলা হয়েছে':x.type==='audio'?'🎤 ভয়েস মেসেজ':x.type==='image'?'📷 ছবি':(x.text||'').slice(0,80);
+const snip=x=>x.deleted?'এই মেসেজ মুছে ফেলা হয়েছে':x.type==='audio'?'🎤 ভয়েস মেসেজ':x.type==='image'?'📷 ছবি':x.type==='video'?'🎬 ভিডিও':(x.text||'').slice(0,80);
 const tf=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):n-d<6048e5?d.toLocaleDateString([],{weekday:'short'}):d.toLocaleDateString([],{day:'numeric',month:'short'})};
 function cinfo(u){const id=[me.uid,u.uid].sort().join('_'),d=(chatInfo[id]||[]).filter(m=>!isHid(id,m)),r=((users[me.uid]||me).reads||{})[id]||0;
   return{id,un:d.filter(m=>m.from!==me.uid&&!m.deleted&&m.ts&&m.ts.seconds>r).length,l:d[d.length-1]}}
@@ -953,11 +954,19 @@ function render(x,id){
     a.ontimeupdate=()=>{const k=Math.floor(24*a.currentTime/(x.dur||a.duration||1));[...w.children].forEach((e,i)=>e.style.opacity=i<k?1:.55)};
     const sp=document.createElement('button');sp.className='spd';sp.textContent='1x';sp.onclick=e=>{e.stopPropagation();const n=a.playbackRate>=2?1:a.playbackRate>=1.5?2:1.5;a.playbackRate=n;sp.textContent=n+'x'};el.append(b,w,d,sp);
   }else if(x.type==='image'){
-    el.classList.add('imgm');if(safeImg(x.image)){const i=document.createElement('img');i.src=x.image;i.alt='পাঠানো ছবি';i.loading='lazy';i.className='pic';i.onload=()=>{const m=$('#msgs');if(m&&m.scrollHeight-m.scrollTop-m.clientHeight<160)m.scrollTop=m.scrollHeight};i.onclick=()=>viewer(x.image);el.appendChild(i)}else el.textContent='📷 ছবিটি দেখানো যায়নি';
+    el.classList.add('imgm');if(safeImg(x.image)){const w=document.createElement('div');w.className='vidw';const i=document.createElement('img');i.src=x.image;i.alt='পাঠানো ছবি';i.loading='lazy';i.className='pic';i.onload=()=>{const m=$('#msgs');if(m&&m.scrollHeight-m.scrollTop-m.clientHeight<160)m.scrollTop=m.scrollHeight};i.onclick=()=>viewer(x.image);const d=document.createElement('button');d.className='mdl';d.title='ডাউনলোড';d.setAttribute('aria-label','ছবি ডাউনলোড');d.innerHTML=ico('download');d.onclick=e=>{e.stopPropagation();dlMedia(x)};w.append(i,d);el.appendChild(w)}else el.textContent='📷 ছবিটি দেখানো যায়নি';
+  }else if(x.type==='video'){
+    el.classList.add('vidm');const w=document.createElement('div');w.className='vidw';
+    if(safeImg(x.poster,150000)){const i=document.createElement('img');i.src=x.poster;i.alt='ভিডিও';i.className='poster';w.appendChild(i)}
+    else{const d0=document.createElement('div');d0.className='poster';d0.style.cssText='height:200px;display:grid;place-items:center;font-size:44px';d0.textContent='🎬';w.appendChild(d0)}
+    const pl=document.createElement('div');pl.className='vplay';pl.textContent='▶';const du=document.createElement('span');du.className='vdur';du.textContent=fmt(x.dur);
+    const d=document.createElement('button');d.className='mdl';d.title='ডাউনলোড';d.setAttribute('aria-label','ভিডিও ডাউনলোড');d.innerHTML=ico('download');d.onclick=e=>{e.stopPropagation();dlMedia(x)};
+    pl.onclick=async()=>{pl.textContent='⏳';try{const url=await loadMedia(cur.id,x);const v=document.createElement('video');v.src=url;v.controls=true;v.autoplay=true;v.playsInline=true;w.querySelector('.poster')?.remove();pl.remove();w.prepend(v)}catch(e){pl.textContent='▶';alert('ভিডিও লোড করা যায়নি। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন')}};
+    w.append(pl,du,d);el.appendChild(w);
   }else linkify(el,x.text||'');
   if(x.reply){const q=document.createElement('div'),a=document.createElement('b'),t=document.createElement('div'),w=x.reply.from===x.from?(mine?'yourself':'themselves'):(x.reply.from===me.uid?'you':nm(x.reply.from));
     q.className='rq';a.textContent=(mine?'You':nm(x.from))+' replied to '+w;if(isVer(users[x.from]))a.insertAdjacentHTML('beforeend',TICK);const orig=msgDocs.find(m=>m._id===x.reply.id);t.textContent=(orig&&(orig.deleted||isHid(cur.id,orig)))||priv.hid[x.reply.id]?'এই মেসেজ মুছে ফেলা হয়েছে':(x.reply.text||'');q.append(a,t);el.prepend(q)}
-  const showT=x.type!=='audio'&&x.type!=='image'&&x.ts&&x.ts.seconds;
+  const showT=x.type!=='audio'&&x.type!=='image'&&x.type!=='video'&&x.ts&&x.ts.seconds;
   if(showT||mine){
     const f=document.createElement('div');f.className='ft';
     if(showT){const t=document.createElement('small');t.textContent=new Date(x.ts.seconds*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});if(x.edited&&!x.deleted)t.textContent='সম্পাদিত · '+t.textContent;f.appendChild(t)}
@@ -1007,6 +1016,7 @@ $('#back').onclick=()=>{srClose();stopRec(false);clrReply();$('#srch').classList
 let lastSendAt=0;
 async function send(data){if(!cur||isBl(me))return;if(!canMsg(cur.u)){toast(isFriend(cur.u)?'অপর পক্ষ একবার অ্যাপে ঢুকলেই মেসেজ পাঠানো যাবে':'ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হলেই মেসেজ পাঠানো যাবে');throw new Error('not_friend')}const now=Date.now();if(now-lastSendAt<250)throw new Error('too_fast');lastSendAt=now;
   const clean={};if(data.type==='image'){if(!safeImg(data.image,900000))throw new Error('invalid_image');clean.type='image';clean.image=data.image}
+  else if(data.type==='video'){if(!data.media||!Number.isInteger(data.dur)||data.dur<1||data.dur>30)throw new Error('invalid_video');clean.type='video';clean.media=String(data.media).slice(0,64);clean.mime=String(data.mime||'video/mp4').slice(0,40);clean.dur=data.dur;clean.size=Math.round(data.size||0);clean.chunks=Math.round(data.chunks||0);if(safeImg(data.poster,150000))clean.poster=data.poster}
   else if(data.type==='audio'){if(!safeAud(data.audio,900000))throw new Error('invalid_audio');clean.type='audio';clean.audio=data.audio;clean.dur=Math.max(1,Math.min(31,Math.round(+data.dur||1)))}
   else{clean.text=cleanText(data.text,4000);if(!clean.text)throw new Error('empty_message')}
   const rp=rpl?{id:String(rpl.id||'').slice(0,128),from:String(rpl.from||'').slice(0,128),text:cleanText(rpl.text,500)}:null;clrReply();logEv(clean.type||'text');
@@ -1022,24 +1032,115 @@ $('#act').onmousedown=e=>e.preventDefault();
 $('#act').onclick=act;$('#txt').onkeydown=e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();act()}};
 
 $('#pi').onclick=e=>e.target.id==='pi'&&$('#pi').classList.add('hide');
-/* ---------- ছবি পাঠানো (ছোট করে Firestore-এ রাখা হয়) ---------- */
-const validImgFile=f=>!!f&&f.size>0&&f.size<=10*1024*1024&&/^image\/(jpeg|png|webp|gif)$/.test(f.type||'');
-function pickImg(f){
-  if(!validImgFile(f))return alert('ছবি হতে হবে JPG, PNG, WebP বা GIF এবং সর্বোচ্চ ১০ MB');const url=URL.createObjectURL(f),im=new Image();
-  im.onload=()=>{URL.revokeObjectURL(url);if(!im.width||!im.height||im.width>12000||im.height>12000||im.width*im.height>40000000)return alert('ছবিটা অনেক বড়');
-    const k=Math.min(1,900/Math.max(im.width||1,im.height||1)),c=document.createElement('canvas');
-    c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
-    const ctx=c.getContext('2d');ctx&&ctx.drawImage(im,0,0,c.width,c.height);
-    let q=.7,u=c.toDataURL('image/jpeg',q);
-    while(u.length>900000&&q>.3){q-=.1;u=c.toDataURL('image/jpeg',q)}
-    c.width=c.height=0;
-    if(u.length>900000)return alert('ছবিটা বেশি বড়');send({type:'image',image:u}).catch(()=>alert('ছবি পাঠানো যায়নি'));
-  };
-  im.onerror=()=>{URL.revokeObjectURL(url);alert('ছবিটা লোড করা যায়নি')};
-  im.src=url;
+/* ---------- ছবি ও ভিডিও পাঠানো ----------
+   ছবি: যেকোনো সাইজ/ফরম্যাট (HEIC-সহ) ডিকোড করে সর্বোচ্চ 1920px, উঁচু
+   কোয়ালিটিতে (WebP/JPEG যেটা ছোট) মেসেজ ডকেই রাখা হয় (≤900k অক্ষর)।
+   ভিডিও: Firestore ডকের 1MiB সীমার কারণে chats/{id}/media/{mid}/chunks-এ
+   টুকরো করে রাখা হয়; শুধু চ্যাটের দুজনই পড়তে পারে (Rules)। সর্বোচ্চ ৩০ সেকেন্ড। */
+const upShow=(t,pct)=>{const b=$('#upbar');if(!b)return;b.classList.remove('hide');$('#upt').textContent=t;$('#upfill').style.width=Math.round(pct||0)+'%'};
+const upHide=()=>{const b=$('#upbar');if(b)b.classList.add('hide')};
+const b64enc=buf=>{let o='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=32768)o+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(o)};
+const b64dec=t=>{const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+async function uploadMedia(chatId,blob,mime,onP){
+  const CH=450000,buf=await blob.arrayBuffer(),n=Math.max(1,Math.ceil(buf.byteLength/CH));
+  const mid=(crypto.randomUUID?crypto.randomUUID().replace(/-/g,''):Date.now().toString(36)+Math.random().toString(36).slice(2)).slice(0,40);
+  await setDoc(doc(db,'chats',chatId,'media',mid),{from:me.uid,mime,size:blob.size,chunks:n,createdAt:serverTimestamp()});
+  for(let i=0;i<n;i++){
+    const d=b64enc(buf.slice(i*CH,(i+1)*CH));let err=null;
+    for(let a=0;a<3;a++){try{await setDoc(doc(db,'chats',chatId,'media',mid,'chunks',String(i)),{i,d});err=null;break}catch(e){err=e;await new Promise(r=>setTimeout(r,700*(a+1)))}}
+    if(err)throw err;
+    if(onP)onP(Math.round((i+1)/n*100));
+  }
+  return{media:mid,chunks:n};
 }
-$('#pick').onchange=e=>{pickImg(e.target.files[0]);e.target.value=''};
-$('#snap').onchange=e=>{pickImg(e.target.files[0]);e.target.value=''};
+const mediaCache=new Map();
+function loadMedia(chatId,x){
+  const k=chatId+'/'+x.media;
+  if(mediaCache.has(k))return mediaCache.get(k);
+  const pr=(async()=>{
+    const snap=await getDocs(query(collection(db,'chats',chatId,'media',x.media,'chunks'),orderBy('i')));
+    if(!snap.size)throw new Error('no_chunks');
+    const parts=snap.docs.map(d=>b64dec(d.data().d||''));
+    return URL.createObjectURL(new Blob(parts,{type:x.mime||'video/mp4'}));
+  })();
+  mediaCache.set(k,pr);pr.catch(()=>mediaCache.delete(k));return pr;
+}
+async function dlMedia(x){
+  try{
+    toast('ডাউনলোড হচ্ছে…');
+    let href,name;
+    if(x.type==='image'){href=x.image;name='chatnest-photo.'+(/webp/.test(x.image)?'webp':/png/.test(x.image)?'png':'jpg')}
+    else{href=await loadMedia(cur.id,x);name='chatnest-video.'+(/webm/.test(x.mime||'')?'webm':/quicktime/.test(x.mime||'')?'mov':'mp4')}
+    const a=document.createElement('a');a.href=href;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    toast('ডাউনলোড শুরু হয়েছে ✓');
+  }catch(e){alert('ডাউনলোড করা যায়নি। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন')}
+}
+async function deleteMedia(chatId,x){
+  if(!x||x.type!=='video'||!x.media)return;
+  try{const snap=await getDocs(collection(db,'chats',chatId,'media',x.media,'chunks'));
+    await Promise.all(snap.docs.map(d=>deleteDoc(d.ref).catch(()=>{})));
+    await deleteDoc(doc(db,'chats',chatId,'media',x.media)).catch(()=>{});
+    mediaCache.delete(chatId+'/'+x.media);
+  }catch(e){}
+}
+const vidMeta=f=>new Promise((r,j)=>{const u=URL.createObjectURL(f),v=document.createElement('video');
+  v.preload='metadata';v.muted=true;v.playsInline=true;
+  v.onloadedmetadata=()=>{const dur=v.duration;try{v.currentTime=Math.min(.15,(dur||1)/2)}catch(e){}
+    v.onseeked=()=>{let poster='';try{const k=Math.min(1,480/Math.max(v.videoWidth||1,v.videoHeight||1)),c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round((v.videoWidth||480)*k));c.height=Math.max(1,Math.round((v.videoHeight||270)*k));
+      c.getContext('2d').drawImage(v,0,0,c.width,c.height);poster=c.toDataURL('image/jpeg',.72);if(poster.length>140000)poster=c.toDataURL('image/jpeg',.5);c.width=c.height=0}catch(e){}
+      URL.revokeObjectURL(u);r({dur,poster})};
+    setTimeout(()=>{if(v.readyState<2){URL.revokeObjectURL(u);r({dur,poster:''})}},2500)};
+  v.onerror=()=>{URL.revokeObjectURL(u);j(new Error('video_load_failed'))};
+  v.src=u});
+async function pickMedia(f){
+  if(!f||!cur)return;
+  if(!canMsg(cur.u)){toast(isFriend(cur.u)?'অপর পক্ষ একবার অ্যাপে ঢুকলেই মেসেজ পাঠানো যাবে':'ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হলেই মেসেজ পাঠানো যাবে');return}
+  const isVid=/^video\//.test(f.type||'')||/\.(mp4|mov|webm|mkv|3gp)$/i.test(f.name||'');
+  try{
+    if(isVid){
+      if(f.size>30*1024*1024)return alert('ভিডিওটা বেশি বড় (সর্বোচ্চ ৩০ MB)');
+      upShow('ভিডিও দেখা হচ্ছে…',5);
+      const {dur,poster}=await vidMeta(f);
+      if(!dur||!isFinite(dur)){upHide();return alert('ভিডিওটা পড়া যায়নি। অন্য ভিডিও দিয়ে চেষ্টা করুন')}
+      if(dur>30.5){upHide();return alert('৩০ সেকেন্ডের বেশি লম্বা ভিডিও পাঠানো যাবে না। আপনার ভিডিওটা '+Math.round(dur)+' সেকেন্ডের')}
+      const mime=/^video\/(mp4|webm|quicktime|3gpp|x-matroska)$/.test(f.type||'')?f.type:'video/mp4';
+      upShow('ভিডিও পাঠানো হচ্ছে… ০%',8);
+      const up=await uploadMedia(cur.id,f,mime,p=>upShow('ভিডিও পাঠানো হচ্ছে… '+p+'%',8+p*.87));
+      await send({type:'video',media:up.media,chunks:up.chunks,mime,dur:Math.max(1,Math.round(dur)),size:f.size,poster});
+      upShow('ভিডিও পাঠানো হয়েছে ✓',100);setTimeout(upHide,1200);
+    }else{
+      upShow('ছবি তৈরি হচ্ছে…',15);
+      const im=await decodePic(f);
+      const iw=im.width||im.naturalWidth,ih=im.height||im.naturalHeight;
+      let maxD=1920,u='';
+      while(maxD>=480&&!u){
+        const k=Math.min(1,maxD/Math.max(iw,ih)),c=document.createElement('canvas');
+        c.width=Math.max(1,Math.round(iw*k));c.height=Math.max(1,Math.round(ih*k));
+        const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);
+        for(const q of [.92,.90,.87,.84,.80,.76,.72,.68]){
+          let a='';try{a=c.toDataURL('image/webp',q)}catch(e){}
+          const b=c.toDataURL('image/jpeg',q);
+          const best=(a.startsWith('data:image/webp')&&a.length<b.length)?a:b;
+          if(best.length<=900000){u=best;break}
+        }
+        c.width=c.height=0;maxD=Math.round(maxD*.8);
+      }
+      if(im.close)im.close();
+      if(!u){upHide();return alert('ছবিটা বেশি বড়। অন্য ছবি দিয়ে চেষ্টা করুন')}
+      upShow('ছবি পাঠানো হচ্ছে…',80);
+      await send({type:'image',image:u});
+      upShow('ছবি পাঠানো হয়েছে ✓',100);setTimeout(upHide,1200);
+    }
+  }catch(e){
+    upHide();
+    const code=e&&e.code||'';
+    const msg=code==='permission-denied'?'পাঠানো যায়নি: অনুমতি মিলছে না। ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হয়েছে কিনা দেখুন।':(code==='unavailable'||code==='deadline-exceeded')?'পাঠানো যায়নি: ইন্টারনেট সমস্যা। নেট ঠিক হলে আবার চেষ্টা করুন।':'পাঠানো যায়নি। আবার চেষ্টা করুন।';
+    if(confirm(msg+'\n\nআবার পাঠানোর চেষ্টা করবেন?'))pickMedia(f);
+  }
+}
+$('#pick').onchange=e=>{pickMedia(e.target.files[0]);e.target.value=''};
+$('#snap').onchange=e=>{pickMedia(e.target.files[0]);e.target.value=''};
 $('#gal').onclick=()=>$('#pick').click();$('#camb').onclick=()=>$('#snap').click();
 
 /* ---------- সেটিংস: প্রোফাইল ছবি, ইউজারনেম, পাসওয়ার্ড, ওয়ালপেপার ---------- */
@@ -1260,7 +1361,7 @@ const isArch=id=>inList('arch',id),isMuted=id=>{const o=J('mutet')||{};if(id in 
 function archFoot(box){const n=(J('arch')||[]).length;if(!n&&!showArch)return;const b=document.createElement('div');b.className='row g';b.innerHTML='<div class="aw"><div class="av arc"></div></div><div class="grow"><b class="sh"></b><small class="sh"></small></div>';b.querySelector('.av').innerHTML=ico(showArch?'arrowl':'archive','width:26px;height:26px');b.querySelector('b').textContent=showArch?'সব চ্যাটে ফিরুন':'আর্কাইভ';b.querySelector('small').textContent=n+' টি চ্যাট';b.onclick=()=>{showArch=!showArch;drawUsers()};box.insertBefore(b,box.firstChild)}
 const dayLbl=t=>{const d=new Date(t),n=new Date(),y=new Date(Date.now()-864e5);return d.toDateString()===n.toDateString()?'আজ':d.toDateString()===y.toDateString()?'গতকাল':d.toLocaleDateString(LANG==='en'?'en-US':'bn-BD',{day:'numeric',month:'long',year:'numeric'})};
 /* ছবি পুরো স্ক্রিনে */
-function viewer(src){if(!safeImg(src,1200000))return;$('#vwi').src=src;$('#vwi').classList.remove('z');$('#vw').classList.remove('hide')}
+function viewer(src){if(!safeImg(src,1200000))return;$('#vwi').src=src;$('#vwd').onclick=()=>dlMedia({type:'image',image:src});$('#vwi').classList.remove('z');$('#vw').classList.remove('hide')}
 $('#vx').onclick=()=>$('#vw').classList.add('hide');$('#vwi').ondblclick=()=>$('#vwi').classList.toggle('z');
 $('#pi').addEventListener('click',e=>{if(e.target.closest('#piav')){const u=users[cur.u.uid]||cur.u;u.photo&&vis(u,'photo')&&viewer(u.photo)}});
 /* নিচে যাওয়ার বাটন */
@@ -1294,7 +1395,8 @@ function hold(el,x){let t,sx,sy;
 function fwd(x){const l=$('#fwl');l.innerHTML='';const cw=(users[me.uid]||me).chatWith||[];
   Object.values(users).filter(u=>u.uid!==me.uid&&isFriend(u)).forEach(u=>{const b=document.createElement('button');b.className='gb';b.textContent=u.name||u.username;
     b.onclick=async()=>{$('#fw').classList.add('hide');const id=[me.uid,u.uid].sort().join('_'),p={from:me.uid,fwd:true,ts:serverTimestamp()};
-      if(x.type==='image'){if(!safeImg(x.image,900000))return alert('ফরওয়ার্ড হয়নি');p.type='image';p.image=x.image}else if(x.type==='audio'){if(!safeAud(x.audio,900000))return alert('ফরওয়ার্ড হয়নি');p.type='audio';p.audio=x.audio;p.dur=Math.max(1,Math.min(31,Math.round(+x.dur||1)))}else{p.text=cleanText(x.text,4000);if(!p.text)return alert('ফরওয়ার্ড হয়নি')}
+      if(x.type==='video'){try{toast('ভিডিও ফরওয়ার্ড হচ্ছে…');const url=await loadMedia(cur.id,x),blob=await(await fetch(url)).blob();const up=await uploadMedia(id,blob,x.mime||'video/mp4');p.type='video';p.media=up.media;p.chunks=up.chunks;p.mime=x.mime||'video/mp4';p.dur=x.dur;p.size=x.size;if(safeImg(x.poster,150000))p.poster=x.poster}catch(e){return alert('ফরওয়ার্ড হয়নি')}}
+      else if(x.type==='image'){if(!safeImg(x.image,900000))return alert('ফরওয়ার্ড হয়নি');p.type='image';p.image=x.image}else if(x.type==='audio'){if(!safeAud(x.audio,900000))return alert('ফরওয়ার্ড হয়নি');p.type='audio';p.audio=x.audio;p.dur=Math.max(1,Math.min(31,Math.round(+x.dur||1)))}else{p.text=cleanText(x.text,4000);if(!p.text)return alert('ফরওয়ার্ড হয়নি')}
       try{await addDoc(collection(db,'chats',id,'messages'),p);if(!cw.includes(u.uid))updateDoc(doc(db,'users',me.uid),{chatWith:[...cw,u.uid]}).catch(()=>{});logEv('fwd')}catch(e){alert('ফরওয়ার্ড হয়নি')}};l.appendChild(b)});
   if(!l.children.length)l.textContent='ফরওয়ার্ড করার মতো কোনো চ্যাট নেই';$('#fw').classList.remove('hide')}
 $('#fw').onclick=e=>e.target.id==='fw'&&$('#fw').classList.add('hide');
@@ -1357,13 +1459,13 @@ const closeMs=()=>{$('#ms').classList.add('hide');$('#mmn').classList.add('hide'
 function copyTxt(t){clip(t);toast('কপি হয়েছে')}
 function delMe(x){priv.hid[x._id]=1;savePriv();redraw(true);drawUsers();paintPin()}
 function delAll(x){const cid=cur.id,r=doc(db,'chats',cid,'messages',x._id);
-  const orig={...x},tomb=o=>{o.deleted=true;o.text='';o.type='text';delete o.image;delete o.audio;delete o.reply;delete o.edited;delete o.fwd};
+  const orig={...x},tomb=o=>{o.deleted=true;o.text='';o.type='text';['image','audio','reply','edited','fwd','media','mime','size','chunks','poster','dur'].forEach(k=>delete o[k])};
   [msgDocs,chatInfo[cid]||[]].forEach(a=>a.forEach(m=>{if(m._id===x._id)tomb(m)}));
   if(rpl&&rpl.id===x._id)clrReply();
   const pm=((users[me.uid]||me).pm||{})[cid];if(pm&&pm.id===x._id)setPin(null,false);
   if(((users[me.uid]||me).rx||{})[x._id])updateDoc(doc(db,'users',me.uid),{['rx.'+x._id]:deleteField()}).catch(()=>{});
   redraw(true);drawUsers();paintPin();
-  updateDoc(r,{deleted:true,text:'',type:'text',image:deleteField(),audio:deleteField(),reply:deleteField(),edited:deleteField(),fwd:deleteField()}).then(()=>toast('সবার জন্য মুছে ফেলা হয়েছে')).catch(e=>{
+  updateDoc(r,{deleted:true,text:'',type:'text',image:deleteField(),audio:deleteField(),reply:deleteField(),edited:deleteField(),fwd:deleteField(),media:deleteField(),mime:deleteField(),size:deleteField(),chunks:deleteField(),poster:deleteField(),dur:deleteField()}).then(()=>{deleteMedia(cid,orig);toast('সবার জন্য মুছে ফেলা হয়েছে')}).catch(e=>{
     deleteDoc(r).then(()=>toast('সবার জন্য মুছে ফেলা হয়েছে')).catch(()=>{
       [msgDocs,chatInfo[cid]||[]].forEach(a=>a.forEach(m=>{if(m._id===x._id)Object.assign(m,orig)}));
       redraw(true);drawUsers();paintPin();alert('সবার জন্য মোছা যায়নি')})})}
@@ -1389,6 +1491,7 @@ function msgMenu(x){
     const A=(ic,t,f,dg)=>{const b=document.createElement('button');if(dg)b.className='dg';b.innerHTML=ico(ic)+'<span>'+t+'</span>';b.onclick=()=>{closeMs();f()};m.appendChild(b)};
     if(x.text)A('copy','কপি',()=>copyTxt(x.text));
     A('fwd','ফরওয়ার্ড',()=>fwd(x));
+    if(x.type==='image'||x.type==='video')A('download','ডাউনলোড',()=>dlMedia(x));
     {const pd=$('#pmb').dataset.mid===x._id&&!$('#pmb').classList.contains('hide');A('pin',pd?'পিন সরান':'মেসেজ পিন করুন',()=>setPin(x,!pd))}
     if(mine&&x.text&&!x.type)A('pencil','এডিট',()=>editMsg(x));
     A('trash','নিজের জন্য মুছুন',()=>delMe(x),true);
@@ -1811,7 +1914,7 @@ $('#blb').onclick=()=>{blRender();$('#bl').classList.remove('hide')};
 $('#bl').onclick=e=>e.target.id==='bl'&&$('#bl').classList.add('hide');
 /* চ্যাট এক্সপোর্ট */
 function exportChat(){if(!cur)return;const out=[];
-  msgDocs.forEach(d=>{if(isHid(cur.id,d))return;const t=d.ts&&d.ts.seconds?new Date(d.ts.seconds*1000).toLocaleString('bn-BD'):'',who=d.from===me.uid?(me.name||me.username):(nm(d.from)||cur.u.username),body=d.deleted?'[মুছে ফেলা মেসেজ]':d.type==='image'?'[ছবি]':d.type==='audio'?'[ভয়েস মেসেজ]':(d.text||'');out.push('['+t+'] '+who+': '+body)});
+  msgDocs.forEach(d=>{if(isHid(cur.id,d))return;const t=d.ts&&d.ts.seconds?new Date(d.ts.seconds*1000).toLocaleString('bn-BD'):'',who=d.from===me.uid?(me.name||me.username):(nm(d.from)||cur.u.username),body=d.deleted?'[মুছে ফেলা মেসেজ]':d.type==='image'?'[ছবি]':d.type==='video'?'[ভিডিও]':d.type==='audio'?'[ভয়েস মেসেজ]':(d.text||'');out.push('['+t+'] '+who+': '+body)});
   if(!out.length)return toast('এক্সপোর্ট করার মতো কিছু নেই');
   const b=new Blob(['\ufeff'+out.join('\n')],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='chat-'+(cur.u.username||'chat')+'.txt';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('এক্সপোর্ট হয়েছে')}
 /* লিংক ক্লিকযোগ্য */
