@@ -14,7 +14,7 @@
 <script>
 (function(){window.__LOGO='logo.jpg';window.__LOGO_BIG='logo.jpg';
 try{var l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest?v=9';document.head.appendChild(l)}catch(e){}
-window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=20',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})})}
+window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=21',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})})}
 window.__dip=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__dip=e;document.dispatchEvent(new Event('dipready'))});
 })();
 </script>
@@ -336,7 +336,12 @@ button:active,.row:active,.ir:active,.sr:active{transform:scale(.97)}
 
 #splash{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 42%,#0d1030 0,#04050d 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .45s ease,visibility .45s}
 #splash.out{opacity:0;visibility:hidden}
-#splash img{width:132px;height:132px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 0 rgba(120,90,255,.5),0 0 50px rgba(70,170,255,.35);animation:spIn .7s cubic-bezier(.2,.9,.3,1.2) both,spPulse 1.8s ease-in-out .7s infinite}
+#splash .sring{position:relative;width:168px;height:168px;display:grid;place-items:center;animation:spIn .7s cubic-bezier(.2,.9,.3,1.2) both}
+#splash .sring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 18%,#5fd3ff 32%,#c26bff 52%,transparent 68% 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));animation:spSpin 1.15s linear infinite;filter:drop-shadow(0 0 10px rgba(95,211,255,.75))}
+#splash .sring::after{content:"";position:absolute;inset:13px;border-radius:50%;border:2px dashed rgba(194,107,255,.55);animation:spSpinR 2.4s linear infinite}
+#splash img{width:132px;height:132px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 0 rgba(120,90,255,.5),0 0 50px rgba(70,170,255,.35);animation:spPulse 1.8s ease-in-out .35s infinite}
+@keyframes spSpin{to{transform:rotate(360deg)}}
+@keyframes spSpinR{to{transform:rotate(-360deg)}}
 #splash b{font-size:30px;letter-spacing:.5px;color:#fff;font-weight:700;animation:spTx .6s ease .35s both;background:linear-gradient(90deg,#5fd3ff,#c26bff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 @keyframes spIn{from{opacity:0;transform:scale(.55) rotate(-12deg)}to{opacity:1;transform:none}}
 @keyframes spPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(120,90,255,.45),0 0 50px rgba(70,170,255,.35)}50%{transform:scale(1.06);box-shadow:0 0 0 18px rgba(120,90,255,0),0 0 70px rgba(194,107,255,.45)}}
@@ -698,7 +703,7 @@ html.lt .tab button.mid{color:#fff}
 </style>
 </head>
 <body>
-<div id="splash"><img alt="ChatNest" class="lgo" id="spl" src="logo.jpg"><b>ChatNest</b></div>
+<div id="splash"><div class="sring"><img alt="ChatNest" class="lgo" id="spl" src="logo.jpg"></div><b>ChatNest</b></div>
 
 <main id="auth" class="scr hide">
   <button type="button" class="langtog corner" data-langtog aria-label="ভাষা / Language"><span>বাংলা</span><i class="tgl"></i><span>EN</span></button>
@@ -3503,7 +3508,7 @@ syncSet();
 <script>
 (function(){var sp=document.getElementById('spl');if(sp)sp.src=window.__LOGO_BIG;var t0=Date.now();
 function hide(){var e=document.getElementById('splash');if(e){e.classList.add('out');setTimeout(function(){e.remove()},600)}}
-function go(){setTimeout(hide,Math.max(0,1700-(Date.now()-t0)))}
+function go(){setTimeout(hide,Math.max(0,1500-(Date.now()-t0)))}
 if(document.readyState==='complete')go();else addEventListener('load',go);setTimeout(hide,5000);setTimeout(function(){var a=document.getElementById('auth'),ap=document.getElementById('app');if(a&&ap&&a.classList.contains('hide')&&ap.classList.contains('hide'))a.classList.remove('hide')},6000)})();
 </script>
 </body>
