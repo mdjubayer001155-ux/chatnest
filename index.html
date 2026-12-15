@@ -14,7 +14,7 @@
 <script>
 (function(){window.__LOGO='logo.jpg';window.__LOGO_BIG='logo.jpg';
 try{var l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest?v=9';document.head.appendChild(l)}catch(e){}
-window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=15',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})})}
+window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=16',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})})}
 window.__dip=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__dip=e;document.dispatchEvent(new Event('dipready'))});
 })();
 </script>
@@ -2170,7 +2170,7 @@ $('#ntf').onclick=async()=>{if(!window.Notification)return smsg('এই ব্�
    কল: WebRTC (ভয়েস + ভিডিও), সিগন্যালিং Firestore-এর 'calls' কালেকশনে
    ===================================================================== */
 /* TURN credential কখনো client code-এ রাখবেন না। দরকার হলে backend থেকে স্বল্পমেয়াদি (ephemeral) TURN credential নিন। */
-const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302','stun:stun3.l.google.com:19302','stun:stun4.l.google.com:19302']},{urls:['stun:stun.cloudflare.com:3478','stun:stun.nextcloud.com:443','stun:global.stun.twilio.com:3478','stun:stun.miwifi.com:3478']}],iceCandidatePoolSize:10,bundlePolicy:'max-bundle',rtcpMuxPolicy:'require'};
+const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302','stun:stun3.l.google.com:19302','stun:stun4.l.google.com:19302']},{urls:['stun:stun.cloudflare.com:3478','stun:stun.nextcloud.com:443','stun:global.stun.twilio.com:3478','stun:stun.miwifi.com:3478','stun:stun.relay.metered.ca:80']},{urls:['turn:global.relay.metered.ca:80','turn:global.relay.metered.ca:80?transport=tcp','turn:global.relay.metered.ca:443','turns:global.relay.metered.ca:443?transport=tcp'],username:'e84d283dc2a91bbec2da41df',credential:'30dibFxzyM6GLbeM'}],iceTransportPolicy:'all',iceCandidatePoolSize:10,bundlePolicy:'max-bundle',rtcpMuxPolicy:'require'};
 let pc=null,callId=null,lstream=null,rstream=null,sstream=null,cUn=[],cPeer=null,cKind='audio',cRole='',cT0=0,cTick=0,cRing=0,cDisc=0,cQ=[],cEnded=true,incDoc=null,ringIv=0,ractx=null,cMin=false,cFace='user',cSpk=false,cSharing=false,cSink='',cCamId='';
 const ra=$('#ra'),rv=$('#rv'),lv=$('#lv'),caud=$('#caud'),cpill=$('#cpill');
 const callMsg=t=>{$('#cst').textContent=t;$('#cttm').textContent=t;$('#cptm').textContent=t};
