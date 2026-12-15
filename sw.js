@@ -7,8 +7,8 @@
      itself once when a new worker takes control (see index.html).
    - Handles Web Push payloads IF a push sender is configured later.
    - Never caches Firebase/API traffic or user data. */
-const CACHE = 'chatnest-shell-v18';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './login-bg.jpg', './logo.jpg'];
+const CACHE = 'chatnest-shell-v20';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './badge-192.png', './login-bg.jpg', './logo.jpg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -83,8 +83,8 @@ self.addEventListener('push', (event) => {
     body: String(d.body || n.body || data.body || 'নতুন মেসেজ এসেছে').slice(0, 160),
     vibrate: [80, 40, 80],
     renotify: true,
-    icon: 'icon-192.png',
-    badge: 'icon-192.png',
+    icon: new URL('./icon-192.png', self.registration.scope).href,
+    badge: new URL('./badge-192.png', self.registration.scope).href,
     tag: 'chatnest-message',
     data: { url: d.url || data.url || './index.html' }
   };

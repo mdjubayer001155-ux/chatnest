@@ -14,7 +14,7 @@
 <script>
 (function(){window.__LOGO='logo.jpg';window.__LOGO_BIG='logo.jpg';
 try{var l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest?v=9';document.head.appendChild(l)}catch(e){}
-window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=17',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})})}
+window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=20',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})})}
 window.__dip=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__dip=e;document.dispatchEvent(new Event('dipready'))});
 })();
 </script>
@@ -1003,6 +1003,8 @@ $('#sgo').onclick=async()=>{
 };
 $('#scancel').onclick=()=>safeSignOut();
 
+const isApp=()=>{try{if(localStorage.getItem('cn_app')==='1')return true;const sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||!!navigator.standalone||document.referrer.startsWith('android-app://');if(sa)localStorage.setItem('cn_app','1');return sa}catch(e){return false}};
+addEventListener('appinstalled',()=>{try{localStorage.setItem('cn_app','1')}catch(e){}});
 async function route(u){
   const d=await getDoc(doc(db,'users',u.uid));
   if(!d.exists()){
@@ -1018,7 +1020,7 @@ onAuthStateChanged(auth,u=>{
   unsubs.forEach(f=>f());unsubs=[];chatInfo={};watched={};seen={};priv={hid:{},delat:{},cs:{},sr:[]};fr={};frA={};frB={};frReady=false;frMig={};vpUid=null;try{if(!cEnded)endCall(true,'ended');incHide()}catch(e){}if(msgUnsub)msgUnsub();msgUnsub=null;cur=null;
   if(!u){me=null;if(reg)$('#toggle').onclick();$('#pw').value='';$('#spw').value='';show('#auth');return}
   if(claiming)return;
-  if(!(matchMedia('(display-mode: standalone)').matches||navigator.standalone)){const _last=+localStorage.getItem('cn_last')||0;if(_last&&Date.now()-_last>5*60*1000){signOut(auth).catch(()=>{});show('#auth');return}}
+  if(!isApp()){const _last=+localStorage.getItem('cn_last')||0;if(_last&&Date.now()-_last>5*60*1000){signOut(auth).catch(()=>{});show('#auth');return}}
   route(u).catch(()=>{$('#aerr').textContent='অ্যাকাউন্ট লোড করা যায়নি। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন';show('#auth')});
 });
 
@@ -2236,7 +2238,7 @@ function banner(u,title,body,quote){let b=$('#nbn');if(b)b.remove();b=document.c
   b.innerHTML='<div class="av sm" style="width:40px;height:40px;font-size:16px"></div><div class="grow"><b class="sh" style="font-size:14px"></b><div class="nbq"></div><small class="sh"></small></div>';
   setAv(b.querySelector('.av'),u);b.querySelector('b').textContent=title;const q=b.querySelector('.nbq');if(quote)q.textContent=quote;else q.remove();b.querySelector('small').textContent=body;
   b.onclick=()=>{b.remove();if(u.uid&&users[u.uid]&&!(cur&&cur.u.uid===u.uid))openChat(users[u.uid])};document.body.appendChild(b);setTimeout(()=>b.isConnected&&b.remove(),5000)}
-function sysNotify(t,b){try{if(!(window.Notification&&Notification.permission==='granted'))return;const o={body:cleanText(b,160),icon:'icon-192.png',badge:'icon-192.png',tag:'chatnest-message',data:{url:location.href}};const show=()=>{const n=new Notification(cleanText(t,80),{...o,icon:window.__LOGO});n.onclick=()=>{window.focus();n.close()}};if(window.__swReg&&window.__swReg.showNotification)window.__swReg.showNotification(cleanText(t,80),o).catch(show);else if('serviceWorker' in navigator)navigator.serviceWorker.getRegistration().then(r=>r&&r.showNotification?r.showNotification(cleanText(t,80),o):show()).catch(show);else show()}catch(e){}}
+function sysNotify(t,b){try{if(!(window.Notification&&Notification.permission==='granted'))return;const o={body:cleanText(b,160),icon:new URL('icon-192.png',location.href).href,badge:new URL('badge-192.png',location.href).href,tag:'chatnest-message',data:{url:location.href}};const show=()=>{const n=new Notification(cleanText(t,80),{...o,icon:window.__LOGO});n.onclick=()=>{window.focus();n.close()}};if(window.__swReg&&window.__swReg.showNotification)window.__swReg.showNotification(cleanText(t,80),o).catch(show);else if('serviceWorker' in navigator)navigator.serviceWorker.getRegistration().then(r=>r&&r.showNotification?r.showNotification(cleanText(t,80),o):show()).catch(show);else show()}catch(e){}}
 function notifyMsg(id,u,x){
   if(!me||(!isFriend(u)&&!isPending(u))||isMuted(u.uid)||inList('blkd',u.uid)||isBl(me))return;
   const here=cur&&cur.id===id&&document.visibilityState==='visible';if(here)return;
@@ -2888,7 +2890,7 @@ Object.assign(IC,{"globe":"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.
    দুটোই ফাঁকা থাকলে আগের আচরণই থাকবে: অ্যাপ খোলা/ব্যাকগ্রাউন্ডে
    থাকলে নোটিফিকেশন আসবে, পুরোপুরি বন্ধ থাকলে আসবে না। */
 const PUSH={vapid:'BJyHvpDrNGunl1nDrZQAO0mk5jIAvPPfARnv4F4M6lL4-b8iFPS2qoxWI_33oEsjVqhSiUU3dIt7lrpAR10VDCU',worker:'https://chatnest-push.vercel.app/api/push'};
-let pushReady=false;
+let pushReady=false,pushTries=0;
 async function initPush(){
   if(!PUSH.vapid||!me||pushReady)return false;
   try{
@@ -2906,7 +2908,7 @@ async function initPush(){
       sysNotify(d.title||n.title||'ChatNest',d.body||n.body||'নতুন মেসেজ এসেছে');
     });
     pushReady=true;ntfSync();return true;
-  }catch(e){return false}
+  }catch(e){if(pushTries<5){pushTries++;setTimeout(()=>initPush(),3000*pushTries)}return false}
 }
 function ntfSync(){
   const b=document.querySelector('#ntf b'),s=document.querySelector('#ntf small');
@@ -2920,7 +2922,7 @@ $('#ntf').onclick=async()=>{
   try{
     const r=await Notification.requestPermission();
     if(r!=='granted'){smsg('অনুমতি দেওয়া হয়নি');ntfSync();return}
-    const ok=await initPush();
+    pushReady=false;pushTries=0;const ok=await initPush();
     smsg(ok?'নোটিফিকেশন চালু হয়েছে':'নোটিফিকেশন চালু হয়েছে',true);ntfSync();
   }catch(e){smsg('চালু করা যায়নি')}
 };
@@ -3084,7 +3086,7 @@ document.querySelectorAll('[data-langtog]').forEach(b=>{b.classList.toggle('on',
    সময় দিয়ে মেসেজ, ডেটা সেভার, অ্যাকাউন্ট ডিলিট
    ===================================================================== */
 Object.assign(IC,{"qr":"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 14v.01M14 20v.01M18 18h2v2h-2z","share":"M12 3v13M7 8l5-5 5 5M5 13v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7","clock2":"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 3","scan":"M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"});
-const SA2=matchMedia('(display-mode: standalone)').matches||!!navigator.standalone;
+const SA2=isApp();
 const inviteLink=()=>'https://chatnest-bd.web.app/?u='+encodeURIComponent(me?me.username:'');
 
 /* ---- ১) লগইন নিয়ম: অ্যাপে স্থায়ী, ব্রাউজারে ৫ মিনিট ---- */
@@ -3094,7 +3096,8 @@ setInterval(()=>{if(document.visibilityState==='visible'&&auth.currentUser)touch
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(auth.currentUser)touchActive()},{passive:true}));
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden'){touchActive();return}
-  if(SA2||!auth.currentUser)return;
+  if(me&&!pushReady)initPush();
+  if(isApp()||!auth.currentUser)return;
   const last=+localStorage.getItem('cn_last')||0;
   if(last&&Date.now()-last>5*60*1000){toast(LG('৫ মিনিটের বেশি বাইরে থাকায় লগআউট হয়েছে','Logged out after being away over 5 minutes'));safeSignOut()}
   else touchActive();
