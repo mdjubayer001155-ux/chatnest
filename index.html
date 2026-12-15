@@ -14,7 +14,7 @@
 <script>
 (function(){window.__LOGO='logo.jpg';window.__LOGO_BIG='logo.jpg';
 try{var l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest?v=9';document.head.appendChild(l)}catch(e){}
-window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=21',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})})}
+window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=22',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})})}
 window.__dip=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__dip=e;document.dispatchEvent(new Event('dipready'))});
 })();
 </script>
@@ -1031,7 +1031,7 @@ onAuthStateChanged(auth,u=>{
 
 /* ---------- অ্যাডমিন: লগ, ব্লক, সতর্কবার্তা (মেসেজের লেখা কখনো সেভ হয় না) ---------- */
 const TICK='<svg class="tk" viewBox="0 0 24 24" style="width:1em;height:1em;vertical-align:-.12em;margin-left:4px"><path fill="#1d9bf0" d="M12 1l2.6 2 3.2-.2 1.2 3 2.8 1.6-.8 3.1.8 3.1-2.8 1.6-1.2 3-3.2-.2L12 23l-2.6-2-3.2.2-1.2-3L2.2 16.6l.8-3.1-.8-3.1L5 8.8l1.2-3 3.2.2z"/><path d="M7.6 12.4l3 3 5.8-6" fill="none" stroke="#fff" stroke-width="2.2"/></svg>';
-const isVer=u=>!!u&&(u.verified===true||u.verified==='true'||u.verified===1);
+const isVer=u=>!!u&&(u.verified===true||u.verified==='true'||u.verified===1||(u.username||'').toLowerCase()==='nest.ai');
 const isBl=u=>!!(u&&u.blocked&&(!u.blockedUntil||u.blockedUntil>Date.now()));
 function watchNotice(){unsubs.push(onSnapshot(query(collection(db,'notices'),orderBy('at','desc'),limit(1)),s=>{
   const n=s.docs.length&&s.docs[s.docs.length-1].data();if(!n||String(n.at)===localStorage.getItem('nseen'))return;
@@ -1050,7 +1050,7 @@ $('#wok').onclick=()=>{const a=me.warn&&me.warn.at;me.warnSeen=a;$('#wrn').class
 /* ---------- অনলাইন স্ট্যাটাস, আনরিড, রিপ্লাই ---------- */
 const isOn=u=>!!(u&&me&&(u.uid===me.uid||isFriend(u))&&u.online&&vis(u,'status')&&Date.now()-(u.lastActive||0)<80000);
 const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);return LANG==='en'?(m<1?'just now':m<60?m+' min ago':m<1440?Math.floor(m/60)+' hr ago':Math.floor(m/1440)+' days ago'):(m<1?'এইমাত্র':m<60?m+' মিনিট আগে':m<1440?Math.floor(m/60)+' ঘণ্টা আগে':Math.floor(m/1440)+' দিন আগে')};
-const stat=u=>!u||!me||(u.uid!==me.uid&&!isFriend(u))?'':isOn(u)?'অনলাইনে আছে':(u.lastActive&&vis(u,'seen')?(LANG==='en'?'last seen '+ago(u.lastActive):ago(u.lastActive)+' অনলাইনে ছিল'):'');
+const stat=u=>isNest(u)?(LANG==='en'?'AI assistant · always online':'AI সহকারী · সবসময় অনলাইন'):!u||!me||(u.uid!==me.uid&&!isFriend(u))?'':isOn(u)?'অনলাইনে আছে':(u.lastActive&&vis(u,'seen')?(LANG==='en'?'last seen '+ago(u.lastActive):ago(u.lastActive)+' অনলাইনে ছিল'):'');
 const pres=on=>me?updateDoc(doc(db,'users',me.uid),{online:on,lastActive:Date.now()}).catch(()=>{}):null;
 setInterval(()=>{if(document.visibilityState==='visible')pres(true)},30000);
 document.addEventListener('visibilitychange',()=>pres(document.visibilityState==='visible'));
@@ -1096,11 +1096,81 @@ const isConn=u=>{const cw=(users[me.uid]||me).chatWith||[];return cw.includes(u.
 let fr={},frA={},frB={},frReady=false,frMig={},vpUid=null;
 const pairId=uid=>[me.uid,uid].sort().join('_');
 const frDoc=u=>u&&me?fr[pairId(u.uid)]:null;
-const isFriend=u=>{if(!u||!me)return false;if(u.uid===me.uid)return true;const d=frDoc(u);
+
+/* ---------- Nest Ai: অফিসিয়াল AI সহকারী ---------- */
+const NEST_NAME='nest.ai';
+const isNest=u=>!!u&&(u.username||'').toLowerCase()===NEST_NAME;
+function nestAnswer(raw){
+  const t=(raw||'').toLowerCase(), en=/^[a-z0-9 .,'?!-]+$/.test(t.trim())&&/[a-z]/.test(t);
+  const has=(...ws)=>ws.some(w=>t.includes(w));
+  const prob=has('সমস্যা','problem','হচ্ছে না','হয় না','কাজ করে না','কাজ করছে না','আসে না','আসছে না','যায় না','যাচ্ছে না','পারছি না','পারি না','error','bug','not working','cannot','can\'t','fail');
+  let a=null,report=false;
+  if(has('কল','call','ভিডিও কল','video call','অডিও','audio')){
+    a=en?'To call: open the chat and tap the video or phone icon at the top. Calls work after the friend request is accepted. If the call does not connect, check your internet and try again.':'কল করতে চ্যাট খুলে উপরের ভিডিও বা ফোন আইকনে চাপ দিন। ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হলেই কল করা যায়। কল না গেলে ইন্টারনেট দেখে আবার চেষ্টা করুন।';
+    if(prob)a=en?'Call problem? Try these steps:\n1) Check your internet (mobile data/Wi-Fi).\n2) Allow microphone/camera permission for ChatNest.\n3) Close the app fully and open it again.\n4) Both sides should update the app (reopen the link once).\nI have noted your report for the admin.':'কলে সমস্যা হলে এভাবে দেখুন:\n১) ইন্টারনেট (ডাটা/Wi-Fi) ঠিক আছে কিনা দেখুন।\n২) ChatNest-কে মাইক্রোফোন/ক্যামেরার অনুমতি দিন।\n৩) অ্যাপ পুরোপুরি বন্ধ করে আবার খুলুন।\n৪) দুজনেই লিংকটা একবার খুলে অ্যাপ আপডেট করে নিন।\nআপনার রিপোর্টটা অ্যাডমিনের কাছে পাঠিয়ে দিলাম।';
+  }else if(has('ছবি','photo','image','ভিডিও পাঠ','video send','মিডিয়া','media')){
+    a=en?'To send a photo/video: open the chat, tap +, choose Photo or Video. Photos up to 3 MB go in full quality; bigger ones are resized automatically. Videos can be up to 30 seconds.':'ছবি/ভিডিও পাঠাতে চ্যাট খুলে + চাপ দিয়ে ছবি বা ভিডিও বেছে নিন। ৩ MB পর্যন্ত ছবি আসল কোয়ালিটিতে যায়, বড় হলে নিজে থেকে ছোট হয়ে যায়। ভিডিও সর্বোচ্চ ৩০ সেকেন্ড।';
+    if(prob)a=en?'Photo/video not sending? Try:\n1) Check internet.\n2) Keep the app open until the % finishes.\n3) Video must be 30 seconds or less.\n4) If it fails, tap the bubble to retry.\nI have noted your report for the admin.':'ছবি/ভিডিও না গেলে:\n১) ইন্টারনেট দেখুন।\n২) % শেষ না হওয়া পর্যন্ত অ্যাপ খোলা রাখুন।\n৩) ভিডিও ৩০ সেকেন্ডের বেশি হলে যাবে না।\n৪) ব্যর্থ হলে বাবলে চাপ দিলে আবার চেষ্টা হবে।\nআপনার রিপোর্টটা অ্যাডমিনের কাছে পাঠিয়ে দিলাম।';
+  }else if(has('নোটিফিকেশন','notification','notify')){
+    a=en?'For notifications when the app is closed: install the app (Add to Home screen), open Settings in ChatNest and allow notifications. Then messages will arrive like WhatsApp even when closed.':'অ্যাপ বন্ধ থাকলেও নোটিফিকেশন পেতে: অ্যাপ ইনস্টল করুন (Add to Home screen), ChatNest-এর Settings-এ গিয়ে নোটিফিকেশন Allow করুন। তারপর বন্ধ থাকলেও WhatsApp-এর মতো নোটিফিকেশন আসবে।';
+    if(prob)a=en?'Notifications not coming? Try:\n1) Install the app and allow notifications in Settings.\n2) In phone Settings, allow notifications for ChatNest/Chrome.\n3) Turn off battery saver for the app.\n4) Open the app once, then close and test.\nI have noted your report for the admin.':'নোটিফিকেশন না এলে:\n১) অ্যাপ ইনস্টল করে Settings থেকে নোটিফিকেশন Allow করুন।\n২) ফোনের Settings-এ ChatNest/Chrome-এর নোটিফিকেশন চালু করুন।\n৩) ব্যাটারি সেভার বন্ধ রাখুন।\n৪) অ্যাপ একবার খুলে বন্ধ করে পরীক্ষা করুন।\nআপনার রিপোর্টটা অ্যাডমিনের কাছে পাঠিয়ে দিলাম।';
+  }else if(has('লগইন','login','লগ আউট','logout','ঢুকতে','sign in')){
+    a=en?'Login with your email or username and password, or Continue with Google. In the installed app you stay logged in until you log out yourself. In the browser, you are logged out after 5 minutes away.':'ইমেইল বা ইউজারনেম ও পাসওয়ার্ড দিয়ে, অথবা Google দিয়ে লগইন করুন। ইনস্টল করা অ্যাপে নিজে লগআউট না করলে লগইন থাকবে। ব্রাউজারে ৫ মিনিট বাইরে থাকলে লগআউট হয়ে যায়।';
+    if(prob)a=en?'Login problem? Try:\n1) Check username spelling (dots/underscores).\n2) Check internet.\n3) Use "Forgot password?" to reset by email.\n4) Reopen the link once to update.\nI have noted your report for the admin.':'লগইনে সমস্যা হলে:\n১) ইউজারনেমের বানান (ডট/আন্ডারস্কোর) মিলিয়ে দেখুন।\n২) ইন্টারনেট দেখুন।\n৩) "পাসওয়ার্ড ভুলে গেছি?" দিয়ে ইমেইলে রিসেট করুন।\n৪) লিংকটা একবার খুলে আপডেট করে নিন।\nআপনার রিপোর্টটা অ্যাডমিনের কাছে পাঠিয়ে দিলাম।';
+  }else if(has('পাসওয়ার্ড','password')){
+    a=en?'Forgot your password? On the login page tap "Forgot password?", enter your email, and a reset link will be sent. Never share your password with anyone.':'পাসওয়ার্ড ভুলে গেলে লগইন পেজে "পাসওয়ার্ড ভুলে গেছি?" চাপ দিয়ে ইমেইল দিন, রিসেট লিংক যাবে। পাসওয়ার্ড কাউকে দেবেন না।';
+  }else if(has('ফ্রেন্ড','friend','রিকোয়েস্ট','request','অ্যাড','add')){
+    a=en?'To add a friend: search their username at the top, open their profile and send a friend request. Before acceptance you can send up to 3 messages; if they reply or accept, messaging becomes unlimited. Calls and online status unlock after acceptance.':'বন্ধু যোগ করতে উপরে তার ইউজারনেম সার্চ করে প্রোফাইল থেকে ফ্রেন্ড রিকোয়েস্ট পাঠান। অ্যাক্সেপ্টের আগে সর্বোচ্চ ৩টা মেসেজ দেওয়া যায়; সে উত্তর দিলে বা অ্যাক্সেপ্ট করলে সীমাহীন মেসেজ দেওয়া যাবে। কল ও অনলাইন স্ট্যাটাস অ্যাক্সেপ্টের পর চালু হয়।';
+  }else if(has('আইডি খুল','অ্যাকাউন্ট খুল','sign up','signup','register','নতুন অ্যাকাউন্ট','create account')){
+    a=en?'To create an account: tap "Create new account", give email, a username (3-20 chars: a-z, 0-9, . _), and a password of at least 8 characters. Or use Continue with Google.':'অ্যাকাউন্ট খুলতে "নতুন অ্যাকাউন্ট খুলুন" চাপ দিয়ে ইমেইল, ইউজারনেম (৩-২০ অক্ষর: a-z, 0-9, . _) আর কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন। অথবা Google দিয়ে লগইন করুন।';
+  }else if(has('ভেরিফাই','verified','টিক','tick','badge')){
+    a=en?'The blue tick means a verified account, given by the admin. Nest Ai and official accounts carry it.':'নীল টিক মানে ভেরিফাইড অ্যাকাউন্ট, অ্যাডমিন দেন। Nest Ai ও অফিসিয়াল অ্যাকাউন্টে এটা থাকে।';
+  }else if(has('ভাষা','language','english','বাংলা')){
+    a=en?'To change language: Settings has a বাংলা/EN switch under Read receipts. One tap switches the whole app.':'ভাষা বদলাতে Settings-এ Read receipts-এর নিচে বাংলা/EN সুইচ আছে। একবার চাপ দিলেই পুরো অ্যাপ বদলে যাবে।';
+  }else if(has('ওয়ালপেপার','wallpaper','থিম','theme','রং','color')){
+    a=en?'Chat wallpaper/theme: open the chat, tap the name/photo at the top, then Appearance. You can set a theme or your own photo for that chat only.':'চ্যাটের ওয়ালপেপার/থিম: চ্যাট খুলে উপরে নাম/ছবিতে চাপ দিয়ে Appearance থেকে বেছে নিন। শুধু ওই চ্যাটের জন্যই বদলাবে।';
+  }else if(has('ডিলিট','delete','মুছ','account delete')){
+    a=en?'Delete a message: press and hold it, choose delete for me/everyone. Delete your account: Settings → Delete account (password needed, cannot be undone).':'মেসেজ মুছতে চেপে ধরে নিজের জন্য/সবার জন্য মুছুন বেছে নিন। অ্যাকাউন্ট ডিলিট: Settings → অ্যাকাউন্ট ডিলিট (পাসওয়ার্ড লাগবে, ফেরত আসবে না)।';
+  }else if(has('কে তুমি','তুমি কে','who are you','nest ai','নাম কি','তোমার নাম')){
+    a=en?'I am Nest Ai, the AI assistant of ChatNest 🤖 Ask me anything about the app, or tell me a problem and I will guide you and report it to the admin.':'আমি Nest Ai, ChatNest-এর AI সহকারী 🤖 অ্যাপ নিয়ে যেকোনো প্রশ্ন করুন, সমস্যা জানালে ধাপে ধাপে সমাধান বলব আর অ্যাডমিনকে জানিয়ে দেব।';
+  }else if(has('হাই','হ্যালো','hello','hi','আসসালামু','salam','কেমন আছ')){
+    a=en?'Hello! I am Nest Ai 🤖 How can I help? You can ask about calls, photos, notifications, login, friend requests — or tell me any problem.':'আসসালামু আলাইকুম! আমি Nest Ai 🤖 কী সাহায্য করতে পারি? কল, ছবি, নোটিফিকেশন, লগইন, ফ্রেন্ড রিকোয়েস্ট নিয়ে প্রশ্ন করুন — বা যেকোনো সমস্যা জানান।';
+  }else if(has('ধন্যবাদ','thank','শুকরিয়া')){
+    a=en?'You are welcome! 😊 Anything else?':'আপনাকেও ধন্যবাদ! 😊 আর কিছু লাগবে?';
+  }else if(prob){
+    report=true;
+    a=en?'Sorry about that. Please try:\n1) Check your internet.\n2) Close the app fully and open it again.\n3) Reopen the link once so the app updates.\nIf it still happens, describe exactly where it stops. I have noted your report for the admin, who will check and fix it.':'দুঃখিত। এভাবে দেখুন:\n১) ইন্টারনেট ঠিক আছে কিনা দেখুন।\n২) অ্যাপ পুরোপুরি বন্ধ করে আবার খুলুন।\n৩) লিংকটা একবার খুলে অ্যাপ আপডেট করে নিন।\nতবু হলে ঠিক কোথায় আটকাচ্ছে লিখুন। আপনার রিপোর্টটা অ্যাডমিনের কাছে পাঠিয়ে দিলাম, তিনি পরীক্ষা করে ঠিক করে দেবেন।';
+  }else{
+    a=en?'I can help with ChatNest: calls, photos/videos, notifications, login/password, friend requests, language, wallpaper. Ask me, or describe any problem and I will guide you step by step.':'আমি ChatNest নিয়ে সাহায্য করতে পারি: কল, ছবি/ভিডিও, নোটিফিকেশন, লগইন/পাসওয়ার্ড, ফ্রেন্ড রিকোয়েস্ট, ভাষা, ওয়ালপেপার। প্রশ্ন করুন, বা সমস্যা লিখুন — ধাপে ধাপে বুঝিয়ে দেব।';
+  }
+  if(prob)report=true;
+  return{text:a,report};
+}
+let nestBusy=false;
+async function nestReply(clean,C){
+  if(nestBusy||!C||!isNest(C.u))return;nestBusy=true;
+  const q=clean.text||(clean.type==='image'?'ছবি':clean.type==='video'?'ভিডিও':clean.type==='audio'?'ভয়েস মেসেজ':'');
+  const ans=nestAnswer(q);
+  /* typing দেখানো */
+  let ty=null;
+  if(cur&&cur.id===C.id){const box=$('#msgs');if(box){ty=document.createElement('div');ty.className='rw';ty.id='nestty';
+    const av=document.createElement('div');av.className='av sm';setAv(av,C.u);
+    const b=document.createElement('div');b.className='m th';b.textContent='টাইপ করছে…';
+    ty.append(av,b);box.appendChild(ty);box.scrollTop=box.scrollHeight}}
+  if(cur&&cur.id===C.id)$('#csub').textContent='টাইপ করছে…';
+  await new Promise(r=>setTimeout(r,900+Math.min(1600,ans.text.length*4)));
+  try{await addDoc(collection(db,'chats',C.id,'messages'),{from:C.u.uid,text:ans.text,ai:true,ts:serverTimestamp()})}catch(e){}
+  if(ans.report){try{await addDoc(collection(db,'logs'),{uid:me.uid,type:'nest_report',at:Date.now(),target:C.u.uid,reason:'other',text:cleanText(q,1000)})}catch(e){}}
+  if(ty)ty.remove();
+  if(cur&&cur.id===C.id)paintHead(users[cur.u.uid]||cur.u);
+  nestBusy=false;
+}
+
+const isFriend=u=>{if(!u||!me)return false;if(u.uid===me.uid)return true;if(isNest(u))return true;const d=frDoc(u);
   if(d)return d.status==='accepted';
   return isConn(u)};
 const legacyProof=u=>{const id=pairId(u.uid);return (u.chatWith||[]).includes(me.uid)||!!(u.typing&&id in u.typing)||!!(u.reads&&id in u.reads)};
-const canMsg=u=>{const d=frDoc(u);return d?d.status==='accepted':legacyProof(u)};
+const canMsg=u=>isNest(u)||(()=>{const d=frDoc(u);return d?d.status==='accepted':legacyProof(u)})();
 /* ফ্রেন্ড রিকোয়েস্টের নিয়ম: যে রিকোয়েস্ট পাঠিয়েছে সে অ্যাক্সেপ্টের আগে
    সর্বোচ্চ ৩টা মেসেজ দিতে পারবে (ছবি/ভিডিও/ভয়েসও গুনবে)। যাকে পাঠানো
    হয়েছে তার কোনো সীমা নেই; সে একটা উত্তর দিলেই অ্যাক্সেপ্ট ছাড়াই দুজনে
@@ -1214,7 +1284,7 @@ function searchPreview(u){
 function drawUsers(){
   const box=$('#list'),t=$('#find').value.trim().toLowerCase().replace(/^@+/,'');box.innerHTML='';
   const cw=(users[me.uid]||me).chatWith||[];
-  const arr=Object.values(users).filter(x=>t||(showArch?isArch(x.uid):!isArch(x.uid))).filter(x=>x.uid!==me.uid&&(t?((x.username||'').toLowerCase().includes(t)||(x.name||'').toLowerCase().includes(t)):(cw.includes(x.uid)||(x.chatWith||[]).includes(me.uid)||isFriend(x)||isPending(x)))).sort((a,b)=>(isFav(b)-isFav(a))||(isPin(b.uid)-isPin(a.uid))||lastT(b)-lastT(a)||(a.username||'').localeCompare(b.username||''));
+  const arr=Object.values(users).filter(x=>t||(showArch?isArch(x.uid):!isArch(x.uid))).filter(x=>x.uid!==me.uid&&(t?((x.username||'').toLowerCase().includes(t)||(x.name||'').toLowerCase().includes(t)):(isNest(x)||cw.includes(x.uid)||(x.chatWith||[]).includes(me.uid)||isFriend(x)||isPending(x)))).sort((a,b)=>(isNest(b)-isNest(a))||(isFav(b)-isFav(a))||(isPin(b.uid)-isPin(a.uid))||lastT(b)-lastT(a)||(a.username||'').localeCompare(b.username||''));
   const exact=t?Object.values(users).find(x=>x.uid!==me.uid&&(x.username||'').toLowerCase()===t):null;
   const own=!!t&&(me.username||'').toLowerCase()===t;
   if(own)box.appendChild(searchPreview(users[me.uid]||me));
@@ -1329,6 +1399,7 @@ async function send(data,tgt){const C=tgt||cur;if(!C)throw new Error('no_chat');
   if(isPending(C.u)){pendSent[C.id]=(pendSent[C.id]||0)+1;if(cur&&cur.id===C.id&&typeof paintChatTools==='function')paintChatTools()}
   const cw=(users[me.uid]||me).chatWith||[];
   if(!cw.includes(C.u.uid))updateDoc(doc(db,'users',me.uid),{chatWith:[...cw,C.u.uid]}).catch(()=>{});
+  if(isNest(C.u))nestReply(clean,C);
 }
 const sendTxt=()=>{if(!cur)return;const t=cleanText($('#txt').value,4000);if(!t)return;if(edS){const e=edS;edS=null;clrReply();$('#txt').value='';$('#txt').oninput();updateDoc(doc(db,'chats',cur.id,'messages',e.id),{text:t,edited:true}).catch(()=>alert('এডিট করা যায়নি'));return}$('#txt').value='';ls.del('dr_'+cur.id);send({text:t}).catch(()=>alert('মেসেজ পাঠানো যায়নি'))};
 const SENDI='<svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>';
@@ -2123,7 +2194,7 @@ function paintChatTools(){const q=$('#qhearti');if(q)q.innerHTML=qeHtml();
   const ok=friend||(pend&&(dir==='in'||replied||left>0));
   const chips=$('#qchips'),bar=$('#cbar'),gate=$('#gatebar');
   if(chips)chips.style.display=ok?'':'none';if(bar)bar.style.display=ok?'':'none';
-  const vc=$('#hdvc'),ac=$('#hdac');if(vc)vc.style.display=friend?'':'none';if(ac)ac.style.display=friend?'':'none';
+  const vc=$('#hdvc'),ac=$('#hdac');const showCall=friend&&!(cur&&isNest(cur.u));if(vc)vc.style.display=showCall?'':'none';if(ac)ac.style.display=showCall?'':'none';
   if(gate){const showGate=!!cur&&!friend&&!(pend&&((dir==='out'&&replied)||(dir==='in'&&pendCount(cur.u)>0)));
     gate.classList.toggle('hide',!showGate);
     if(pend)gate.textContent=dir==='in'?'উত্তর দিলে অ্যাক্সেপ্ট ছাড়াই দুজনে মেসেজ দিতে পারবে':left>0?'উত্তর না পাওয়া পর্যন্ত আর '+left+'টা মেসেজ পাঠাতে পারবে':'সে উত্তর দিলে বা রিকোয়েস্ট অ্যাক্সেপ্ট করলে আবার মেসেজ দিতে পারবে';
