@@ -14,7 +14,7 @@
 <script>
 (function(){window.__LOGO='logo.jpg';window.__LOGO_BIG='logo.jpg';
 try{var l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest?v=9';document.head.appendChild(l)}catch(e){}
-window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=23',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})})}
+window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=24',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})})}
 window.__dip=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__dip=e;document.dispatchEvent(new Event('dipready'))});
 })();
 </script>
@@ -700,6 +700,14 @@ html.lt .tab button.mid{color:#fff}
 #schtext{opacity:.85;font-size:14px;line-height:1.5;word-break:break-word}
 #delerr{color:#ff7b7b;font-size:13.5px;min-height:18px}
 .sr.dg b{color:#ff7b7b}
+
+/* Nest Ai ভাসমান বাটন (Messenger Meta AI-এর মতো) */
+#nestfab{position:fixed;right:18px;bottom:calc(96px + env(safe-area-inset-bottom,0));width:58px;height:58px;border-radius:50%;z-index:30;display:grid;place-items:center;background:linear-gradient(135deg,#2f7bff,#7b6dff);box-shadow:0 10px 28px rgba(47,123,255,.55),inset 0 1px 0 rgba(255,255,255,.35);border:1px solid rgba(255,255,255,.35);cursor:pointer;transition:transform .18s ease}
+#nestfab:active{transform:scale(.92)}
+#nestfab img{width:46px;height:46px;border-radius:50%;object-fit:cover;display:block}
+#nestfab::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(96,165,250,.55);animation:nestfabpulse 2.4s ease-out infinite;pointer-events:none}
+@keyframes nestfabpulse{0%{transform:scale(.92);opacity:.9}70%{transform:scale(1.18);opacity:0}100%{transform:scale(1.18);opacity:0}}
+@media (prefers-reduced-motion:reduce){#nestfab::after{animation:none}}
 </style>
 </head>
 <body>
@@ -790,6 +798,7 @@ html.lt .tab button.mid{color:#fff}
     <button data-t="notif" aria-label="নোটিফিকেশন"><svg class="ico" viewBox="0 0 24 24"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6M9 17v1a3 3 0 0 0 6 0v-1"/></svg><i class="nb" id="nbadge"></i></button>
     <button data-t="sett" aria-label="সেটিংস"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></button>
   </nav>
+  <button id="nestfab" type="button" aria-label="Nest Ai"><img src="nest-logo.jpg" alt="Nest Ai"></button>
 </main>
 
 <section id="chat" class="scr hide">
@@ -928,6 +937,7 @@ const show=id=>{
   if(app)app.classList.toggle('hide',!split);
   if(isDesk()&&split){$('#home').classList.remove('hide');$('#chat').classList.remove('hide');$('#chat').classList.toggle('empty',!cur)}
   else{$(id).classList.remove('hide');if(id==='#chat')$('#chat').classList.remove('empty')}
+  if(window.__nestFabHook)window.__nestFabHook();
 };
 matchMedia('(min-width:900px)').addEventListener('change',()=>{if($('#auth').classList.contains('hide')&&$('#setup').classList.contains('hide'))show(cur?'#chat':'#home')});
 let chatInfo={},watched={},me=null,cur=null,unsubs=[],msgUnsub=null,users={},reg=false,claiming=false;
@@ -3572,6 +3582,17 @@ $('#delok').onclick=async()=>{
 };
 
 $('#info').onclick=openInfo;$('#chd').onclick=openInfo;$('#cav').onclick=openInfo;
+
+
+/* Nest Ai ভাসমান বাটন: চ্যাটের ভেতরে লুকানো, বাকি সব স্ক্রিনে */
+function nestFab(){const b=$('#nestfab');if(b)b.classList.toggle('hide',!!cur)}
+$('#nestfab').onclick=async()=>{
+  let u=Object.values(users).find(x=>isNest(x));
+  if(!u){try{const s=await getDoc(doc(db,'usernames',NEST_NAME));if(s.exists())u=await user(s.data().uid)}catch(e){}}
+  if(u)openChat(u);else toast(LG('Nest Ai এখনো লোড হয়নি, একটু পরে চেষ্টা করুন','Nest Ai is not loaded yet, try again in a moment'));
+};
+nestFab();
+window.__nestFabHook=nestFab;
 
 syncSet();
 
