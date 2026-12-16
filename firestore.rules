@@ -254,17 +254,20 @@ service cloud.firestore {
           )
         );
 
-      allow delete: if isAdmin();
+      allow delete: if isAdmin() || isSelf(uid);
     }
 
-    // Per-user private state: messages deleted "for me", chats deleted
+    // Per-user private state: blk (users I blocked — rules below use it to
+    // stop their messages/calls/requests server-side), messages deleted "for me", chats deleted
     // from this user's view, and per-chat settings (cs: theme/wallpaper
     // index and quick emoji per conversation). Only the owner can read or
     // write it; it is not part of the public users/{uid} profile document.
     match /users/{uid}/private/state {
       allow get: if isSelf(uid);
       allow create, update: if isSelf(uid)
-        && request.resource.data.keys().hasOnly(['hid', 'delat', 'cs', 'sr'])
+        && request.resource.data.keys().hasOnly(['hid', 'delat', 'cs', 'sr', 'blk'])
+        && (!('blk' in request.resource.data)
+            || (request.resource.data.blk is map && request.resource.data.blk.size() <= 500))
         && (!('hid' in request.resource.data)
             || (request.resource.data.hid is map && request.resource.data.hid.size() <= 2000))
         && (!('delat' in request.resource.data)
@@ -273,7 +276,33 @@ service cloud.firestore {
             || (request.resource.data.cs is map && request.resource.data.cs.size() <= 500))
         && (!('sr' in request.resource.data)
             || (request.resource.data.sr is list && request.resource.data.sr.size() <= 50));
-      allow delete: if false;
+      allow delete: if isSelf(uid);
+    }
+
+    // FCM push token for this user (app-closed notifications).
+    // Only the owner can read/write it; the push Worker reads it with a
+    // service account (bypasses rules). Never put tokens in users/{uid}:
+    // every signed-in user can read that collection.
+    match /users/{uid}/private/push {
+      allow get: if isSelf(uid);
+      allow create, update: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(['fcm', 'at'])
+        && request.resource.data.fcm is string
+        && request.resource.data.fcm.size() >= 20
+        && request.resource.data.fcm.size() <= 512
+        && request.resource.data.at is int;
+      allow delete: if isSelf(uid);
+    }
+
+    // Scheduled messages (send at a set time, max 7 days ahead).
+    // Only the owner can read/write; the app sends them when open.
+    match /users/{uid}/private/sched {
+      allow get: if isSelf(uid);
+      allow create, update: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(['items'])
+        && request.resource.data.items is list
+        && request.resource.data.items.size() <= 100;
+      allow delete: if isSelf(uid);
     }
 
     // Friend requests / friendships. Document id is the sorted uid pair
@@ -304,6 +333,21 @@ service cloud.firestore {
       return x < y ? x + '_' + y : y + '_' + x;
     }
 
+    // User block: each user's block list lives in their own
+    // users/{uid}/private/state blk map ({blockedUid: true}), readable
+    // only by its owner. Rules can still read it with get(), so a blocked
+    // person cannot message, call or send a friend request even through
+    // the API. Either direction blocks the pair (professional-app style).
+    function hasBlocked(blockerUid, targetUid) {
+      return exists(/databases/$(database)/documents/users/$(blockerUid)/private/state)
+        && get(/databases/$(database)/documents/users/$(blockerUid)/private/state)
+             .data.get('blk', {}).get(targetUid, false) == true;
+    }
+
+    function pairBlocked(x, y) {
+      return hasBlocked(x, y) || hasBlocked(y, x);
+    }
+
     // Proof the OTHER user engaged with this chat before friend requests
     // existed. These fields live in the other user's document, so the
     // requester cannot forge them (adding someone to your own chatWith
@@ -320,20 +364,40 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/friends/$(pairId)).data;
     }
 
-    function canMessagePair(pairId, otherUid) {
-      return (
+    // Calls stay locked until the friend request is accepted
+    // (pre-existing grandfathered chats keep working).
+    function canCallPair(pairId, otherUid) {
+      return !pairBlocked(request.auth.uid, otherUid) && (
           exists(/databases/$(database)/documents/friends/$(pairId))
           && friendDoc(pairId).status == 'accepted'
         )
         || (
-          // Pre-existing chat: a pending request document must not lock
-          // out a conversation that already existed before friend requests.
           (
             !exists(/databases/$(database)/documents/friends/$(pairId))
             || friendDoc(pairId).status == 'pending'
           )
           && legacyEngaged(otherUid, pairId)
         );
+    }
+
+    // Messages: accepted friends and grandfathered chats are unlimited.
+    // While a request is pending, either side may send up to 3 messages
+    // before acceptance. Firestore rules cannot count existing messages,
+    // so the 3-message cap is enforced in the app client; rules only
+    // require that a pending request exists (declined/cancelled/removed
+    // or no request at all still blocks messaging).
+    function isNestAi(uid) {
+      return userExists(uid)
+        && get(/databases/$(database)/documents/users/$(uid)).data.get('username', '') == 'nest.ai';
+    }
+
+    function canMessagePair(pairId, otherUid) {
+      return !pairBlocked(request.auth.uid, otherUid) && (isNestAi(otherUid)
+        || canCallPair(pairId, otherUid)
+        || (
+          exists(/databases/$(database)/documents/friends/$(pairId))
+          && friendDoc(pairId).status == 'pending'
+        ));
     }
 
     function validFriendFields(data, pairId) {
@@ -362,6 +426,7 @@ service cloud.firestore {
         && userExists(otherPairUid(pairId))
         && !isBlocked(request.auth.uid)
         && !isBlocked(otherPairUid(pairId))
+        && !pairBlocked(request.auth.uid, otherPairUid(pairId))
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time
         && (
@@ -380,7 +445,8 @@ service cloud.firestore {
         && request.resource.data.status in ['accepted', 'declined']
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
         && request.resource.data.updatedAt == request.time
-        && !isBlocked(request.auth.uid);
+        && !isBlocked(request.auth.uid)
+        && !pairBlocked(request.auth.uid, otherPairUid(pairId));
 
       // Cancel my outgoing request.
       allow update: if isPairParticipant(pairId)
@@ -410,7 +476,8 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['from', 'to', 'status', 'updatedAt'])
         && request.resource.data.updatedAt == request.time
         && !isBlocked(request.auth.uid)
-        && !isBlocked(otherPairUid(pairId));
+        && !isBlocked(otherPairUid(pairId))
+        && !pairBlocked(request.auth.uid, otherPairUid(pairId));
 
       allow delete: if false;
     }
@@ -442,7 +509,11 @@ service cloud.firestore {
     }
 
     function validNewMessage(data) {
-      return data.keys().hasOnly(['from', 'text', 'type', 'image', 'audio', 'dur', 'reply', 'fwd', 'ts', 'media', 'mime', 'size', 'chunks', 'poster', 'name'])
+      return data.keys().hasOnly(['from', 'text', 'type', 'image', 'audio', 'dur', 'reply', 'fwd', 'ts', 'media', 'mime', 'size', 'chunks', 'poster', 'name', 'exp', 'surl', 'spath', 'tr'])
+        && (!('surl' in data) || (data.surl is string && data.surl.size() <= 600 && data.surl.matches('^https://firebasestorage[.]googleapis[.]com/.*')))
+        && (!('spath' in data) || (data.spath is string && data.spath.size() <= 200 && data.spath.matches('^chats/[A-Za-z0-9_]+/[A-Za-z0-9]+[.][a-z0-9]+$')))
+        && (!('tr' in data) || (data.type == 'audio' && data.tr is string && data.tr.size() <= 1000))
+        && (!('exp' in data) || (data.exp is int && data.exp > request.time.toMillis() && data.exp <= request.time.toMillis() + 90000000))
         && data.from == request.auth.uid
         && data.ts == request.time
         && (!('fwd' in data) || data.fwd is bool)
@@ -451,7 +522,7 @@ service cloud.firestore {
           (
             (!('type' in data) || data.type == 'text')
             && data.text is string && data.text.size() >= 1 && data.text.size() <= 4000
-            && !('image' in data) && !('audio' in data) && !('dur' in data) && !('media' in data) && !('name' in data)
+            && !('image' in data) && !('audio' in data) && !('dur' in data) && !('media' in data) && !('name' in data) && !('surl' in data) && !('tr' in data)
           )
           || (
             data.type == 'image'
@@ -463,7 +534,7 @@ service cloud.firestore {
                 && data.get('media', '') is string && data.get('media', '').size() >= 8 && data.get('media', '').size() <= 64
                 && data.get('mime', '') in ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/bmp', 'image/avif', 'image/heic', 'image/heif', 'image/tiff', 'image/x-icon']
                 && data.get('size', 0) is int && data.get('size', 0) >= 1 && data.get('size', 0) <= 31457280
-                && data.get('chunks', 0) is int && data.get('chunks', 0) >= 1 && data.get('chunks', 0) <= 80
+                && data.get('chunks', 0) is int && data.get('chunks', 0) <= 80 && (data.get('chunks', 0) >= 1 || 'surl' in data)
                 && (!('name' in data) || (data.name is string && data.name.size() <= 80))
               )
             )
@@ -480,7 +551,7 @@ service cloud.firestore {
             && data.mime in ['video/mp4', 'video/webm', 'video/quicktime', 'video/3gpp', 'video/x-matroska']
             && data.dur is int && data.dur >= 1 && data.dur <= 30
             && data.size is int && data.size >= 1 && data.size <= 31457280
-            && data.chunks is int && data.chunks >= 1 && data.chunks <= 80
+            && data.chunks is int && data.chunks <= 80 && (data.chunks >= 1 || 'surl' in data)
             && (!('poster' in data) || safeImage(data.poster, 150000))
             && !('text' in data) && !('image' in data) && !('audio' in data) && !('name' in data)
           )
@@ -514,6 +585,20 @@ service cloud.firestore {
         && canMessagePair(chatId, otherChatUid(chatId))
         && validNewMessage(request.resource.data);
 
+      // Nest Ai auto-reply: generated in the sender's app and stored as a
+      // message from the nest.ai account in that user's own chat only.
+      allow create: if isChatParticipant(chatId)
+        && isNestAi(otherChatUid(chatId))
+        && !pairBlocked(request.auth.uid, otherChatUid(chatId))
+        && !isBlocked(request.auth.uid)
+        && request.resource.data.keys().hasOnly(['from', 'text', 'ai', 'ts'])
+        && request.resource.data.from == otherChatUid(chatId)
+        && request.resource.data.ai == true
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 1
+        && request.resource.data.text.size() <= 4000
+        && request.resource.data.ts == request.time;
+
       // Edit own text message.
       allow update: if isChatParticipant(chatId)
         && resource.data.from == request.auth.uid
@@ -529,7 +614,7 @@ service cloud.firestore {
       allow update: if isChatParticipant(chatId)
         && resource.data.from == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['deleted', 'text', 'type', 'image', 'audio', 'reply', 'edited', 'fwd', 'media', 'mime', 'size', 'chunks', 'poster', 'dur', 'name'])
+             .hasOnly(['deleted', 'text', 'type', 'image', 'audio', 'reply', 'edited', 'fwd', 'media', 'mime', 'size', 'chunks', 'poster', 'dur', 'name', 'exp', 'surl', 'spath', 'tr'])
         && request.resource.data.deleted == true
         && request.resource.data.text == ''
         && request.resource.data.type == 'text'
@@ -540,6 +625,9 @@ service cloud.firestore {
         && !('fwd' in request.resource.data)
         && !('media' in request.resource.data)
         && !('name' in request.resource.data)
+        && !('surl' in request.resource.data)
+        && !('spath' in request.resource.data)
+        && !('tr' in request.resource.data)
         && !('poster' in request.resource.data);
 
       allow delete: if isChatParticipant(chatId)
@@ -599,7 +687,7 @@ service cloud.firestore {
       allow get, list: if isAdmin();
       allow create: if signedIn()
         && !isBlocked(request.auth.uid)
-        && request.resource.data.keys().hasOnly(['uid', 'type', 'at', 'target', 'reason'])
+        && request.resource.data.keys().hasOnly(['uid', 'type', 'at', 'target', 'reason', 'text'])
         && request.resource.data.uid == request.auth.uid
         && approxNow(request.resource.data.at)
         && (
@@ -609,11 +697,23 @@ service cloud.firestore {
             && !('reason' in request.resource.data)
           )
           || (
+            (
+              request.resource.data.type == 'nest_report'
+              && request.resource.data.target is string
+              && request.resource.data.target.size() <= 128
+              && request.resource.data.reason == 'other'
+              && request.resource.data.text is string
+              && request.resource.data.text.size() >= 1
+              && request.resource.data.text.size() <= 1000
+            )
+            || (
             request.resource.data.type == 'report'
             && request.resource.data.target is string
             && request.resource.data.target != request.auth.uid
             && request.resource.data.target.size() <= 128
             && request.resource.data.reason in ['spam', 'harassment', 'fake', 'other']
+            && !('text' in request.resource.data)
+            )
           )
         );
       allow update, delete: if isAdmin();
@@ -666,13 +766,21 @@ service cloud.firestore {
         && request.resource.data.to is string
         && request.resource.data.to != request.auth.uid
         && userExists(request.resource.data.to)
-        && canMessagePair(pairIdFor(request.auth.uid, request.resource.data.to), request.resource.data.to)
+        && canCallPair(pairIdFor(request.auth.uid, request.resource.data.to), request.resource.data.to)
         && request.resource.data.kind in ['audio', 'video']
         && request.resource.data.status == 'ringing'
         && approxNow(request.resource.data.at)
         && validSdpMap(request.resource.data.offer, 'offer', false);
 
       allow update: if isCallParticipant(resource.data)
+        && (
+          !pairBlocked(resource.data.from, resource.data.to)
+          || (
+            request.resource.data.status in ['declined', 'ended', 'missed']
+            && request.resource.data.get('reoffer', null) == resource.data.get('reoffer', null)
+            && request.resource.data.get('reans', null) == resource.data.get('reans', null)
+          )
+        )
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['status', 'answer', 'reoffer', 'reans', 'kind'])
         && request.resource.data.status in ['ringing', 'accepted', 'declined', 'ended', 'missed']
@@ -697,14 +805,14 @@ service cloud.firestore {
 
       match /callerCands/{candId} {
         allow get, list: if signedIn() && callData().to == request.auth.uid;
-        allow create: if signedIn() && callData().from == request.auth.uid && validCandidate(request.resource.data);
+        allow create: if signedIn() && callData().from == request.auth.uid && !pairBlocked(callData().from, callData().to) && validCandidate(request.resource.data);
         allow update: if false;
         allow delete: if isCallParticipant(callData());
       }
 
       match /calleeCands/{candId} {
         allow get, list: if signedIn() && callData().from == request.auth.uid;
-        allow create: if signedIn() && callData().to == request.auth.uid && validCandidate(request.resource.data);
+        allow create: if signedIn() && callData().to == request.auth.uid && !pairBlocked(callData().from, callData().to) && validCandidate(request.resource.data);
         allow update: if false;
         allow delete: if isCallParticipant(callData());
       }
