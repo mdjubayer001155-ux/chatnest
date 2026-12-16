@@ -14,7 +14,7 @@
 <script>
 (function(){window.__LOGO='logo.jpg';window.__LOGO_BIG='logo.jpg';
 try{var l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest?v=9';document.head.appendChild(l)}catch(e){}
-window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=28',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})})}
+window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=29',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})})}
 window.__dip=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__dip=e;document.dispatchEvent(new Event('dipready'))});
 })();
 </script>
@@ -1192,151 +1192,221 @@ const isNest=u=>!!u&&(u.username||'').toLowerCase()===NEST_NAME;
    ভয়েস মেসেজের transcript (clean.tr) পড়ে উত্তর দেয়। */
 function nestMemLoad(){try{return JSON.parse(localStorage.getItem('nest_mem_'+((typeof me!=='undefined'&&me&&me.uid)||'x'))||'{}')}catch(e){return{}}}
 function nestMemSave(m){try{localStorage.setItem('nest_mem_'+((typeof me!=='undefined'&&me&&me.uid)||'x'),JSON.stringify(m).slice(0,3000))}catch(e){}}
+function nestNorm(s){
+  let t=' '+String(s||'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9\u0980-\u09ff]+/g,' ')+' ';
+  const map=[
+    [/\b(chobi|chhobi|photo|pic|picture|sobi)\b/g,' ছবি '],
+    [/\b(video|vidio|vdo)\b/g,' ভিডিও '],
+    [/\b(voice|vois|voye?s|audio|record)\b/g,' ভয়েস '],
+    [/\b(call|kol|phn|phone|ring)\b/g,' কল '],
+    [/\b(notification|notif|notifi\w*|alert)\b/g,' নোটিফিকেশন '],
+    [/\b(login|log in|signin|sign in|dhukte|dhuka|dhukbo)\b/g,' লগইন ঢুকতে '],
+    [/\b(password|passward|pasword|pass)\b/g,' পাসওয়ার্ড '],
+    [/\b(friend|frnd|request|req|bondhu)\b/g,' ফ্রেন্ড রিকোয়েস্ট '],
+    [/\b(problem|prob|somossa|shomossha|jhamela|issue|error|eror|bug)\b/g,' সমস্যা এরর '],
+    [/\b(hocche na|hoyna|hoy na|hocchena|kaj kore na|kaj korche na|kaj korena|jache na|jacche na|jay na|ase na|ashe na|asce na|asche na|parchi na|parchina|pari na|atke|atke geche|not working|doesnt work|dont work|cant|cannot|fail|failed|not sending|not sent|stuck|gets stuck|not coming|not loading|not opening|wont|isnt working)\b/g,' হচ্ছে না কাজ করে না আটকে '],
+    [/\b(pathano|pathate|pathaite|send|sending|upload|up)\b/g,' পাঠানো '],
+    [/\b(kivabe|kibhabe|kemne|how)\b/g,' কীভাবে '],
+    [/\b(ki koro|ki koros|ki korcho|ki khobor|kemon acho|kemon asos|kemon achen|valo acho|bhalo acho)\b/g,' কেমন আছো কী করো '],
+    [/\b(ami|amar|amake|tumi|tumar|tomar|apni|apnar)\b/g,' আমি তুমি '],
+    [/\b(valo|bhalo|valo lagche|bhalo lagche)\b/g,' ভালো '],
+    [/\b(kharap|mon kharap|kosto|koshto|dukho|dukkho|sad)\b/g,' মন খারাপ কষ্ট '],
+    [/\b(valobashi|bhalobashi|love|prem|gf|girlfriend|bf|boyfriend)\b/g,' ভালোবাসা প্রেম '],
+    [/\b(porashona|pora|study|exam|porikkha|school|college)\b/g,' পড়াশোনা পরীক্ষা '],
+    [/\b(khela|khelbo|game|pubg|free fire|cricket|football)\b/g,' খেলা গেম '],
+    [/\b(ghum|ghumabo|sleep|tired|klanto)\b/g,' ঘুম ক্লান্ত '],
+    [/\b(khawa|khaiso|kheyecho|khabar|food|hungry|khida)\b/g,' খাওয়া খাবার '],
+    [/\b(dhonnobad|dhonnobaad|thanks|thank you|shukriya)\b/g,' ধন্যবাদ '],
+    [/\b(assalamu alaikum|salam|hello|helo|hi|hey|hii)\b/g,' সালাম হ্যালো '],
+    [/\b(hoyni|hoi ni|ekhono|akhono|still|abar|abar o|same)\b/g,' হয়নি এখনো আবারও একই '],
+    [/\b(thik hoyeche|thik hoye geche|ekhon hocche|solved|fixed|works now)\b/g,' ঠিক হয়েছে এখন হচ্ছে '],
+    [/\b(account|id|signup|sign up|register|khulbo|khulte)\b/g,' অ্যাকাউন্ট আইডি খুলতে '],
+    [/\b(verified|verify|tick|badge|nil tick)\b/g,' ভেরিফাইড নীল টিক '],
+    [/\b(language|bhasha|english|bangla)\b/g,' ভাষা '],
+    [/\b(wallpaper|theme|background|bg)\b/g,' ওয়ালপেপার থিম ব্যাকগ্রাউন্ড '],
+    [/\b(delete|del|muche|mucha|remove)\b/g,' ডিলিট মুছ '],
+    [/\b(net|internet|wifi|data|network)\b/g,' ইন্টারনেট নেট '],
+    [/\b(bujhina|bujhi na|bujhte|bujho|bujhle)\b/g,' বুঝতে '],
+    [/\b(bolchi|bollam|bolbo|kotha|kotha bolo|golpo)\b/g,' কথা গল্প '],
+    [/\b(joke|moja|funny|hasao|hashao)\b/g,' মজা জোক '],
+    [/\b(ajke|aj|today|ekhon|now)\b/g,' আজ এখন '],
+    [/\b(naam|nam|name|ke tumi|tumi ke|who are you)\b/g,' নাম কে তুমি '],
+    [/\b(bye|allah hafez|khoda hafez)\b/g,' বিদায় '],
+    [/\b(ok|okay|accha|achha|hmm|hum|ha|hya|yes|na|no)\b/g,' আচ্ছা ']
+  ];
+  for(const [re,r] of map)t=t.replace(re,r);
+  /* ভুল বানান/টাইপো স্বাভাবিক করা */
+  t=t.replace(/ছোবি|ছবী|ছবিি/g,'ছবি').replace(/ভিডীও|ভিদিও/g,'ভিডিও')
+     .replace(/নোটিফিকেসন|নটিফিকেশন|নোটিফিকেশনন/g,'নোটিফিকেশন')
+     .replace(/পাসওয়ার্ডড|পাসওরাড|পাসওয়ারড/g,'পাসওয়ার্ড')
+     .replace(/লগিন|লগ্ইন/g,'লগইন').replace(/সমসসা|সমশ্যা/g,'সমস্যা')
+     .replace(/হচ্ছেনা|হচ্ছে্না/g,'হচ্ছে না').replace(/যাচ্ছেনা/g,'যাচ্ছে না')
+     .replace(/আসছেনা|আসেনা/g,'আসছে না').replace(/কলল/g,'কল')
+     .replace(/\s+/g,' ');
+  return t;
+}
 function nestTopic(t){
   const has=(...ws)=>ws.some(w=>t.includes(w));
-  if(has('নোটিফিকেশন','notification','notify'))return'notif';
-  if(has('কল','call','অডিও কল','ভিডিও কল','রিং','শোনা যাচ্ছে না','শুনতে পাচ্ছি না'))return'call';
-  if(has('ছবি','photo','image','ভিডিও পাঠ','মিডিয়া','media','ভয়েস পাঠ','voice message','ভয়েস মেসেজ পাঠ'))return'media';
-  if(has('পাসওয়ার্ড','password'))return'password';
-  if(has('লগইন','login','লগ আউট','logout','ঢুকতে','sign in','সাইন ইন'))return'login';
-  if(has('আইডি খুল','অ্যাকাউন্ট খুল','sign up','signup','register','নতুন অ্যাকাউন্ট','create account'))return'signup';
-  if(has('ফ্রেন্ড','friend','রিকোয়েস্ট','request'))return'friend';
-  if(has('ভেরিফাই','verified','নীল টিক','badge')||/\btick\b/.test(t))return'verified';
-  if(has('ভাষা','language','english','বাংলা'))return'lang';
-  if(has('ওয়ালপেপার','wallpaper','থিম','theme'))return'wallpaper';
-  if(has('ডিলিট','delete','মুছ'))return'delete';
+  if(has('নোটিফিকেশন'))return'notif';
+  if(has('কল','রিং','শোনা যাচ্ছে না','শুনতে পাচ্ছি না','কথা শোনা'))return'call';
+  if(has('ছবি','ভিডিও','মিডিয়া','ভয়েস পাঠ','ভয়েস মেসেজ'))return'media';
+  if(has('পাসওয়ার্ড'))return'password';
+  if(has('লগইন','লগ আউট','ঢুকতে','সাইন ইন'))return'login';
+  if(has('আইডি খুল','অ্যাকাউন্ট খুল','নতুন অ্যাকাউন্ট','অ্যাকাউন্ট আইডি খুলতে'))return'signup';
+  if(has('ফ্রেন্ড','রিকোয়েস্ট','বন্ধু যোগ'))return'friend';
+  if(has('ভেরিফাই','নীল টিক'))return'verified';
+  if(has('ভাষা'))return'lang';
+  if(has('ওয়ালপেপার','থিম','ব্যাকগ্রাউন্ড'))return'wallpaper';
+  if(has('ডিলিট','মুছ'))return'delete';
   return null;
 }
 function nestAnswer(raw,meta){
   meta=meta||{};
-  const q=String(raw||'').trim(), t=q.toLowerCase();
-  const en=!!q&&!/[ঀ-৿]/.test(q)&&/[a-z]/.test(t);
+  const q=String(raw||'').trim();
+  const t=nestNorm(q);
+  const en=!!q&&!/[ঀ-৿]/.test(q)&&/[a-z]/.test(q.toLowerCase())&&!/kivabe|kemon|ami|amar|tumi|tomar|valo|bhalo|somossa|chobi|patha|hocche|hoyni|ekhono|kotha|dhonnobad|assalamu|salam|ase|ashe|jay|jache|jacche|na\b|ajke|mon|kharap|moja|bolo|gelam|chilo|onek|manus|bondho|thakle|kol|shona|dhukte|parchi|ki\b|kor|ache|acho/.test(q.toLowerCase());
   const has=(...ws)=>ws.some(w=>t.includes(w));
   const mem=nestMemLoad();
   const topic=nestTopic(t);
-  const prob=has('সমস্যা','problem','হচ্ছে না','হয় না','হয়নি','কাজ করে না','কাজ করছে না','কাজ করেনি','আসে না','আসছে না','যায় না','যাচ্ছে না','পারছি না','পারি না','আটকে','এরর','error','bug','not working',"doesn't work",'does not work','cannot',"can't",'fail','খুলছে না','ঢুকতে পারছি না','দেখা যাচ্ছে না','লোড হচ্ছে না','বন্ধ হয়ে যায়','ঠিক হচ্ছে না','শোনা যাচ্ছে না','শুনতে পাচ্ছি না','পাঠানো যাচ্ছে না','পাঠাতে পারছি না');
-  const solved=has('ঠিক হয়েছে','ঠিক হয়ে গেছে','এখন হচ্ছে','এখন কাজ করছে','হয়ে গেছে এখন','solved','fixed now','it works now');
-  const stillBad=has('হয়নি','হচ্ছে না','তারপরও','এখনো','আটকে','কাজ করেনি','ঠিক হয়নি','same problem','still not','not yet','আবারও একই');
+  const prob=has('সমস্যা','হচ্ছে না','কাজ করে না','আটকে','এরর','আসছে না','যাচ্ছে না','পারছি না','খুলছে না','দেখা যাচ্ছে না','লোড হচ্ছে না','বন্ধ হয়ে','শোনা যাচ্ছে না','পাঠানো যাচ্ছে না');
+  const solved=has('ঠিক হয়েছে','এখন হচ্ছে');
+  const stillBad=has('হয়নি','এখনো','আবারও একই');
   const short=q.length<=90?q:q.slice(0,90)+'…';
   const echo=q?(meta.heard
-    ?(en?('I heard your voice message: "'+short+'"'):'আপনার ভয়েসে শুনলাম: "'+short+'"')
-    :(en?('Got it — you said: "'+short+'"'):'বুঝলাম — আপনি বললেন: "'+short+'"')):'';
+    ?(en?('I heard your voice: "'+short+'"'):'ভয়েসে শুনলাম: "'+short+'"')
+    :(meta.type==='image'||meta.type==='video')
+      ?(en?('Got your '+(meta.type==='image'?'photo':'video')+' and your words: "'+short+'"'):((meta.type==='image'?'ছবিটা':'ভিডিওটা')+' আর আপনার কথাটা পেলাম: "'+short+'"'))
+      :(en?('Got it — "'+short+'"'):'বুঝলাম — "'+short+'"')):'';
   const INFO={
     call:['কল করতে চ্যাট খুলে উপরের ভিডিও বা ফোন আইকনে চাপ দিন। ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হলেই কল করা যায়।','To call: open the chat and tap the video or phone icon at the top. Calls work after the friend request is accepted.'],
     media:['ছবি/ভিডিও পাঠাতে চ্যাট খুলে গ্যালারি বা ক্যামেরা আইকনে চাপ দিয়ে বেছে নিন। ৩ MB পর্যন্ত ছবি আসল কোয়ালিটিতে যায়, বড় হলে নিজে থেকে ছোট হয়ে যায়। ভিডিও সর্বোচ্চ ৩০ সেকেন্ড।','To send a photo/video: open the chat and tap the gallery or camera icon. Photos up to 3 MB go in full quality; bigger ones are resized automatically. Videos can be up to 30 seconds.'],
-    notif:['অ্যাপ বন্ধ থাকলেও নোটিফিকেশন পেতে: অ্যাপ ইনস্টল করুন (Add to Home screen), ChatNest-এর Settings-এ গিয়ে নোটিফিকেশন Allow করুন। তারপর বন্ধ থাকলেও WhatsApp-এর মতো নোটিফিকেশন আসবে।','For notifications when the app is closed: install the app (Add to Home screen), open Settings in ChatNest and allow notifications. Then messages will arrive like WhatsApp even when closed.'],
-    login:['ইমেইল বা ইউজারনেম ও পাসওয়ার্ড দিয়ে, অথবা Google/Facebook দিয়ে লগইন করুন। ইনস্টল করা অ্যাপে নিজে লগআউট না করলে লগইন থাকবে। ব্রাউজারে ৫ মিনিট বাইরে থাকলে লগআউট হয়ে যায়।','Login with your email or username and password, or with Google/Facebook. In the installed app you stay logged in until you log out yourself. In the browser, you are logged out after 5 minutes away.'],
-    password:['পাসওয়ার্ড ভুলে গেলে লগইন পেজে "পাসওয়ার্ড ভুলে গেছি?" চাপ দিয়ে ইমেইল দিন, রিসেট লিংক যাবে। পাসওয়ার্ড কাউকে দেবেন না।','Forgot your password? On the login page tap "Forgot password?", enter your email, and a reset link will be sent. Never share your password with anyone.'],
-    friend:['বন্ধু যোগ করতে উপরের সার্চ আইকনে চাপ দিন (বা নিচের রিকোয়েস্ট ট্যাবে যান), তার @ইউজারনেম লিখে প্রোফাইল থেকে ফ্রেন্ড রিকোয়েস্ট পাঠান। অ্যাক্সেপ্টের আগে সর্বোচ্চ ৩টা মেসেজ দেওয়া যায়; সে উত্তর দিলে বা অ্যাক্সেপ্ট করলে সীমাহীন মেসেজ দেওয়া যাবে। কল ও অনলাইন স্ট্যাটাস অ্যাক্সেপ্টের পর চালু হয়।','To add a friend: tap the search icon at the top (or the Requests tab below), type their @username and send a friend request from their profile. Before acceptance you can send up to 3 messages; if they reply or accept, messaging becomes unlimited.'],
-    signup:['অ্যাকাউন্ট খুলতে "নতুন অ্যাকাউন্ট খুলুন" চাপ দিয়ে ইমেইল, ইউজারনেম (৩-২০ অক্ষর: a-z, 0-9, . _) আর কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন। অথবা Google দিয়ে লগইন করুন।','To create an account: tap "Create new account", give email, a username (3-20 chars: a-z, 0-9, . _), and a password of at least 8 characters. Or use Google.'],
-    verified:['নীল টিক মানে ভেরিফাইড অ্যাকাউন্ট, অ্যাডমিন দেন। Nest Ai ও অফিসিয়াল অ্যাকাউন্টে এটা থাকে।','The blue tick means a verified account, given by the admin. Nest Ai and official accounts carry it.'],
-    lang:['ভাষা বদলাতে Settings-এ Read receipts-এর নিচে বাংলা/EN সুইচ আছে। একবার চাপ দিলেই পুরো অ্যাপ বদলে যাবে।','To change language: Settings has a বাংলা/EN switch under Read receipts. One tap switches the whole app.'],
-    wallpaper:['চ্যাটের ওয়ালপেপার/থিম: চ্যাট খুলে উপরে নাম/ছবিতে চাপ দিয়ে Appearance থেকে বেছে নিন। শুধু ওই চ্যাটের জন্যই বদলাবে।','Chat wallpaper/theme: open the chat, tap the name/photo at the top, then Appearance. You can set a theme or your own photo for that chat only.'],
-    delete:['মেসেজ মুছতে চেপে ধরে নিজের জন্য/সবার জন্য মুছুন বেছে নিন। অ্যাকাউন্ট ডিলিট: Settings → অ্যাকাউন্ট ডিলিট (পাসওয়ার্ড লাগবে, ফেরত আসবে না)।','Delete a message: press and hold it, choose delete for me/everyone. Delete your account: Settings → Delete account (password needed, cannot be undone).']
+    notif:['অ্যাপ বন্ধ থাকলেও নোটিফিকেশন পেতে অ্যাপ ইনস্টল করুন (Add to Home screen), তারপর ChatNest-এর Settings-এ নোটিফিকেশন Allow করুন।','For notifications when the app is closed: install the app (Add to Home screen), then allow notifications in ChatNest Settings.'],
+    login:['ইমেইল বা ইউজারনেম ও পাসওয়ার্ড দিয়ে, অথবা Google/Facebook দিয়ে লগইন করুন। ইনস্টল করা অ্যাপে নিজে লগআউট না করলে লগইন থাকবে; ব্রাউজারে ৫ মিনিট বাইরে থাকলে লগআউট হয়ে যায়।','Login with email/username and password, or Google/Facebook. The installed app keeps you logged in; the browser logs out after 5 minutes away.'],
+    password:['পাসওয়ার্ড ভুলে গেলে লগইন পেজে "পাসওয়ার্ড ভুলে গেছি?" চাপ দিয়ে ইমেইল দিন, রিসেট লিংক যাবে। পাসওয়ার্ড কাউকে দেবেন না।','Forgot your password? Tap "Forgot password?" on the login page, enter your email, and a reset link will be sent. Never share your password.'],
+    friend:['বন্ধু যোগ করতে উপরের সার্চ আইকন বা নিচের রিকোয়েস্ট ট্যাব থেকে তার @ইউজারনেম খুঁজে প্রোফাইল থেকে ফ্রেন্ড রিকোয়েস্ট পাঠান। অ্যাক্সেপ্টের আগে সর্বোচ্চ ৩টা মেসেজ; সে উত্তর দিলে বা অ্যাক্সেপ্ট করলে সীমাহীন।','To add a friend: search their @username from the top search icon or Requests tab and send a request from their profile. Up to 3 messages before acceptance; unlimited after a reply or acceptance.'],
+    signup:['অ্যাকাউন্ট খুলতে "নতুন অ্যাকাউন্ট খুলুন" চাপ দিয়ে ইমেইল, ইউজারনেম (৩-২০ অক্ষর: a-z, 0-9, . _) আর কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন। অথবা Google দিয়ে লগইন করুন।','To create an account: tap "Create new account", give email, username (3-20 chars: a-z, 0-9, . _) and a password of 8+ characters. Or use Google.'],
+    verified:['নীল টিক মানে ভেরিফাইড অ্যাকাউন্ট, অ্যাডমিন দেন। Nest Ai ও অফিসিয়াল অ্যাকাউন্টে এটা থাকে।','The blue tick means a verified account, given by the admin.'],
+    lang:['ভাষা বদলাতে Settings-এ Read receipts-এর নিচে বাংলা/EN সুইচ আছে, একবার চাপ দিলেই পুরো অ্যাপ বদলে যাবে।','To change language: Settings has a বাংলা/EN switch under Read receipts.'],
+    wallpaper:['চ্যাটের ওয়ালপেপার/থিম বদলাতে চ্যাট খুলে উপরে নাম/ছবিতে চাপ দিয়ে Appearance থেকে বেছে নিন, শুধু ওই চ্যাটের জন্যই বদলাবে।','Chat wallpaper/theme: open the chat, tap the name/photo at the top, then Appearance.'],
+    delete:['মেসেজ মুছতে চেপে ধরে নিজের জন্য/সবার জন্য মুছুন বেছে নিন। অ্যাকাউন্ট ডিলিট: Settings → অ্যাকাউন্ট ডিলিট (পাসওয়ার্ড লাগবে, ফেরত আসবে না)।','Delete a message: press and hold, choose delete for me/everyone. Delete account: Settings → Delete account.']
   };
   const STEPS={
-    call:['১) ইন্টারনেট (ডাটা/Wi-Fi) ঠিক আছে কিনা দেখুন।\n২) ChatNest-কে মাইক্রোফোন/ক্যামেরার অনুমতি দিন।\n৩) অ্যাপ পুরোপুরি বন্ধ করে আবার খুলুন।\n৪) দুজনেই লিংকটা একবার খুলে অ্যাপ আপডেট করে নিন।','1) Check your internet (mobile data/Wi-Fi).\n2) Allow microphone/camera permission for ChatNest.\n3) Close the app fully and open it again.\n4) Both sides should reopen the link once to update.'],
-    media:['১) ইন্টারনেট দেখুন।\n২) % শেষ না হওয়া পর্যন্ত অ্যাপ খোলা রাখুন।\n৩) ভিডিও ৩০ সেকেন্ডের বেশি হলে যাবে না।\n৪) ব্যর্থ হলে বাবলে চাপ দিলে আবার চেষ্টা হবে।','1) Check internet.\n2) Keep the app open until the % finishes.\n3) Video must be 30 seconds or less.\n4) If it fails, tap the bubble to retry.'],
-    notif:['১) অ্যাপ ইনস্টল করে Settings থেকে নোটিফিকেশন Allow করুন।\n২) ফোনের Settings-এ ChatNest/Chrome-এর নোটিফিকেশন চালু করুন।\n৩) ব্যাটারি সেভার বন্ধ রাখুন।\n৪) অ্যাপ একবার খুলে বন্ধ করে পরীক্ষা করুন।','1) Install the app and allow notifications in Settings.\n2) In phone Settings, allow notifications for ChatNest/Chrome.\n3) Turn off battery saver for the app.\n4) Open the app once, then close and test.'],
-    login:['১) ইউজারনেমের বানান (ডট/আন্ডারস্কোর) মিলিয়ে দেখুন।\n২) ইন্টারনেট দেখুন।\n৩) "পাসওয়ার্ড ভুলে গেছি?" দিয়ে ইমেইলে রিসেট করুন।\n৪) লিংকটা একবার খুলে আপডেট করে নিন।','1) Check username spelling (dots/underscores).\n2) Check internet.\n3) Use "Forgot password?" to reset by email.\n4) Reopen the link once to update.'],
-    password:['১) লগইন পেজে "পাসওয়ার্ড ভুলে গেছি?" চাপ দিন।\n২) অ্যাকাউন্টের ইমেইলটা ঠিকমতো লিখুন।\n৩) ইমেইলের ইনবক্স/স্প্যামে রিসেট লিংক দেখুন।','1) Tap "Forgot password?" on the login page.\n2) Type the account email carefully.\n3) Check inbox/spam for the reset link.'],
-    friend:['১) @ইউজারনেমটা ঠিকমতো লিখেছেন কিনা দেখুন (ডট/আন্ডারস্কোরসহ)।\n২) উপরের সার্চ আইকন বা রিকোয়েস্ট ট্যাব থেকে খুঁজুন।\n৩) ইন্টারনেট দেখে অ্যাপটা আবার খুলুন।','1) Check the @username spelling (dots/underscores).\n2) Search from the top search icon or Requests tab.\n3) Check internet and reopen the app.'],
-    signup:['১) ইমেইলটা ঠিক আছে কিনা দেখুন।\n২) ইউজারনেম ৩-২০ অক্ষর (a-z, 0-9, . _) হতে হবে, অন্য কেউ নিয়ে থাকলে বদলে দিন।\n৩) পাসওয়ার্ড কমপক্ষে ৮ অক্ষর দিন।','1) Check the email.\n2) Username must be 3-20 chars (a-z, 0-9, . _); change it if taken.\n3) Password at least 8 characters.'],
-    verified:['ভেরিফাইড টিক অ্যাডমিন দেন, নিজে থেকে চালু করা যায় না। আপনার আইডিতে টিক না থাকলে সেটা স্বাভাবিক।','The verified tick is given by the admin; it cannot be turned on by yourself.'],
-    lang:['১) Settings-এ যান।\n২) Read receipts-এর নিচে বাংলা/EN সুইচটা চাপ দিন।\n৩) তবু না বদলালে অ্যাপ বন্ধ করে আবার খুলুন।','1) Go to Settings.\n2) Tap the বাংলা/EN switch under Read receipts.\n3) If it does not change, reopen the app.'],
-    wallpaper:['১) চ্যাট খুলে উপরে নাম/ছবিতে চাপ দিন।\n২) Appearance থেকে থিম/ছবি বেছে সেভ করুন।\n৩) ছবি বড় হলে ছোট ছবি দিয়ে দেখুন।','1) Open the chat and tap the name/photo at the top.\n2) Choose a theme/photo in Appearance and save.\n3) Try a smaller photo if it is very large.'],
-    delete:['১) মেসেজ চেপে ধরে মুছুন বেছে নিন।\n২) অ্যাকাউন্ট ডিলিটে পাসওয়ার্ড ঠিকমতো দিন।\n৩) ইন্টারনেট দেখে আবার চেষ্টা করুন।','1) Press and hold the message and choose delete.\n2) For account deletion, enter the password correctly.\n3) Check internet and try again.']
+    call:['১) ইন্টারনেট ঠিক আছে কিনা দেখুন।\n২) মাইক্রোফোন/ক্যামেরার অনুমতি দিন।\n৩) অ্যাপ বন্ধ করে আবার খুলুন।\n৪) দুজনেই লিংকটা একবার খুলে আপডেট করে নিন।','1) Check internet.\n2) Allow mic/camera.\n3) Reopen the app.\n4) Both sides reopen the link to update.'],
+    media:['১) ইন্টারনেট দেখুন।\n২) % শেষ না হওয়া পর্যন্ত অ্যাপ খোলা রাখুন।\n৩) ভিডিও ৩০ সেকেন্ডের বেশি হলে যাবে না।\n৪) ব্যর্থ হলে বাবলে চাপ দিলে আবার চেষ্টা হবে।','1) Check internet.\n2) Keep the app open until % finishes.\n3) Video must be ≤30s.\n4) Tap the bubble to retry.'],
+    notif:['১) অ্যাপ ইনস্টল করে Settings থেকে নোটিফিকেশন Allow করুন।\n২) ফোনের Settings-এ ChatNest/Chrome-এর নোটিফিকেশন চালু করুন।\n৩) ব্যাটারি সেভার বন্ধ রাখুন।','1) Install app, allow notifications.\n2) Allow in phone Settings.\n3) Turn off battery saver.'],
+    login:['১) ইউজারনেমের বানান মিলিয়ে দেখুন।\n২) ইন্টারনেট দেখুন।\n৩) "পাসওয়ার্ড ভুলে গেছি?" দিয়ে রিসেট করুন।\n৪) লিংকটা একবার খুলে আপডেট করুন।','1) Check username spelling.\n2) Check internet.\n3) Reset via "Forgot password?".\n4) Reopen link to update.'],
+    password:['১) "পাসওয়ার্ড ভুলে গেছি?" চাপ দিন।\n২) ইমেইল ঠিকমতো লিখুন।\n৩) ইনবক্স/স্প্যামে রিসেট লিংক দেখুন।','1) Tap "Forgot password?".\n2) Type email carefully.\n3) Check inbox/spam.'],
+    friend:['১) @ইউজারনেমের বানান দেখুন।\n২) সার্চ আইকন বা রিকোয়েস্ট ট্যাব থেকে খুঁজুন।\n৩) ইন্টারনেট দেখে অ্যাপ আবার খুলুন।','1) Check @username.\n2) Search via icon/Requests.\n3) Check internet, reopen.'],
+    signup:['১) ইমেইল ঠিক আছে কিনা দেখুন।\n২) ইউজারনেম ৩-২০ অক্ষর, নেওয়া থাকলে বদলে দিন।\n৩) পাসওয়ার্ড কমপক্ষে ৮ অক্ষর।','1) Check email.\n2) Username 3-20 chars.\n3) Password 8+ chars.'],
+    verified:['টিক অ্যাডমিন দেন, নিজে চালু করা যায় না।','The tick is given by the admin.'],
+    lang:['১) Settings-এ যান।\n২) বাংলা/EN সুইচ চাপ দিন।\n৩) না বদলালে অ্যাপ আবার খুলুন।','1) Settings.\n2) Tap বাংলা/EN.\n3) Reopen app.'],
+    wallpaper:['১) চ্যাটে নাম/ছবিতে চাপ দিন।\n২) Appearance থেকে বেছে সেভ করুন।\n৩) বড় ছবি হলে ছোট দিয়ে দেখুন।','1) Tap name/photo.\n2) Appearance, save.\n3) Try smaller photo.'],
+    delete:['১) মেসেজ চেপে ধরে মুছুন।\n২) অ্যাকাউন্ট ডিলিটে পাসওয়ার্ড ঠিকমতো দিন।\n৩) ইন্টারনেট দেখুন।','1) Press-hold to delete.\n2) Correct password.\n3) Check internet.']
   };
   const ASK={
-    call:['কল দিলে ঠিক কী হয় — রিং বাজে না, কেটে যায়, নাকি কথা শোনা যায় না? অডিও না ভিডিও কল, আর অপর পক্ষের কাছেও একই হচ্ছে কিনা বলুন।','What exactly happens — no ring, call drops, or no sound? Audio or video call, and does the other side see the same?'],
-    media:['ছবি না ভিডিও — কোনটা আটকাচ্ছে? কত % পর্যন্ত গিয়ে থামে, আর কোনো লেখা/এরর দেখায় কিনা বলুন।','Photo or video — which one gets stuck? At what % does it stop, and is any error text shown?'],
-    notif:['অ্যাপ খোলা থাকলে নোটিফিকেশন আসে, নাকি তখনো আসে না? ফোনে অ্যাপ ইনস্টল করা আছে কিনা আর Settings-এ Allow করা আছে কিনা বলুন।','Do notifications come while the app is open? Is the app installed, and is Allow turned on in Settings?'],
-    login:['লগইন চাপ দিলে ঠিক কী লেখা দেখায়? ইমেইল দিয়ে, ইউজারনেম দিয়ে, নাকি Google দিয়ে ঢুকছিলেন — সেটা বলুন (পাসওয়ার্ড পাঠাবেন না)।','What text is shown when you tap login? Were you using email, username, or Google? (Do not send your password.)'],
-    password:['রিসেট ইমেইলটা এসেছে কিনা, আর লিংকে চাপ দিলে কী দেখায় বলুন (পাসওয়ার্ড পাঠাবেন না)।','Did the reset email arrive, and what happens when you tap the link? (Do not send your password.)'],
-    friend:['খুঁজলে তার প্রোফাইল আসে কিনা, আর রিকোয়েস্ট পাঠালে কী লেখা দেখায় বলুন। তার @ইউজারনেমটা লিখে দিন।','Does their profile appear when you search, and what text shows when you send the request? Write their @username.'],
-    signup:['অ্যাকাউন্ট খুলতে গেলে ঠিক কোন লেখাটা দেখায় বলুন। কোন ইউজারনেমটা দিতে চাইছিলেন সেটাও লিখুন।','What exact text is shown when creating the account? Also write the username you tried.'],
-    verified:['কোন আইডিতে টিক নিয়ে সমস্যা, তার @ইউজারনেমটা বলুন।','Which account has the tick problem? Write its @username.'],
-    lang:['কোন ভাষায় বদলাতে চাইছেন, আর সুইচ চাপার পর কী হচ্ছে বলুন।','Which language do you want, and what happens after tapping the switch?'],
-    wallpaper:['থিম বেছে নেওয়ার পর কী হচ্ছে — সেভ হয় না, নাকি ছবিটাই ওঠে না?','After choosing a theme, what happens — it does not save, or the photo does not upload?'],
-    delete:['কী মুছতে চাইছেন — মেসেজ না অ্যাকাউন্ট? চাপ দিলে কী লেখা দেখায় বলুন।','What are you trying to delete — a message or the account? What text is shown?']
+    call:['কল দিলে ঠিক কী হয় — রিং বাজে না, কেটে যায়, নাকি কথা শোনা যায় না?','What happens — no ring, drops, or no sound?'],
+    media:['ছবি না ভিডিও, কোনটা আটকাচ্ছে? কত % পর্যন্ত গিয়ে থামে?','Photo or video, and at what % does it stop?'],
+    notif:['অ্যাপ খোলা থাকলে নোটিফিকেশন আসে? ইনস্টল আর Allow করা আছে?','Do they come while open? Installed and allowed?'],
+    login:['লগইন চাপ দিলে কী লেখা দেখায়? (পাসওয়ার্ড পাঠাবেন না)','What text shows on login? (No password please)'],
+    password:['রিসেট ইমেইল এসেছে? লিংকে চাপ দিলে কী দেখায়?','Did the reset email arrive?'],
+    friend:['খুঁজলে প্রোফাইল আসে? তার @ইউজারনেমটা লিখুন।','Does the profile appear? Write their @username.'],
+    signup:['কোন লেখাটা দেখায়? কোন ইউজারনেম দিতে চাইছিলেন?','What text is shown? Which username?'],
+    verified:['কোন আইডিতে টিকের সমস্যা, @ইউজারনেম বলুন।','Which account? Write @username.'],
+    lang:['কোন ভাষায় বদলাতে চান, সুইচের পর কী হয়?','Which language, and what happens?'],
+    wallpaper:['থিম বেছে নেওয়ার পর সেভ হয় না, নাকি ছবি ওঠে না?','Does it not save, or photo not upload?'],
+    delete:['মেসেজ না অ্যাকাউন্ট মুছতে চান? কী লেখা দেখায়?','Message or account? What text shows?']
   };
   const pick=o=>o[en?1:0];
   let a=null,report=false,reportText=q;
-  const newTopicProb=prob&&topic&&mem.awaiting&&mem.topic&&topic!==mem.topic&&!stillBad;
+  const mediaKind=meta.type==='image'?'ছবি':meta.type==='video'?'ভিডিও':null;
   if(meta.type==='audio'&&!q){
-    a=en?'I got your voice message, but its text (transcript) was not created, so I could not understand it properly. Please say it again slowly, or write it — if it is a problem, just tell me where it happens (call, photo, notification, login…).':'ভয়েসটা পেয়েছি, কিন্তু এর লেখাটা (transcript) তৈরি হয়নি, তাই ঠিক বুঝতে পারিনি। আরেকবার ধীরে ধীরে বলুন, অথবা লিখে দিন — সমস্যা হলে কোন জায়গায় হচ্ছে (কল, ছবি, নোটিফিকেশন, লগইন…) সেটা বললেই হবে।';
-    mem.awaiting='detail';mem.topic=null;mem.stepsGiven=false;
-  }else if((meta.type==='image'||meta.type==='video')&&!q){
-    a=en?('I got the '+(meta.type==='image'?'photo':'video')+'. What should I check in it, or what problem are you facing with it? Write it, or send a voice message.'):((meta.type==='image'?'ছবিটা':'ভিডিওটা')+' পেয়েছি। এটাতে কী দেখব, বা এটা নিয়ে কী সমস্যা হচ্ছে? লিখে বলুন, বা ভয়েসে বলুন।');
-    mem.awaiting='detail';mem.topic=null;mem.stepsGiven=false;
+    a=en?'I got your voice message'+(meta.dur?(' ('+meta.dur+'s)'):'')+', but its text was not created this time. Say it once more slowly, or write it — whatever you say, I will pick up the main point and answer.':'ভয়েসটা পেয়েছি'+(meta.dur?(' ('+meta.dur+' সেকেন্ড)'):'')+', কিন্তু এবার এর লেখাটা তৈরি হয়নি। আরেকবার ধীরে বলুন, বা লিখে দিন — যেভাবেই বলুন, মূল কথাটা ধরে উত্তর দেব।';
+    mem.awaiting='detail';
+  }else if(mediaKind&&!q){
+    const nm=meta.name?(' "'+String(meta.name).slice(0,40)+'"'):'';
+    const dur=meta.type==='video'&&meta.dur?(' ('+meta.dur+' সেকেন্ড)'):'';
+    a=en?('Got your '+(meta.type==='image'?'photo':'video')+nm+dur+'. Tell me what you want with it — is something wrong with sending it, or do you want to talk about it? Write or send voice, either is fine.')
+        :(mediaKind+'টা পেয়েছি'+nm+dur+'। এটা নিয়ে কী করতে চান — পাঠাতে সমস্যা হচ্ছে, নাকি এটা নিয়ে কথা বলতে চান? লিখে বা ভয়েসে বলুন, দুটোতেই হবে।');
+    mem.awaiting='detail';mem.topic='media';
   }else if(mem.awaiting&&solved&&!prob){
-    a=en?'Great, glad it is fixed now 😊 Anything else I can help with?':'যাক, ঠিক হয়ে গেছে শুনে ভালো লাগল 😊 আর কিছু লাগলে বলুন।';
+    a=en?'Great, glad it works now 😊 Anything else?':'যাক, ঠিক হয়ে গেছে শুনে ভালো লাগল 😊 আর কিছু লাগলে বলুন।';
     mem.awaiting=null;mem.topic=null;mem.stage=0;mem.stepsGiven=false;mem.reportText='';
-  }else if(prob&&!topic&&!stillBad&&q.length<25){
+  }else if(prob||stillBad){
     report=true;
-    a=echo+'\n'+(en?'Tell me a bit more so I can help properly: where is the problem — call, photo/video, notification, login, friend request, or something else? And what happens exactly? Write it, or send a voice message. I have noted this for the admin.':'ঠিকমতো সাহায্য করতে একটু বিস্তারিত বলুন: সমস্যাটা কোন জায়গায় — কল, ছবি/ভিডিও, নোটিফিকেশন, লগইন, ফ্রেন্ড রিকোয়েস্ট, নাকি অন্য কিছু? আর ঠিক কী হচ্ছে? লিখে বলুন, বা ভয়েসে বলুন। এটা অ্যাডমিনের জন্য নোট করে রাখলাম।');
-    mem.awaiting='detail';mem.topic=null;mem.stage=1;mem.stepsGiven=false;mem.reportText=q;
-  }else if(mem.awaiting&&!newTopicProb&&(stillBad||prob||topic||(q.length>=8&&!has('আবহাওয়া','খেলা','কখন','কোথায়','কেমন','weather','cricket','football')))){
-    const tp=topic||mem.topic;
-    if(!tp){
-      report=prob;reportText=((mem.reportText||'')+' | '+q).slice(0,1000);
-      a=echo+'\n'+(en?'Which part is it about — call, photo/video, notification, login, or friend request? Tell me that and what happens, and I will guide you.':'কোন জায়গাটা নিয়ে — কল, ছবি/ভিডিও, নোটিফিকেশন, লগইন, নাকি ফ্রেন্ড রিকোয়েস্ট? সেটা আর কী হচ্ছে বলুন, বুঝিয়ে দিচ্ছি।');
-      mem.awaiting='detail';mem.stepsGiven=false;mem.reportText=reportText;
-    }else if(mem.awaiting==='detail'&&!mem.stepsGiven){
-      /* আগেরবার জিজ্ঞেস করেছিলাম, এখন বিস্তারিত পেলাম: ধাপ দিই */
-      report=true;reportText=((mem.reportText||'')+' | '+q).slice(0,1000);
-      a=echo+'\n'+(en?'Try these steps:':'এভাবে করে দেখুন:')+'\n'+pick(STEPS[tp]||STEPS.media)+'\n'+(en?'I have saved your report for the admin. Try it and tell me if it works — if not, tell me exactly where it stops.':'আপনার রিপোর্টটা অ্যাডমিনের কাছে সেভ করে দিলাম। করে দেখে জানাবেন হলো কিনা — না হলে ঠিক কোথায় আটকাচ্ছে বলুন।');
-      mem.awaiting='result';mem.topic=tp;mem.stage=1;mem.stepsGiven=true;mem.reportText=reportText;
-    }else{
+    const tp=topic||mem.topic||(mediaKind?'media':null);
+    if(mem.awaiting==='result'&&stillBad){
       const stage=(mem.stage||1)+1;
-      report=true;reportText=((mem.reportText||'')+' | '+q).slice(0,1000);
-      if(stage===2){
-        a=echo+'\n'+(en?'Sorry it is still not working. I have updated your report with this detail for the admin. To understand it properly, tell me: ':'দুঃখিত, এখনো হয়নি। এই বিস্তারিতসহ রিপোর্টটা অ্যাডমিনের কাছে আপডেট করে দিলাম। ঠিকমতো বুঝতে আমাকে বলুন: ')+pick(ASK[tp]||ASK.media);
-      }else if(stage===3){
-        a=echo+'\n'+(en?'Thank you, I have added this to your report too. One more thing: since when is this happening, and does it happen every time or sometimes? If any error text is shown, copy it exactly (or send a screenshot).':'ধন্যবাদ, এটাও রিপোর্টে যোগ করে দিলাম। আরেকটা কথা: সমস্যাটা কবে থেকে হচ্ছে, আর প্রতিবারই হয় নাকি মাঝে মাঝে? কোনো এরর লেখা দেখালে হুবহু লিখে দিন (বা স্ক্রিনশট পাঠান)।');
-      }else{
-        a=echo+'\n'+(en?'Noted, and saved with your report. The admin will check this properly. Meanwhile, if anything changes or a new error text appears, send it here and I will add it to the report.':'নোট করে রিপোর্টের সাথে সেভ করে দিলাম। অ্যাডমিন এটা ঠিকমতো পরীক্ষা করে দেখবেন। এর মধ্যে কিছু বদলালে বা নতুন এরর লেখা এলে এখানে পাঠান, রিপোর্টে যোগ করে দেব।');
-      }
-      mem.awaiting='result';mem.topic=tp;mem.stage=stage;mem.reportText=reportText;
-    }
-  }else if(prob){
-    report=true;
-    if(topic){
-      a=echo+'\n'+(en?'Try these steps:':'এভাবে করে দেখুন:')+'\n'+pick(STEPS[topic])+'\n'+(en?'I have saved your report for the admin. Try it and tell me if it works — if not, tell me exactly where it stops, in writing or by voice.':'আপনার রিপোর্টটা অ্যাডমিনের কাছে সেভ করে দিলাম। করে দেখে জানাবেন হলো কিনা — না হলে ঠিক কোথায় আটকাচ্ছে লিখে বা ভয়েসে বলুন।');
-      mem.awaiting='result';mem.topic=topic;mem.stage=1;mem.stepsGiven=true;mem.reportText=q;
-    }else if(q.length<25){
-      a=echo+'\n'+(en?'Tell me a bit more so I can help properly: where is the problem — call, photo/video, notification, login, friend request, or something else? And what happens exactly? Write it, or send a voice message. I have noted this for the admin.':'ঠিকমতো সাহায্য করতে একটু বিস্তারিত বলুন: সমস্যাটা কোন জায়গায় — কল, ছবি/ভিডিও, নোটিফিকেশন, লগইন, ফ্রেন্ড রিকোয়েস্ট, নাকি অন্য কিছু? আর ঠিক কী হচ্ছে? লিখে বলুন, বা ভয়েসে বলুন। এটা অ্যাডমিনের জন্য নোট করে রাখলাম।');
-      mem.awaiting='detail';mem.topic=null;mem.stage=1;mem.stepsGiven=false;mem.reportText=q;
+      reportText=((mem.reportText||'')+' | '+q).slice(0,1000);
+      if(stage===2)a=echo+'\n'+(en?'Sorry it is still not working — I updated your report for the admin. Tell me: ':'দুঃখিত, এখনো হয়নি — রিপোর্টটা অ্যাডমিনের কাছে আপডেট করে দিলাম। আমাকে বলুন: ')+pick(ASK[tp]||ASK.media);
+      else if(stage===3)a=echo+'\n'+(en?'Added to your report. Since when, and every time or sometimes? Copy any error text exactly, or send a screenshot.':'রিপোর্টে যোগ করে দিলাম। কবে থেকে হচ্ছে, প্রতিবার নাকি মাঝে মাঝে? এরর লেখা থাকলে হুবহু লিখুন, বা স্ক্রিনশট পাঠান।');
+      else a=echo+'\n'+(en?'Noted and saved with your report. The admin will check it properly; send anything new here and I will add it.':'নোট করে রিপোর্টে সেভ করে দিলাম। অ্যাডমিন ঠিকমতো দেখবেন; নতুন কিছু হলে এখানে পাঠান, যোগ করে দেব।');
+      mem.stage=stage;mem.topic=tp;mem.reportText=reportText;mem.awaiting='result';
+    }else if(tp){
+      a=echo+'\n'+(en?'Try these steps:':'এভাবে করে দেখুন:')+'\n'+pick(STEPS[tp])+'\n'+(en?'I saved your report for the admin. Tell me if it works — if not, where it stops, in writing or voice.':'রিপোর্টটা অ্যাডমিনের কাছে সেভ করে দিলাম। করে দেখে জানাবেন — না হলে কোথায় আটকাচ্ছে লিখে বা ভয়েসে বলুন।');
+      mem.awaiting='result';mem.topic=tp;mem.stage=1;mem.stepsGiven=true;mem.reportText=q;
     }else{
-      a=echo+'\n'+(en?'Try: 1) Check internet. 2) Close the app fully and open it again. 3) Reopen the link once so the app updates.\nI have saved your report for the admin. If it still happens, tell me exactly where it stops and what text is shown.':'এভাবে দেখুন: ১) ইন্টারনেট ঠিক আছে কিনা দেখুন। ২) অ্যাপ পুরোপুরি বন্ধ করে আবার খুলুন। ৩) লিংকটা একবার খুলে অ্যাপ আপডেট করে নিন।\nআপনার রিপোর্টটা অ্যাডমিনের কাছে সেভ করে দিলাম। তবু হলে ঠিক কোথায় আটকাচ্ছে আর কী লেখা দেখাচ্ছে বলুন।');
-      mem.awaiting='result';mem.topic=null;mem.stage=1;mem.stepsGiven=true;mem.reportText=q;
+      a=echo+'\n'+(en?'Try: 1) Check internet. 2) Close the app fully and reopen. 3) Reopen the link once to update.\nI saved your report for the admin. Which part is it — call, photo/video, notification, login, or friend request? Tell me that and what happens, and I will guide you exactly.':'এভাবে দেখুন: ১) ইন্টারনেট দেখুন। ২) অ্যাপ বন্ধ করে আবার খুলুন। ৩) লিংকটা একবার খুলে আপডেট করুন।\nরিপোর্টটা অ্যাডমিনের কাছে সেভ করে দিলাম। সমস্যাটা কোন জায়গায় — কল, ছবি/ভিডিও, নোটিফিকেশন, লগইন, নাকি ফ্রেন্ড রিকোয়েস্ট? সেটা আর কী হচ্ছে বলুন, ঠিকমতো বুঝিয়ে দিচ্ছি।');
+      mem.awaiting='detail';mem.topic=null;mem.stage=1;mem.stepsGiven=false;mem.reportText=q;
     }
-  }else if(topic&&INFO[topic]){
-    a=(meta.heard?echo+'\n':'')+pick(INFO[topic]);
-  }else if(has('কে তুমি','তুমি কে','who are you','nest ai','তোমার নাম','নাম কি')){
-    a=en?'I am Nest Ai, the AI assistant of ChatNest 🤖 Ask me anything about the app, or tell me a problem — I will listen, guide you step by step, and save a report for the admin.':'আমি Nest Ai, ChatNest-এর AI সহকারী 🤖 অ্যাপ নিয়ে যেকোনো প্রশ্ন করুন, সমস্যা জানালে মন দিয়ে শুনে ধাপে ধাপে বুঝিয়ে দেব আর অ্যাডমিনের কাছে রিপোর্ট সেভ করে দেব।';
-  }else if(/^(হাই|হ্যালো|hello|hi|hey|আসসালামু আলাইকুম|সালাম|কেমন আছো|কেমন আছেন|কেমন আছিস)[\s!.?]*$/.test(t)){
-    a=en?'Hello! I am Nest Ai 🤖 How can I help? Ask about calls, photos, notifications, login, friend requests — or tell me any problem, in writing or by voice.':'আসসালামু আলাইকুম! আমি Nest Ai 🤖 কী সাহায্য করতে পারি? কল, ছবি, নোটিফিকেশন, লগইন, ফ্রেন্ড রিকোয়েস্ট নিয়ে প্রশ্ন করুন — বা যেকোনো সমস্যা লিখে বা ভয়েসে জানান।';
-  }else if(has('ধন্যবাদ','thank','শুকরিয়া')){
+  }else if(mem.awaiting==='detail'&&topic&&INFO[topic]){
+    report=!!mem.reportText;reportText=((mem.reportText||'')+' | '+q).slice(0,1000);
+    a=echo+'\n'+pick(INFO[topic])+'\n'+(en?'If it still does not work, tell me where it stops.':'তবু না হলে কোথায় আটকাচ্ছে বলুন।');
+    mem.awaiting='result';mem.topic=topic;mem.stage=1;mem.reportText=reportText;
+  }else if(has('কেমন আছো','কী করো','কি খবর','কী খবর')){
+    const v=en?['I am doing great, thanks for asking 😊 How are you? What are you up to today?','All good here! Tell me about your day — or ask me anything about ChatNest.']
+              :['আমি ভালো আছি, জিজ্ঞেস করার জন্য ধন্যবাদ 😊 আপনি কেমন আছেন? আজ কী করছেন?','এই তো ভালোই চলছে! আপনার দিন কেমন যাচ্ছে বলুন — বা ChatNest নিয়ে কিছু জানতে চাইলে জিজ্ঞেস করুন।'];
+    mem.chat=((mem.chat||0)+1)%v.length;a=v[mem.chat];
+  }else if(has('মন খারাপ','কষ্ট','দুঃখ')){
+    a=en?'Sorry to hear that. I am here — tell me what happened, slowly, in writing or voice. Sometimes just saying it helps.':'শুনে খারাপ লাগল। আমি আছি — কী হয়েছে ধীরে ধীরে বলুন, লিখে বা ভয়েসে। মাঝে মাঝে বললেই মন হালকা হয়।';
+  }else if(has('ভালোবাসা','প্রেম')){
+    a=en?'That is sweet 😊 Tell me more — is everything going well between you two?':'বাহ, সুন্দর তো 😊 আরেকটু বলুন — দুজনের সব ঠিকঠাক চলছে তো?';
+  }else if(has('পড়াশোনা','পরীক্ষা')){
+    a=en?'Studying is tough but you can do it. Which subject or exam is it? Tell me, maybe I can help you plan.':'পড়াশোনা কঠিন, কিন্তু আপনি পারবেন। কোন বিষয় বা কোন পরীক্ষা? বলুন, পরিকল্পনায় সাহায্য করতে পারি।';
+  }else if(has('খেলা','গেম')){
+    a=en?'Nice! Which game do you play most? Tell me your best moment in it.':'বাহ! কোন গেমটা সবচেয়ে বেশি খেলেন? আপনার সেরা মুহূর্তটা বলুন তো।';
+  }else if(has('ঘুম','ক্লান্ত')){
+    a=en?'Then rest a bit. Sleep well — I will be here when you wake up. 🌙':'তাহলে একটু বিশ্রাম নিন। ভালো করে ঘুমান — উঠলে আমি এখানেই থাকব। 🌙';
+  }else if(has('খাওয়া','খাবার')){
+    a=en?'Hope you ate well 😋 What did you have today?':'ভালো করে খেয়েছেন তো 😋 আজ কী খেলেন?';
+  }else if(has('মজা','জোক','গল্প')){
+    const v=en?['Okay, a small one: Why did the phone go to the doctor? Because it had a virus! 😄 Want another, or shall we talk about something else?','Here is a tiny story: a little bird learned to fly by trying every day. Moral — keep trying, you will get there too. 🐦']
+              :['একটা ছোট্ট মজা: ফোন ডাক্তারের কাছে গেল কেন? কারণ তার ভাইরাস হয়েছিল! 😄 আরেকটা শুনবেন, নাকি অন্য কথা বলব?','একটা ছোট্ট গল্প: একটা ছোট পাখি রোজ চেষ্টা করে উড়তে শিখল। শিক্ষা — চেষ্টা চালিয়ে যান, আপনিও পারবেন। 🐦'];
+    mem.joke=((mem.joke||0)+1)%v.length;a=v[mem.joke];
+  }else if(has('নাম কে তুমি','কে তুমি','তুমি কে')||has('nest ai')){
+    a=en?'I am Nest Ai, ChatNest\'s AI assistant 🤖 Talk to me normally — writing or voice — ask about the app, or just chat. If there is a problem, I will listen, guide you, and save a report for the admin.':'আমি Nest Ai, ChatNest-এর AI সহকারী 🤖 আমার সাথে সাধারণভাবে কথা বলুন — লিখে বা ভয়েসে — অ্যাপ নিয়ে জিজ্ঞেস করুন, বা এমনি আড্ডা দিন। সমস্যা হলে শুনে বুঝিয়ে দেব আর অ্যাডমিনের কাছে রিপোর্ট সেভ করে দেব।';
+  }else if(has('সালাম','হ্যালো')&&q.length<40){
+    a=en?'Hello! I am Nest Ai 🤖 How are you? Ask me anything, or tell me a problem in writing or voice.':'আসসালামু আলাইকুম! আমি Nest Ai 🤖 কেমন আছেন? যেকোনো কথা জিজ্ঞেস করুন, বা সমস্যা লিখে/ভয়েসে জানান।';
+  }else if(has('ধন্যবাদ')){
     a=en?'You are welcome! 😊 Anything else?':'আপনাকেও ধন্যবাদ! 😊 আর কিছু লাগবে?';
+  }else if(has('বিদায়')){
+    a=en?'Allah Hafez! Take care, talk soon. 👋':'আল্লাহ হাফেজ! ভালো থাকবেন, আবার কথা হবে। 👋';
+  }else if(has('ভালো')&&q.length<40){
+    a=en?'Glad to hear that 😊 What else is going on?':'শুনে ভালো লাগল 😊 আর কী চলছে বলুন?';
+  }else if(topic&&INFO[topic]){
+    a=(meta.heard||mediaKind?echo+'\n':'')+pick(INFO[topic]);
+  }else if(has('কীভাবে')||has('কেন')||has('কখন')||has('কোথায়')||/\?$/.test(q)){
+    a=echo+'\n'+(en?'Good question. If it is about ChatNest, tell me which part (call, photo, notification, login, friend) and I will explain step by step. If it is something else, tell me a bit more about it and we will talk it through.':'ভালো প্রশ্ন। ChatNest নিয়ে হলে কোন জায়গাটা (কল, ছবি, নোটিফিকেশন, লগইন, ফ্রেন্ড) বলুন, ধাপে ধাপে বুঝিয়ে দেব। অন্য কিছু হলে সেটা নিয়ে আরেকটু বলুন, কথা বলে এগিয়ে যাই।');
+    mem.awaiting='detail';
   }else{
-    const variants=en?[
-      'I want to understand properly: is this about ChatNest (call, photo, notification, login, friend request), or something else? Tell me a little more, in writing or by voice.',
-      'Hmm, I did not fully get that. Which part of the app is it about, and what do you want to do there?',
-      'I mainly help with ChatNest. If it is an app problem, tell me where it happens and what is shown — I will guide you and save a report for the admin.'
+    /* মূল বিষয় ধরে স্বাভাবিক জবাব — "বুঝি না" নয় */
+    const words=q.replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(w=>w.length>2);
+    const focus=words.slice(0,4).join(' ');
+    const v=en?[
+      'I see — about "'+focus+'". Tell me a little more about it, I am listening. Writing or voice, whichever is easy.',
+      'Hmm, "'+focus+'" — interesting. What happened exactly? Say it your way, I will follow.',
+      'Got your point on "'+focus+'". And then what? Keep going, I am with you.'
     ]:[
-      'ঠিকমতো বুঝতে চাই: এটা কি ChatNest নিয়ে (কল, ছবি, নোটিফিকেশন, লগইন, ফ্রেন্ড রিকোয়েস্ট), নাকি অন্য কিছু? একটু বিস্তারিত বলুন, লিখে বা ভয়েসে।',
-      'হুম, পুরোটা বুঝতে পারিনি। অ্যাপের কোন জায়গাটা নিয়ে, আর ওখানে কী করতে চাইছেন বলুন তো।',
-      'আমি মূলত ChatNest নিয়ে সাহায্য করি। অ্যাপের সমস্যা হলে কোন জায়গায় হচ্ছে আর কী দেখাচ্ছে বলুন — বুঝিয়ে দেব আর অ্যাডমিনের কাছে রিপোর্ট সেভ করে দেব।'
+      'আচ্ছা — "'+focus+'" নিয়ে বলছেন। আরেকটু বলুন তো, শুনছি। লিখে বা ভয়েসে, যেটা সহজ হয়।',
+      'হুম, "'+focus+'" — ঠিক কী হয়েছিল বলুন তো? নিজের মতো করে বলুন, আমি ধরে নিচ্ছি।',
+      '"'+focus+'" কথাটা বুঝলাম। তারপর কী হলো? বলে যান, আমি সাথে আছি।'
     ];
-    mem.fb=((mem.fb||0)+1)%variants.length;
-    a=(q?echo+'\n':'')+variants[mem.fb];
-    mem.awaiting='detail';mem.topic=null;mem.stepsGiven=false;
+    mem.fb=((mem.fb||0)+1)%v.length;
+    a=(meta.heard?echo+'\n':'')+v[mem.fb];
+    mem.awaiting='detail';
   }
-  /* একই উত্তর পরপর দুবার নয় */
   if(a&&a===mem.last){
-    const extra=en?['Tell me a bit more about it, and I will take it from there.','Which part exactly — can you say it in a little more detail?','If it is a problem, tell me where it stops; I will save it as a report.']
-      :['এটা নিয়ে আরেকটু বিস্তারিত বলুন, সেখান থেকে এগিয়ে দিচ্ছি।','ঠিক কোন জায়গাটা — একটু বিস্তারিত বলতে পারবেন?','সমস্যা হলে কোথায় আটকাচ্ছে বলুন; রিপোর্ট হিসেবে সেভ করে দেব।'];
+    const extra=en?['Tell me a bit more, I am listening.','And what happened next?','Say it in a little more detail, your way is fine.']
+      :['আরেকটু বিস্তারিত বলুন, শুনছি।','তারপর কী হলো বলুন তো?','নিজের মতো করে একটু বিস্তারিত বললেই হবে।'];
     mem.n=((mem.n||0)+1)%extra.length;
     a=a+'\n'+extra[mem.n];
   }
@@ -1352,7 +1422,7 @@ async function nestReply(clean,C){
   while(nestQueue.length){
     const job=nestQueue.shift(),cl=job.clean,CC=job.C;
     const q=cl.text||cl.tr||'';
-    const ans=nestAnswer(q,{type:cl.type||'text',heard:cl.type==='audio'&&!!cl.tr});
+    const ans=nestAnswer(q,{type:cl.type||'text',heard:cl.type==='audio'&&!!cl.tr,name:cl.name||'',dur:cl.dur||0,size:cl.size||0});
     let ty=null;
     if(cur&&cur.id===CC.id){const box=$('#msgs');if(box){ty=document.createElement('div');ty.className='rw';ty.id='nestty';
       const av=document.createElement('div');av.className='av sm';setAv(av,CC.u);
