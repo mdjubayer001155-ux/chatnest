@@ -339,9 +339,10 @@ service cloud.firestore {
     // person cannot message, call or send a friend request even through
     // the API. Either direction blocks the pair (professional-app style).
     function hasBlocked(blockerUid, targetUid) {
-      return exists(/databases/$(database)/documents/users/$(blockerUid)/private/state)
+      return (exists(/databases/$(database)/documents/users/$(blockerUid)/private/state)
         && get(/databases/$(database)/documents/users/$(blockerUid)/private/state)
-             .data.get('blk', {}).get(targetUid, false) == true;
+             .data.get('blk', {}).get(targetUid, false) == true)
+        || exists(/databases/$(database)/documents/blocks/$(blockerUid + '_' + targetUid));
     }
 
     function pairBlocked(x, y) {
@@ -411,6 +412,34 @@ service cloud.firestore {
         && data.status in ['pending', 'accepted', 'declined', 'cancelled', 'removed']
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
+    }
+
+    // Visible block signal (TikTok-style): blocks/{blocker}_{blocked} is a
+    // mirror of the blocker's private blk list so the blocked person can
+    // SEE in their own app that they are blocked (chat gate, profile,
+    // inbox). Only the two involved users can read a document, so nobody
+    // can discover blocks between other people. Stopping messages/calls
+    // is still done by pairBlocked() above, which checks both the private
+    // blk map and this document.
+    match /blocks/{blockId} {
+      allow get, list: if signedIn()
+        && (resource.data.blocker == request.auth.uid
+            || resource.data.blocked == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['blocker', 'blocked', 'at'])
+        && request.resource.data.blocker == request.auth.uid
+        && request.resource.data.blocked is string
+        && request.resource.data.blocked != request.auth.uid
+        && request.resource.data.at is int
+        && blockId == request.auth.uid + '_' + request.resource.data.blocked
+        && userExists(request.resource.data.blocked);
+      allow update: if signedIn()
+        && resource.data.blocker == request.auth.uid
+        && request.resource.data.keys().hasOnly(['blocker', 'blocked', 'at'])
+        && request.resource.data.blocker == resource.data.blocker
+        && request.resource.data.blocked == resource.data.blocked
+        && request.resource.data.at is int;
+      allow delete: if signedIn() && resource.data.blocker == request.auth.uid;
     }
 
     match /friends/{pairId} {
