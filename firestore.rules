@@ -80,11 +80,29 @@ service cloud.firestore {
     function validPriv(data) {
       return !('priv' in data) || (
         data.priv is map
-        && data.priv.keys().hasOnly(['seen', 'photo', 'about', 'status'])
+        && data.priv.keys().hasOnly(['seen', 'photo', 'about', 'status', 'details'])
         && (!('seen' in data.priv) || data.priv.seen in ['all', 'contacts', 'except', 'none'])
         && (!('photo' in data.priv) || data.priv.photo in ['all', 'contacts', 'except', 'none'])
         && (!('about' in data.priv) || data.priv.about in ['all', 'contacts', 'except', 'none'])
         && (!('status' in data.priv) || data.priv.status in ['all', 'contacts', 'except', 'none'])
+        && (!('details' in data.priv) || data.priv.details in ['all', 'contacts', 'except', 'none'])
+      );
+    }
+
+    function validDetails(data) {
+      return !('details' in data) || (
+        data.details is map
+        && data.details.keys().hasOnly(['loc', 'home', 'dob', 'dobYear', 'rel', 'gender', 'lang', 'work', 'workTitle', 'edu'])
+        && (!('loc' in data.details) || (data.details.loc is string && data.details.loc.size() <= 80))
+        && (!('home' in data.details) || (data.details.home is string && data.details.home.size() <= 80))
+        && (!('dob' in data.details) || (data.details.dob is string && data.details.dob.size() <= 10))
+        && (!('dobYear' in data.details) || data.details.dobYear is bool)
+        && (!('rel' in data.details) || (data.details.rel is string && data.details.rel.size() <= 80))
+        && (!('gender' in data.details) || (data.details.gender is string && data.details.gender.size() <= 80))
+        && (!('lang' in data.details) || (data.details.lang is string && data.details.lang.size() <= 80))
+        && (!('work' in data.details) || (data.details.work is string && data.details.work.size() <= 80))
+        && (!('workTitle' in data.details) || (data.details.workTitle is string && data.details.workTitle.size() <= 80))
+        && (!('edu' in data.details) || (data.details.edu is string && data.details.edu.size() <= 80))
       );
     }
 
@@ -104,8 +122,9 @@ service cloud.firestore {
         && (!('typing' in data) || (data.typing is map && data.typing.size() <= 100))
         && (!('rx' in data) || (data.rx is map && data.rx.size() <= 1000))
         && (!('pm' in data) || (data.pm is map && data.pm.size() <= 500))
-        && (!('privEx' in data) || (data.privEx is map && data.privEx.keys().hasOnly(['seen', 'photo', 'about', 'status'])))
-        && validPriv(data);
+        && (!('privEx' in data) || (data.privEx is map && data.privEx.keys().hasOnly(['seen', 'photo', 'about', 'status', 'details'])))
+        && validPriv(data)
+        && validDetails(data);
     }
 
 
@@ -128,8 +147,9 @@ service cloud.firestore {
         && (!('typing' in changed) || !('typing' in data) || (data.typing is map && data.typing.size() <= 100))
         && (!('rx' in changed) || !('rx' in data) || (data.rx is map && data.rx.size() <= 1000))
         && (!('pm' in changed) || !('pm' in data) || (data.pm is map && data.pm.size() <= 500))
-        && (!('privEx' in changed) || !('privEx' in data) || (data.privEx is map && data.privEx.keys().hasOnly(['seen', 'photo', 'about', 'status'])))
-        && (!('priv' in changed) || validPriv(data));
+        && (!('privEx' in changed) || !('privEx' in data) || (data.privEx is map && data.privEx.keys().hasOnly(['seen', 'photo', 'about', 'status', 'details'])))
+        && (!('priv' in changed) || validPriv(data))
+        && (!('details' in changed) || validDetails(data));
     }
 
     function validAdminUser(data) {
@@ -241,7 +261,7 @@ service cloud.firestore {
       allow update: if isSelf(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
              'username', 'photo', 'cover', 'name', 'about', 'online', 'lastActive',
-             'reads', 'chatWith', 'typing', 'rx', 'pm', 'priv', 'privEx',
+             'reads', 'chatWith', 'typing', 'rx', 'pm', 'priv', 'privEx', 'details',
              'hideSeen', 'readOff', 'warnSeen'
            ])
         && validSelfChanged(request.resource.data, request.resource.data.diff(resource.data).affectedKeys())
