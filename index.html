@@ -1193,7 +1193,7 @@ function gate(){
 $('#blkout').onclick=()=>safeSignOut();
 $('#wok').onclick=()=>{const a=me.warn&&me.warn.at;me.warnSeen=a;$('#wrn').classList.add('hide');updateDoc(doc(db,'users',me.uid),{warnSeen:a}).catch(()=>{})};
 /* ---------- অনলাইন স্ট্যাটাস, আনরিড, রিপ্লাই ---------- */
-const isOn=u=>!!(u&&me&&(u.uid===me.uid||isFriend(u))&&u.online&&vis(u,'status')&&Date.now()-(u.lastActive||0)<80000);
+const isOn=u=>!!(u&&me&&!isBlockedBy(u.uid)&&(u.uid===me.uid||isFriend(u))&&u.online&&vis(u,'status')&&Date.now()-(u.lastActive||0)<80000);
 const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);return LANG==='en'?(m<1?'just now':m<60?m+' min ago':m<1440?Math.floor(m/60)+' hr ago':Math.floor(m/1440)+' days ago'):(m<1?'এইমাত্র':m<60?m+' মিনিট আগে':m<1440?Math.floor(m/60)+' ঘণ্টা আগে':Math.floor(m/1440)+' দিন আগে')};
 const stat=u=>u&&isBlockedBy(u.uid)?(LANG==='en'?'You are blocked':'আপনাকে ব্লক করা হয়েছে'):isNest(u)?(LANG==='en'?'AI assistant · always online':'AI সহকারী · সবসময় অনলাইন'):!u||!me||(u.uid!==me.uid&&!isFriend(u))?'':isOn(u)?'অনলাইনে আছে':(u.lastActive&&vis(u,'seen')?(LANG==='en'?'last seen '+ago(u.lastActive):ago(u.lastActive)+' অনলাইনে ছিল'):'');
 const pres=on=>me?updateDoc(doc(db,'users',me.uid),{online:on,lastActive:Date.now()}).catch(()=>{}):null;
@@ -1201,7 +1201,7 @@ setInterval(()=>{if(document.visibilityState==='visible')pres(true)},30000);
 document.addEventListener('visibilitychange',()=>pres(document.visibilityState==='visible'));
 addEventListener('pagehide',()=>pres(false));
 setInterval(()=>{if(!me)return;gate();drawUsers();if(cur)paintHead(users[cur.u.uid]||cur.u)},30000);
-function paintHead(u){$('#cname').textContent=u.name||u.username;if(isVer(u))$('#cname').insertAdjacentHTML('beforeend',TICK);const ty=isFriend(u)&&u.typing&&cur&&Date.now()-(u.typing[cur.id]||0)<4000;$('#csub').textContent=ty?'টাইপ করছে…':stat(u);clearTimeout(tT);if(ty)tT=setTimeout(()=>cur&&paintHead(users[cur.u.uid]||cur.u),4200);setAv($('#cav'),u);$('#cdot').style.display=isOn(u)&&!isBlockedBy(u.uid)?'block':'none';if(typeof paintChatTools==='function')paintChatTools()}
+function paintHead(u){$('#cname').textContent=u.name||u.username;if(isVer(u))$('#cname').insertAdjacentHTML('beforeend',TICK);const ty=isFriend(u)&&!isBlockedBy(u.uid)&&u.typing&&cur&&Date.now()-(u.typing[cur.id]||0)<4000;$('#csub').textContent=ty?'টাইপ করছে…':stat(u);clearTimeout(tT);if(ty)tT=setTimeout(()=>cur&&paintHead(users[cur.u.uid]||cur.u),4200);setAv($('#cav'),u);$('#cdot').style.display=isOn(u)&&!isBlockedBy(u.uid)?'block':'none';if(typeof paintChatTools==='function')paintChatTools()}
 const nm=id=>{const u=users[id]||{};return u.name||u.username||''};
 const snip=x=>x.deleted?'এই মেসেজ মুছে ফেলা হয়েছে':x.type==='audio'?'🎤 ভয়েস মেসেজ':x.type==='image'?'📷 ছবি':x.type==='video'?'🎬 ভিডিও':(x.text||'').slice(0,80);
 const tf=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):n-d<6048e5?d.toLocaleDateString([],{weekday:'short'}):d.toLocaleDateString([],{day:'numeric',month:'short'})};
@@ -1607,7 +1607,7 @@ function searchPreview(u){
   const c=document.createElement('div');c.className='srpv';
   c.innerHTML='<div class="srpvh"><div class="cov srpvcov"></div><div class="srpvinfo"><h3 class="sh"></h3><div class="srpvu sh"></div></div><div class="av srpvav"></div></div><div class="srpvbio sh"></div><div class="srpvst sh"></div><div class="srpvbtns"><button type="button" class="srpvbtn"></button><button type="button" class="srpvbtn alt" style="display:none"></button></div>';
   paintCover(c.querySelector('.srpvcov'),u);setAv(c.querySelector('.srpvav'),u);
-  const h=c.querySelector('h3');h.textContent=u.name||u.username;if(isVer(u))h.insertAdjacentHTML('beforeend',TICK);
+  const h=c.querySelector('h3');h.textContent=u.name||u.username;if(isVer(u)&&!isBlockedBy(u.uid))h.insertAdjacentHTML('beforeend',TICK);
   c.querySelector('.srpvu').textContent='@'+u.username;
   c.querySelector('.srpvbio').textContent=vis(u,'about')?(u.about||''):'';
   c.querySelector('.srpvst').textContent=u.uid===me.uid?'এটা আপনার নিজের আইডি':stat(u);
@@ -1646,7 +1646,7 @@ function listUsers(){
 const PLAY='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',PAUSE='<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
 const fmt=t=>{t=Math.round(t||0);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 function wave(seed){const w=document.createElement('div');w.className='wv';let s=0;for(const c of seed)s=(s*31+c.charCodeAt(0))%9973;for(let i=0;i<24;i++){s=(s*9301+49297)%233280;const e=document.createElement('i');e.style.height=(6+(s%1000)/1000*24)+'px';w.appendChild(e)}return w}
-const readMark=()=>{const o=users[cur.u.uid];return(o&&o.reads&&o.reads[cur.id])||0};
+const readMark=()=>{const o=users[cur.u.uid];let r=(o&&o.reads&&o.reads[cur.id])||0;const ba=blockedBy[cur.u.uid];if(ba)r=Math.min(r,typeof ba==='number'?Math.floor(ba/1000):0);return r};
 function render(x,id){
   const mine=x.from===me.uid,el=document.createElement('div');el.className='m '+(mine?'me':'th');el.dataset.mid=x._id;
   if(x.deleted){el.innerHTML=ico('ban','width:14px;height:14px;vertical-align:-2px;margin-right:5px;opacity:.7')+'<i style="opacity:.75">এই মেসেজ মুছে ফেলা হয়েছে</i>'}else if(x.type==='audio'){
@@ -2531,11 +2531,12 @@ function syncBlockMirrors(){
 function watchBlocks(){
   blockedBy={};
   unsubs.push(onSnapshot(query(collection(db,'blocks'),where('blocked','==',me.uid)),snap=>{
-    const nb={};snap.forEach(d=>{const b=d.data().blocker;if(b&&b!==me.uid)nb[b]=true});
+    const nb={};snap.forEach(d=>{const b=d.data().blocker;if(b&&b!==me.uid)nb[b]=d.data().at||true});
     if(JSON.stringify(nb)===JSON.stringify(blockedBy))return;
     const wasCur=!!(cur&&blockedBy[cur.u.uid]);
     blockedBy=nb;
-    drawUsers();
+    drawUsers();try{drawFriends()}catch(e){}try{drawNotifs()}catch(e){}
+    if(cur&&!$('#pi').classList.contains('hide'))openInfo();
     if(cur){paintHead(users[cur.u.uid]||cur.u);paintChatTools();redraw(true);
       if(!wasCur&&blockedBy[cur.u.uid])toast('এই ইউজার আপনাকে ব্লক করেছেন। আপনি আর মেসেজ পাঠাতে পারবেন না।')}
     if(vpUid&&users[vpUid]&&!$('#vp').classList.contains('hide'))openVP(users[vpUid]);
@@ -2751,7 +2752,7 @@ const CWPS=["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAsHCAoIBwsK
 function openInfo(){
   if(!cur)return;
   const u=users[cur.u.uid]||cur.u,p=$('#pix'),uid=u.uid,R=()=>openInfo();
-  paintCover($('#picov'),u);$('#picov').onclick=()=>u.cover&&vis(u,'photo')&&viewer(u.cover);setAv($('#piav'),u);$('#pin').textContent=u.name||u.username;if(isVer(u))$('#pin').insertAdjacentHTML('beforeend',TICK);
+  paintCover($('#picov'),u);$('#picov').onclick=()=>u.cover&&vis(u,'photo')&&viewer(u.cover);setAv($('#piav'),u);$('#pin').textContent=u.name||u.username;if(isVer(u)&&!isBlockedBy(u.uid))$('#pin').insertAdjacentHTML('beforeend',TICK);
   $('#piu').textContent='@'+u.username+(stat(u)?' · '+stat(u):'');$('#piab').textContent=vis(u,'about')?(u.about||''):'';requestAnimationFrame(fitNames);p.innerHTML='';
   const c=chatSet(cur.id);
   const ab=document.createElement('div');ab.className='iab';
@@ -3268,6 +3269,8 @@ $('#pv_status').onclick=()=>pvOpen('status','স্ট্যাটাস','ক�
 $('#rr').onclick=async()=>{const v=!me.readOff;try{await updateDoc(doc(db,'users',me.uid),{readOff:v});me.readOff=v;syncSet();toast(v?'রিড রিসিপ্ট বন্ধ':'রিড রিসিপ্ট চালু')}catch(e){toast('সেভ করা যায়নি')}};
 function vis(u,f){
   if(!u||!me||u.uid===me.uid)return true;
+  /* ব্লক করা হলে ব্লককারীর প্রোফাইল ছবি/কভার/bio/অনলাইন/last seen কিছুই দেখা যাবে না */
+  if(isBlockedBy(u.uid))return false;
   let m=(u.priv||{})[f]||'all';if((f==='seen'||f==='status')&&u.hideSeen)m='none';
   if(m==='all')return true;if(m==='none')return false;
   const ok=isFriend(u);
@@ -3462,7 +3465,7 @@ function openVP(u0){
   const u=users[u0.uid]||u0;vpUid=u.uid;v=$('#vp'),ph=vis(u,'photo')&&u.photo;
   v.innerHTML='<div class="phd vphd"><div id="vpcov" class="cov vpcov"></div><div class="pgh"><button id="vpb" class="ic" aria-label="ফিরে যান">'+SV('arrowl')+'</button></div><div class="phinfo"><h2 class="sh" id="vpn"></h2><div class="phu sh" id="vpu"></div></div><div class="av" id="vpav" style="width:150px;height:150px;font-size:58px"></div></div><div class="vpc"><div class="vpa sh" id="vpa"></div><div class="vps sh" id="vps"></div><div class="vpbt"><button id="vpm"><i>'+SV('chat')+'</i><span>মেসেজ</span></button><button id="vpx" style="display:none"><i>'+SV('x')+'</i><span></span></button><button id="vpc1"><i>'+SV('phone')+'</i><span>ভয়েস কল</span></button><button id="vpc2"><i>'+SV('video')+'</i><span>ভিডিও কল</span></button></div></div>';
   paintCover($('#vpcov'),u);$('#vpcov').onclick=()=>u.cover&&vis(u,'photo')&&viewer(u.cover);setAv($('#vpav'),u);$('#vpav').onclick=()=>ph&&viewer(u.photo);
-  $('#vpn').textContent=u.name||u.username;if(isVer(u))$('#vpn').insertAdjacentHTML('beforeend',TICK);
+  $('#vpn').textContent=u.name||u.username;if(isVer(u)&&!isBlockedBy(u.uid))$('#vpn').insertAdjacentHTML('beforeend',TICK);
   $('#vpu').textContent='@'+u.username;$('#vpa').textContent=vis(u,'about')?(u.about||''):'';$('#vps').textContent=stat(u);
   $('#vpb').onclick=()=>{vpUid=null;v.classList.add('hide')};
   pvAction(u,$('#vpm'),$('#vpx'));
