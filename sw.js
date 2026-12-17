@@ -7,7 +7,7 @@
      itself once when a new worker takes control (see index.html).
    - Handles Web Push payloads IF a push sender is configured later.
    - Never caches Firebase/API traffic or user data. */
-const CACHE = 'chatnest-shell-v50';
+const CACHE = 'chatnest-shell-v51';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './badge-192.png', './logo.jpg', './nest-ghost.jpg', './neon-logo.png'];
 
 self.addEventListener('install', (event) => {
@@ -105,7 +105,7 @@ self.addEventListener('push', (event) => {
     renotify: true,
     icon: new URL('./icon-192.png', self.registration.scope).href,
     badge: new URL('./badge-192.png', self.registration.scope).href,
-    tag: 'chatnest-message',
+    tag: 'chatnest-' + title.slice(0, 40),
     data: { url: d.url || data.url || './index.html' }
   };
   event.waitUntil(self.registration.showNotification(title, options));
@@ -117,7 +117,10 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {
-        if ('focus' in client) return client.focus();
+        if ('focus' in client) {
+          try { client.postMessage({ type: 'cn-open-chat', url: target }); } catch (e) {}
+          return client.focus();
+        }
       }
       return self.clients.openWindow(target);
     })

@@ -145,6 +145,7 @@ service cloud.firestore {
         && (!('warnSeen' in changed) || !('warnSeen' in data) || data.warnSeen is int || (data.warnSeen is string && data.warnSeen.size() <= 64))
         && (!('chatWith' in changed) || !('chatWith' in data) || (data.chatWith is list && data.chatWith.size() <= 500))
         && (!('reads' in changed) || !('reads' in data) || (data.reads is map && data.reads.size() <= 500))
+        && (!('delivered' in changed) || !('delivered' in data) || (data.delivered is map && data.delivered.size() <= 500))
         && (!('typing' in changed) || !('typing' in data) || (data.typing is map && data.typing.size() <= 100))
         && (!('rx' in changed) || !('rx' in data) || (data.rx is map && data.rx.size() <= 1000))
         && (!('pm' in changed) || !('pm' in data) || (data.pm is map && data.pm.size() <= 500))
@@ -262,7 +263,7 @@ service cloud.firestore {
       allow update: if isSelf(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
              'username', 'photo', 'cover', 'name', 'about', 'online', 'lastActive',
-             'reads', 'chatWith', 'typing', 'rx', 'pm', 'priv', 'privEx', 'details',
+             'reads', 'delivered', 'chatWith', 'typing', 'rx', 'pm', 'priv', 'privEx', 'details',
              'hideSeen', 'readOff', 'warnSeen'
            ])
         && validSelfChanged(request.resource.data, request.resource.data.diff(resource.data).affectedKeys())
@@ -389,7 +390,7 @@ service cloud.firestore {
     // Calls stay locked until the friend request is accepted
     // (pre-existing grandfathered chats keep working).
     function canCallPair(pairId, otherUid) {
-      return !pairBlocked(request.auth.uid, otherUid) && (
+      return !pairBlocked(request.auth.uid, otherUid) && ((
           exists(/databases/$(database)/documents/friends/$(pairId))
           && friendDoc(pairId).status == 'accepted'
         )
@@ -399,7 +400,7 @@ service cloud.firestore {
             || friendDoc(pairId).status == 'pending'
           )
           && legacyEngaged(otherUid, pairId)
-        );
+        ));
     }
 
     // Messages: accepted friends and grandfathered chats are unlimited.
@@ -834,14 +835,14 @@ service cloud.firestore {
         && (
           !pairBlocked(resource.data.from, resource.data.to)
           || (
-            request.resource.data.status in ['declined', 'ended', 'missed']
+            request.resource.data.status in ['declined', 'ended', 'missed', 'busy']
             && request.resource.data.get('reoffer', null) == resource.data.get('reoffer', null)
             && request.resource.data.get('reans', null) == resource.data.get('reans', null)
           )
         )
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['status', 'answer', 'reoffer', 'reans', 'kind'])
-        && request.resource.data.status in ['ringing', 'accepted', 'declined', 'ended', 'missed']
+        && request.resource.data.status in ['ringing', 'accepted', 'declined', 'ended', 'missed', 'busy']
         && request.resource.data.kind in ['audio', 'video']
         && (!('answer' in request.resource.data) || validSdpMap(request.resource.data.answer, 'answer', false))
         && (!('reoffer' in request.resource.data) || request.resource.data.reoffer == resource.data.get('reoffer', null) || validSdpMap(request.resource.data.reoffer, 'offer', true))
