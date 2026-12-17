@@ -80,12 +80,13 @@ service cloud.firestore {
     function validPriv(data) {
       return !('priv' in data) || (
         data.priv is map
-        && data.priv.keys().hasOnly(['seen', 'photo', 'about', 'status', 'details'])
+        && data.priv.keys().hasOnly(['seen', 'photo', 'about', 'status', 'details', 'friends'])
         && (!('seen' in data.priv) || data.priv.seen in ['all', 'contacts', 'except', 'none'])
         && (!('photo' in data.priv) || data.priv.photo in ['all', 'contacts', 'except', 'none'])
         && (!('about' in data.priv) || data.priv.about in ['all', 'contacts', 'except', 'none'])
         && (!('status' in data.priv) || data.priv.status in ['all', 'contacts', 'except', 'none'])
         && (!('details' in data.priv) || data.priv.details in ['all', 'contacts', 'except', 'none'])
+        && (!('friends' in data.priv) || data.priv.friends in ['all', 'contacts', 'except', 'none'])
       );
     }
 
@@ -122,7 +123,7 @@ service cloud.firestore {
         && (!('typing' in data) || (data.typing is map && data.typing.size() <= 100))
         && (!('rx' in data) || (data.rx is map && data.rx.size() <= 1000))
         && (!('pm' in data) || (data.pm is map && data.pm.size() <= 500))
-        && (!('privEx' in data) || (data.privEx is map && data.privEx.keys().hasOnly(['seen', 'photo', 'about', 'status', 'details'])))
+        && (!('privEx' in data) || (data.privEx is map && data.privEx.keys().hasOnly(['seen', 'photo', 'about', 'status', 'details', 'friends'])))
         && validPriv(data)
         && validDetails(data);
     }
@@ -147,7 +148,7 @@ service cloud.firestore {
         && (!('typing' in changed) || !('typing' in data) || (data.typing is map && data.typing.size() <= 100))
         && (!('rx' in changed) || !('rx' in data) || (data.rx is map && data.rx.size() <= 1000))
         && (!('pm' in changed) || !('pm' in data) || (data.pm is map && data.pm.size() <= 500))
-        && (!('privEx' in changed) || !('privEx' in data) || (data.privEx is map && data.privEx.keys().hasOnly(['seen', 'photo', 'about', 'status', 'details'])))
+        && (!('privEx' in changed) || !('privEx' in data) || (data.privEx is map && data.privEx.keys().hasOnly(['seen', 'photo', 'about', 'status', 'details', 'friends'])))
         && (!('priv' in changed) || validPriv(data))
         && (!('details' in changed) || validDetails(data));
     }
@@ -463,8 +464,16 @@ service cloud.firestore {
     }
 
     match /friends/{pairId} {
-      allow get, list: if isPairParticipant(pairId)
-        && (resource.data.a == request.auth.uid || resource.data.b == request.auth.uid);
+      // Accepted friendships are readable by any signed-in user so a
+      // profile can show its friend count/list (client privacy setting
+      // 'friends' + block hiding still apply in the app). Pending,
+      // declined, cancelled and removed documents stay private to the
+      // two involved users only.
+      allow get, list: if signedIn() && (
+        resource.data.status == 'accepted'
+        || (isPairParticipant(pairId)
+          && (resource.data.a == request.auth.uid || resource.data.b == request.auth.uid))
+      );
 
       // Send a request, or create an accepted document when migrating a
       // pre-existing chat (only with proof the other side engaged).
