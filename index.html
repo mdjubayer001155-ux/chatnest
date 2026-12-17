@@ -14,7 +14,7 @@
 <script>
 (function(){window.__LOGO='logo.jpg';window.__LOGO_BIG='logo.jpg';
 try{var l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest?v=9';document.head.appendChild(l)}catch(e){}
-window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});navigator.serviceWorker.register('sw.js?v=41',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})}
+window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});navigator.serviceWorker.register('sw.js?v=42',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})}
 window.__dip=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__dip=e;document.dispatchEvent(new Event('dipready'))});
 })();
 </script>
@@ -763,13 +763,15 @@ html.lt .tab button.mid{color:#fff}
 #chat .cb #mic{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#2f7bff,#1d5fe0)!important;color:#fff!important;box-shadow:0 8px 22px rgba(47,123,255,.45)}
 #chat .cb #act{width:46px;height:46px;border-radius:50%}
 body:not(.nestchat) #chat[data-bub="1"] .me{background:var(--bme);color:var(--bmx)}
-/* তিন ডট মেনু পেজ (প্রিভিউর মতো কালো, কভার ছাড়া) */
+/* তিন ডট মেনু পেজ: কভার উপরে, কভার শেষের নিচ থেকে সিরিয়ালে ছবি, নাম, ইউজারনেম, বায়ো — কোনো লেখা ছবির পেছনে যাবে না */
 #pi{background:#000!important}
-#pi .picov{display:none!important}
-#pi .phd{display:flex;flex-direction:column;align-items:center;margin:4px 0 0}
-#pi #piav{order:-1;margin-top:6px}
-#pi .phinfo{position:static!important;text-align:center;padding:10px 16px 0}
-#pi .phinfo h2{justify-content:center}
+#pi .phd{display:flex;flex-direction:column;align-items:center;margin:0;width:100%}
+#pi .picov{display:block;order:0;width:100%;aspect-ratio:2048/780;height:auto;margin:0;border-radius:0 0 26px 26px;flex:none}
+#pi #piav{position:relative!important;order:1;right:auto;bottom:auto;width:112px!important;height:112px!important;margin:-56px 0 0;z-index:4;flex:none}
+#pi .phinfo{position:static!important;order:2;width:100%;max-width:100%;box-sizing:border-box;text-align:center;padding:10px 18px 0}
+#pi .phinfo h2{justify-content:center;flex-wrap:wrap;word-break:break-word;overflow-wrap:anywhere}
+#pi .phinfo .phu{word-break:break-word;overflow-wrap:anywhere}
+#pi #piab{max-width:100%;box-sizing:border-box;text-align:center;padding:6px 22px 4px;word-break:break-word;overflow-wrap:anywhere;white-space:pre-line}
 #pi .iab i{background:rgba(255,255,255,.14)}
 #pi .ir{padding:15px 26px;font-size:16px}
 /* Wallpaper / Chat bubble বাছাই পেজ */
