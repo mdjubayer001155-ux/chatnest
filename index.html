@@ -14,7 +14,7 @@
 <script>
 (function(){window.__LOGO='logo.jpg';window.__LOGO_BIG='logo.jpg';
 try{var l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest?v=9';document.head.appendChild(l)}catch(e){}
-window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});navigator.serviceWorker.register('sw.js?v=48',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})}
+window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});navigator.serviceWorker.register('sw.js?v=49',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})}
 window.__dip=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__dip=e;document.dispatchEvent(new Event('dipready'))});
 })();
 </script>
@@ -4451,7 +4451,7 @@ $('#pv_status').onclick=()=>pvOpen('status','স্ট্যাটাস','ক�
 $('#pv_friends').onclick=()=>pvOpen('friends','ফ্রেন্ড সংখ্যা ও তালিকা','কে আপনার ফ্রেন্ড সংখ্যা ও ফ্রেন্ড তালিকা দেখতে পারবে');
 $('#rr').onclick=async()=>{const v=!me.readOff;try{await updateDoc(doc(db,'users',me.uid),{readOff:v});me.readOff=v;syncSet();toast(v?'রিড রিসিপ্ট বন্ধ':'রিড রিসিপ্ট চালু')}catch(e){toast('সেভ করা যায়নি')}};
 
-/* ---- Personal details (Facebook-এর মতো: location/hometown/জন্মতারিখ/সম্পর্ক/লিঙ্গ/ভাষা/কাজ/শিক্ষা) ---- */
+/* ---- Personal details (Facebook-এর মতো: বর্তমান ঠিকানা/জন্মতারিখ/সম্পর্ক/লিঙ্গ/ভাষা/কাজ/শিক্ষা) ---- */
 const DETIC={pin:'M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
 home:'M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5',
 cake:'M4 21h16M5 21v-6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6M5 16c1.5 1.2 3 1.2 4.5 0s3-1.2 4.5 0 3 1.2 5 0M12 9V6M12 3.5h.01',
@@ -4473,13 +4473,13 @@ function detDob(u){
   return detOf(u).dobYear===false?base:base+', '+y}
 function detData(u){
   if(!u||!vis(u,'details'))return null;
-  const d={loc:detVal(u,'loc'),home:detVal(u,'home'),dob:detDob(u),rel:detVal(u,'rel'),
+  const d={loc:detVal(u,'loc'),dob:detDob(u),rel:detVal(u,'rel'),
     gender:detVal(u,'gender'),lang:detVal(u,'lang'),work:detVal(u,'work'),
     workTitle:detVal(u,'workTitle'),edu:detVal(u,'edu')};
-  const eduP=detParseEdu(d.edu);d.eduInst=eduP.inst;d.eduLevel=eduP.level;
+  const eduP=detParseEdu(d.edu);d.eduLevel=eduP.level;d.edu=eduP.level;
   const sum=[['pin',d.loc],['work',d.work],['heart',d.rel]].filter(r=>r[1]);
-  const personal=[['pin',d.loc],['home',d.home],['cake',d.dob],['heart',d.rel],['user',d.gender],['globe',d.lang]].filter(r=>r[1]);
-  return {d,sum,personal,any:!!(sum.length||personal.length||d.work||d.edu)}}
+  const personal=[['pin',d.loc],['cake',d.dob],['heart',d.rel],['user',d.gender],['globe',d.lang]].filter(r=>r[1]);
+  return {d,sum,personal,any:!!(sum.length||personal.length||d.work||d.eduLevel)}}
 function detFill(el,u,own){
   if(!el)return;el.innerHTML='';el.className='pdet';
   const R=detData(u);
@@ -4513,7 +4513,7 @@ function detFill(el,u,own){
     el.appendChild(w)};
   sec(LG('ব্যক্তিগত তথ্য','Personal details'),R.personal);
   sec(LG('কাজ','Work'),R.d.work?[['work',R.d.work,R.d.workTitle]]:[]);
-  sec(LG('শিক্ষা','Education'),R.d.edu?[['edu',R.d.eduInst||R.d.eduLevel,R.d.eduInst?R.d.eduLevel:'']]:[])}
+  sec(LG('শিক্ষা','Education'),R.d.eduLevel?[['edu',R.d.eduLevel,'']]:[])}
 /* ---- Personal details সিলেক্ট অপশন (দেশ/সম্পর্ক/লিঙ্গ/ভাষা/কাজ/শিক্ষা) ---- */
 const DETCTRY="Afghanistan|আফগানিস্তান;Albania|আলবেনিয়া;Algeria|আলজেরিয়া;Andorra|অ্যান্ডোরা;Angola|অ্যাঙ্গোলা;Antigua and Barbuda|অ্যান্টিগুয়া ও বারবুডা;Argentina|আর্জেন্টিনা;Armenia|আর্মেনিয়া;Australia|অস্ট্রেলিয়া;Austria|অস্ট্রিয়া;Azerbaijan|আজারবাইজান;Bahamas|বাহামাস;Bahrain|বাহরাইন;Bangladesh|বাংলাদেশ;Barbados|বার্বাডোস;Belarus|বেলারুশ;Belgium|বেলজিয়াম;Belize|বেলিজ;Benin|বেনিন;Bhutan|ভুটান;Bolivia|বলিভিয়া;Bosnia and Herzegovina|বসনিয়া ও হার্জেগোভিনা;Botswana|বতসোয়ানা;Brazil|ব্রাজিল;Brunei|ব্রুনাই;Bulgaria|বুলগেরিয়া;Burkina Faso|বুর্কিনা ফাসো;Burundi|বুরুন্ডি;Cabo Verde|কাবো ভার্দে;Cambodia|কম্বোডিয়া;Cameroon|ক্যামেরুন;Canada|কানাডা;Central African Republic|মধ্য আফ্রিকান প্রজাতন্ত্র;Chad|চাদ;Chile|চিলি;China|চীন;Colombia|কলম্বিয়া;Comoros|কমোরোস;Congo|কঙ্গো;Costa Rica|কোস্টা রিকা;Croatia|ক্রোয়েশিয়া;Cuba|কিউবা;Cyprus|সাইপ্রাস;Czechia|চেকিয়া;DR Congo|গণতান্ত্রিক কঙ্গো প্রজাতন্ত্র;Denmark|ডেনমার্ক;Djibouti|জিবুতি;Dominica|ডমিনিকা;Dominican Republic|ডমিনিকান প্রজাতন্ত্র;Ecuador|ইকুয়েডর;Egypt|মিশর;El Salvador|এল সালভাদর;Equatorial Guinea|নিরক্ষীয় গিনি;Eritrea|ইরিত্রিয়া;Estonia|এস্তোনিয়া;Eswatini|এসোয়াতিনি;Ethiopia|ইথিওপিয়া;Fiji|ফিজি;Finland|ফিনল্যান্ড;France|ফ্রান্স;Gabon|গ্যাবন;Gambia|গাম্বিয়া;Georgia|জর্জিয়া;Germany|জার্মানি;Ghana|ঘানা;Greece|গ্রিস;Grenada|গ্রেনাডা;Guatemala|গুয়াতেমালা;Guinea|গিনি;Guinea-Bissau|গিনি-বিসাউ;Guyana|গায়ানা;Haiti|হাইতি;Honduras|হন্ডুরাস;Hungary|হাঙ্গেরি;Iceland|আইসল্যান্ড;India|ভারত;Indonesia|ইন্দোনেশিয়া;Iran|ইরান;Iraq|ইরাক;Ireland|আয়ারল্যান্ড;Israel|ইসরায়েল;Italy|ইতালি;Ivory Coast|আইভরি কোস্ট;Jamaica|জ্যামাইকা;Japan|জাপান;Jordan|জর্ডান;Kazakhstan|কাজাখস্তান;Kenya|কেনিয়া;Kiribati|কিরিবাতি;Kuwait|কুয়েত;Kyrgyzstan|কিরগিজস্তান;Laos|লাওস;Latvia|লাটভিয়া;Lebanon|লেবানন;Lesotho|লেসোথো;Liberia|লাইবেরিয়া;Libya|লিবিয়া;Liechtenstein|লিখটেনস্টাইন;Lithuania|লিথুয়ানিয়া;Luxembourg|লুক্সেমবার্গ;Madagascar|মাদাগাস্কার;Malawi|মালাউই;Malaysia|মালয়েশিয়া;Maldives|মালদ্বীপ;Mali|মালি;Malta|মাল্টা;Marshall Islands|মার্শাল দ্বীপপুঞ্জ;Mauritania|মৌরিতানিয়া;Mauritius|মরিশাস;Mexico|মেক্সিকো;Micronesia|মাইক্রোনেশিয়া;Moldova|মলদোভা;Monaco|মোনাকো;Mongolia|মঙ্গোলিয়া;Montenegro|মন্টিনেগ্রো;Morocco|মরক্কো;Mozambique|মোজাম্বিক;Myanmar|মিয়ানমার;Namibia|নামিবিয়া;Nauru|নাউরু;Nepal|নেপাল;Netherlands|নেদারল্যান্ডস;New Zealand|নিউজিল্যান্ড;Nicaragua|নিকারাগুয়া;Niger|নাইজার;Nigeria|নাইজেরিয়া;North Korea|উত্তর কোরিয়া;North Macedonia|উত্তর ম্যাসেডোনিয়া;Norway|নরওয়ে;Oman|ওমান;Pakistan|পাকিস্তান;Palau|পালাউ;Palestine|ফিলিস্তিন;Panama|পানামা;Papua New Guinea|পাপুয়া নিউ গিনি;Paraguay|প্যারাগুয়ে;Peru|পেরু;Philippines|ফিলিপাইন;Poland|পোল্যান্ড;Portugal|পর্তুগাল;Qatar|কাতার;Romania|রোমানিয়া;Russia|রাশিয়া;Rwanda|রুয়ান্ডা;Saint Kitts and Nevis|সেন্ট কিটস ও নেভিস;Saint Lucia|সেন্ট লুসিয়া;Saint Vincent and the Grenadines|সেন্ট ভিনসেন্ট ও গ্রেনাডিনস;Samoa|সামোয়া;San Marino|সান মারিনো;Sao Tome and Principe|সাও টোমে ও প্রিন্সিপে;Saudi Arabia|সৌদি আরব;Senegal|সেনেগাল;Serbia|সার্বিয়া;Seychelles|সেশেলস;Sierra Leone|সিয়েরা লিওন;Singapore|সিঙ্গাপুর;Slovakia|স্লোভাকিয়া;Slovenia|স্লোভেনিয়া;Solomon Islands|সলোমন দ্বীপপুঞ্জ;Somalia|সোমালিয়া;South Africa|দক্ষিণ আফ্রিকা;South Korea|দক্ষিণ কোরিয়া;South Sudan|দক্ষিণ সুদান;Spain|স্পেন;Sri Lanka|শ্রীলঙ্কা;Sudan|সুদান;Suriname|সুরিনাম;Sweden|সুইডেন;Switzerland|সুইজারল্যান্ড;Syria|সিরিয়া;Taiwan|তাইওয়ান;Tajikistan|তাজিকিস্তান;Tanzania|তানজানিয়া;Thailand|থাইল্যান্ড;Timor-Leste|পূর্ব তিমুর;Togo|টোগো;Tonga|টোঙ্গা;Trinidad and Tobago|ত্রিনিদাদ ও টোবাগো;Tunisia|তিউনিসিয়া;Turkey|তুরস্ক;Turkmenistan|তুর্কমেনিস্তান;Tuvalu|টুভালু;Uganda|উগান্ডা;Ukraine|ইউক্রেন;United Arab Emirates|সংযুক্ত আরব আমিরাত;United Kingdom|যুক্তরাজ্য;United States|যুক্তরাষ্ট্র;Uruguay|উরুগুয়ে;Uzbekistan|উজবেকিস্তান;Vanuatu|ভানুয়াতু;Vatican City|ভ্যাটিকান সিটি;Venezuela|ভেনেজুয়েলা;Vietnam|ভিয়েতনাম;Yemen|ইয়েমেন;Zambia|জাম্বিয়া;Zimbabwe|জিম্বাবুয়ে".split(';').map(s=>s.split('|'));
 const DETOPT={
@@ -4625,7 +4625,6 @@ function openDetEdit(){
     +'<small style="opacity:.75">'+LG('সবই ঐচ্ছিক — খালি রাখলে দেখাবে না','All optional — empty fields stay hidden')+'</small>'
     +'<div class="detf">'
     +placeF('loc',LG('বর্তমান ঠিকানা (দেশ → জেলা → থানা)','Current address (country → district → thana)'),'loc')
-    +placeF('home',LG('নিজের এলাকা (hometown)','Hometown (country → district → thana)'),'home')
     +'<label>'+LG('জন্মতারিখ','Date of birth')+'<input data-k="dob" type="date" value="'+esc(typeof d.dob==='string'?d.dob:'')+'"></label>'
     +'<label class="detck"><input type="checkbox" data-k="dobYear" '+(d.dobYear===false?'':'checked')+'>'+LG('জন্মের বছর দেখান','Show birth year')+'</label>'
     +selF('rel',LG('সম্পর্কের অবস্থা','Relationship status'),DETOPT.rel)
@@ -4645,7 +4644,6 @@ function openDetEdit(){
     +'<label>'+LG('শিক্ষার স্তর','Education level')+'<select data-s="eduLevel">'+selOpts(DETOPT.edu,eduP.level)+'</select>'
     +'<input data-c="eduLevel" type="text" maxlength="40" placeholder="'+LG('নিজে লিখুন','Write your own')+'" value="'
     +esc(eduP.level&&detOptIdx(DETOPT.edu,eduP.level)<0?eduP.level:'')+'" autocomplete="off" style="display:none"></label>'
-    +'<label>'+LG('শিক্ষা প্রতিষ্ঠান','Education institution')+'<input data-k="eduInst" type="text" maxlength="60" placeholder="'+LG('যেমন: Kaltapara Fazil Madrasah','e.g. Kaltapara Fazil Madrasah')+'" value="'+esc(eduP.inst)+'" autocomplete="off"></label>'
     +'</div><div id="detm" style="font-size:13px;min-height:16px;color:#ffb4c0"></div>'
     +'<div class="line" style="justify-content:flex-end"><button id="detc" class="gb">'+LG('বাতিল','Cancel')+'</button>'
     +'<button id="dets" class="gb">'+LG('সেভ','Save')+'</button></div></div>';
@@ -4732,7 +4730,7 @@ function openDetEdit(){
         thana=pair?(LANG==='en'?pair[0]:pair[1]):tSel.value;
       }else if(tSel.style.display==='none'||tSel.value==='__custom')thana=cleanText(tText.value,50);
       return cleanText(detJoinPlace(thana,district,country),80)}};
-  const placeVal={loc:setupPlace('loc'),home:setupPlace('home')};
+  const placeVal={loc:setupPlace('loc')};
   /* কাজ: Student নাকি Job — Student হলে আর কিছু নয়, Job হলে জব টাইটেল */
   const wType=w.querySelector('[data-w="type"]'),wBox=w.querySelector('[data-w="jobBox"]'),
     wTitle=w.querySelector('[data-w="title"]'),wCustom=w.querySelector('[data-w="titleCustom"]');
@@ -4753,7 +4751,7 @@ function openDetEdit(){
     const o=opts[+sel.value];return o?o[LANG==='en'?0:1]:''};
   w.querySelector('#dets').onclick=async()=>{
     const out={};
-    ['loc','home'].forEach(p=>{const v=placeVal[p]();if(v)out[p]=v});
+    ['loc'].forEach(p=>{const v=placeVal[p]();if(v)out[p]=v});
     const dob=w.querySelector('[data-k="dob"]').value;
     if(dob){out.dob=dob;out.dobYear=w.querySelector('[data-k="dobYear"]').checked}
     ['rel','gender','lang'].forEach(k=>{const v=selVal(k);if(v)out[k]=v});
@@ -4764,8 +4762,8 @@ function openDetEdit(){
       else if(wTitle.value!==''){const o=DETJOB[+wTitle.value];title=o?o[LANG==='en'?0:1]:''}
       out.work=title||LG('চাকরি','Job');
       const wt=cleanText(w.querySelector('[data-k="workTitle"]').value,80);if(wt)out.workTitle=wt}
-    const lv=selVal('eduLevel'),inst=cleanText(w.querySelector('[data-k="eduInst"]').value,60);
-    const edu=cleanText(lv&&inst?lv+' · '+inst:(lv||inst),80);if(edu)out.edu=edu;
+    const lv=selVal('eduLevel');
+    const edu=cleanText(lv,80);if(edu)out.edu=edu;
     const btn=w.querySelector('#dets');btn.disabled=true;
     try{await updateDoc(doc(db,'users',me.uid),{details:out});
       me.details=out;if(users[me.uid])users[me.uid].details=out;
