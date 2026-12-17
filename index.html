@@ -426,10 +426,10 @@ button{cursor:pointer}
 
 /* ===== প্রোফাইল/কভার: Premium Facebook-স্টাইল হেডার ===== */
 #prof{padding-top:0}
-.cov{height:auto;aspect-ratio:820/312;max-height:348px;background-size:cover;background-position:center 35%;border-radius:0 0 28px 28px;image-rendering:auto;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+.cov{height:auto;aspect-ratio:2048/780;max-height:348px;background-size:cover;background-position:center 35%;border-radius:0 0 28px 28px;image-rendering:auto;box-shadow:0 18px 44px rgba(0,0,0,.5)}
 .cov::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,8,22,.18),transparent 38%,transparent 62%,rgba(5,8,22,.55));border-radius:inherit}
 #mcov{margin:0 -12px}
-.picov,.vpcov{height:auto;aspect-ratio:820/312;margin:0;border-radius:0 0 28px 28px}
+.picov,.vpcov{height:auto;aspect-ratio:2048/780;margin:0;border-radius:0 0 28px 28px}
 .pav{width:168px;height:168px;margin:-84px auto 6px;z-index:2}
 #prof .pav{margin-top:-84px}
 #mav{width:168px!important;height:168px!important}
@@ -464,7 +464,7 @@ button{cursor:pointer}
 
 /* ===== প্রোফাইল হেডার: রেফারেন্স স্টাইল (নাম বাঁয়ে, ছবি ডানে) ===== */
 .phd{position:relative;margin:0 -12px 58px}
-.phd .cov{aspect-ratio:820/360;border-radius:0 0 26px 26px}
+.phd .cov{aspect-ratio:2048/780;border-radius:0 0 26px 26px}
 .phd .cov::after{background:linear-gradient(180deg,rgba(5,8,22,.28),transparent 34%,rgba(5,8,22,.18) 58%,rgba(5,8,22,.88))}
 #mcov{margin:0}
 .phd .phinfo{position:absolute;left:18px;bottom:16px;right:158px;z-index:3;text-align:left;padding:0;color:#fff}
@@ -489,7 +489,7 @@ button{cursor:pointer}
 /* ===== ইউজারনেম সার্চ: প্রোফাইল প্রিভিউ কার্ড ===== */
 .srpv{position:relative;margin:6px 2px 14px;border-radius:24px;overflow:hidden;background:rgba(20,20,43,.72);border:1px solid var(--edge);box-shadow:0 18px 44px rgba(0,0,0,.45);cursor:pointer}
 .srpvh{position:relative;margin-bottom:42px}
-.srpv .srpvcov{margin:0;aspect-ratio:820/320;max-height:300px;border:0;border-radius:0}
+.srpv .srpvcov{margin:0;aspect-ratio:2048/780;max-height:300px;border:0;border-radius:0}
 .srpv .srpvcov::after{background:linear-gradient(180deg,rgba(5,8,22,.22),transparent 36%,rgba(5,8,22,.16) 58%,rgba(5,8,22,.9))}
 .srpvinfo{position:absolute;left:16px;bottom:14px;right:122px;z-index:3;color:#fff;text-align:left}
 .srpvinfo h3{margin:0;font-size:clamp(23px,6.4vw,32px);font-weight:850;line-height:1.12;text-shadow:0 2px 14px rgba(0,0,0,.8);word-break:break-word}
@@ -2355,8 +2355,8 @@ applyWP();
    Rules পুরো ডকুমেন্ট যাচাই করে, শুধু বদলানো ফিল্ড নয়।
    তাই সেভের আগে ডকুমেন্টের আকার মেপে ক্যাপ ঠিক করা হয়, অবৈধ পুরোনো
    ফিল্ড একই আপডেটে ঠিক করা হয়, আর ব্যর্থ হলে ছোট ক্যাপে আবার চেষ্টা হয়। */
-const PIC={cover:{ratio:820/312,maxW:2048,cap:580000,label:'কভার ছবি'},photo:{ratio:1,maxW:1280,cap:290000,label:'প্রোফাইল ছবি'}};
-/* ---- ছবি ক্রপ: টেনে সরানো + পিঞ্চ/স্লাইডার জুম, ফ্রেম কভার 820:312 / প্রোফাইল গোল ---- */
+const PIC={cover:{ratio:2048/780,maxW:2048,cap:580000,label:'কভার ছবি'},photo:{ratio:1,maxW:1280,cap:290000,label:'প্রোফাইল ছবি'}};
+/* ---- ছবি ক্রপ: টেনে সরানো + পিঞ্চ/স্লাইডার জুম, ফ্রেম কভার 2048:780 / প্রোফাইল গোল ---- */
 let CR=null;
 const loadPicFile=f=>decodePic(f,{profile:true});
 function crDraw(){if(!CR)return;const{cv,img,fw,fh,zoom}=CR;const dpr=Math.min(2,window.devicePixelRatio||1);
@@ -2424,7 +2424,7 @@ async function savePend(){const p=window.__pend;if(!p||p.busy||!me)return;const 
     const other=p.field==='photo'?'cover':'photo';
     if(est>880000&&safeImg(fresh[other],600000)&&fresh[other].length>120000){
       try{const oi=await imgFromSrc(fresh[other]);
-        const od=encPic(cropCanvas(oi,{ratio:other==='cover'?820/312:1,maxW:other==='cover'?1600:800},null),other==='cover'?180000:100000);
+        const od=encPic(cropCanvas(oi,{ratio:other==='cover'?2048/780:1,maxW:other==='cover'?1600:800},null),other==='cover'?180000:100000);
         if(od.length<fresh[other].length){fix[other]=od;est-=fresh[other].length-od.length;fresh[other]=od}}catch(e){}}
     /* ডকুমেন্ট প্রায় ভরা থাকলেও ছোট ক্যাপে যেন সেভ হয় — আগে সর্বনিম্ন
        65k ছিল, est বেশি হলে 1MiB সীমা ছাড়িয়ে সব চেষ্টাই ব্যর্থ হতো */
