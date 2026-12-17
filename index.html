@@ -14,7 +14,7 @@
 <script>
 (function(){window.__LOGO='logo.jpg';window.__LOGO_BIG='logo.jpg';
 try{var l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest?v=9';document.head.appendChild(l)}catch(e){}
-window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});navigator.serviceWorker.register('sw.js?v=49',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})}
+window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});navigator.serviceWorker.register('sw.js?v=50',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})}
 window.__dip=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__dip=e;document.dispatchEvent(new Event('dipready'))});
 })();
 </script>
@@ -879,6 +879,9 @@ body.nestchat #chat:not([data-th="1"]) .th{background:#fff;color:#141a26;box-sha
 
 /* Pull-to-refresh + ফ্রেন্ড সংখ্যা (2026-12-17) */
 .pane,#vp{overscroll-behavior:contain}
+#chat .hd #caw,#chat .hd #chd{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#chat .hd .pd{pointer-events:none}
+#pi .iab button{cursor:pointer;touch-action:manipulation}
 #ptr{position:fixed;z-index:99980;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(10,16,38,.92);border:1px solid rgba(120,160,255,.45);box-shadow:0 10px 26px rgba(0,0,0,.45);opacity:0;pointer-events:none;transform:translate(-50%,-70px)}
 #ptr i{width:22px;height:22px;border-radius:50%;border:3px solid rgba(140,170,255,.25);border-top-color:#7dd3fc;border-right-color:#a78bfa;display:block}
 #ptr.spin i{animation:ptrspin .75s linear infinite}
@@ -1166,7 +1169,7 @@ html.lt .nestcards small{color:#5b6579}
 <section id="chat" class="scr hide">
   <div class="hd">
     <button id="back" class="ic dk" aria-label="ফিরে যান"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
-    <div class="aw"><div class="av" id="cav"></div><i class="pd" id="cdot"></i></div>
+    <div class="aw" id="caw" role="button" aria-label="প্রোফাইল দেখুন" title="প্রোফাইল দেখুন"><div class="av" id="cav"></div><i class="pd" id="cdot"></i></div>
     <div class="grow" id="chd"><b id="cname"></b><small id="csub"></small></div>
     <button id="hdac" type="button" class="ic dk" aria-label="ভয়েস কল" title="ভয়েস কল"><svg class="ico" viewBox="0 0 24 24"><path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5-2.5l5 2v4a2 2 0 0 1-2 2a16 16 0 0 1-15-15a2 2 0 0 1 2-2"/></svg></button>
     <button id="hdvc" type="button" class="ic dk" aria-label="ভিডিও কল" title="ভিডিও কল"><svg class="ico" viewBox="0 0 24 24"><path d="M15 10l4.553-2.276A1 1 0 0 1 21 8.618v6.764a1 1 0 0 1-1.447.894L15 14M3 8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
@@ -3938,8 +3941,8 @@ function openInfo(){
   $('#piu').textContent='@'+u.username+(stat(u)?' · '+stat(u):'');$('#piab').textContent=vis(u,'about')?(u.about||''):'';detFill($('#pi_det'),u,false);requestAnimationFrame(fitNames);p.innerHTML='';
   const c=chatSet(cur.id);
   const ab=document.createElement('div');ab.className='iab';
-  const AB=(ic,t,f)=>{const b=document.createElement('button');b.innerHTML='<i>'+ico(ic)+'</i><span>'+t+'</span>';b.onclick=f;ab.appendChild(b)};
-  AB('user',LG('প্রোফাইল দেখুন','View profile'),()=>{$('#pi').classList.add('hide');openVP(u)});
+  const AB=(ic,t,f)=>{const b=document.createElement('button');b.type='button';b.innerHTML='<i>'+ico(ic)+'</i><span>'+t+'</span>';b.onclick=f;ab.appendChild(b)};
+  AB('user',LG('প্রোফাইল দেখুন','View profile'),e=>{e&&e.stopPropagation();$('#pi').classList.add('hide');openVP(u)});
   AB('search',LG('খুঁজুন','Search'),()=>{$('#pi').classList.add('hide');srOpen()});
   p.appendChild(ab);
   const ROW=(ic,t,f,o)=>{o=o||{};const b=document.createElement('button');b.className='ir'+(o.dg?' dg':'');b.innerHTML=(ic?ico(ic):'')+'<span>'+t+(o.sub?'<small style="display:block;opacity:.65;font-size:12.5px;font-weight:400">'+o.sub+'</small>':'')+'</span>'+(o.r?'<b style="font-size:24px;margin-left:auto">'+o.r+'</b>':'')+(o.tg!==undefined?'<i class="tgl'+(o.tg?' on':'')+'"></i>':o.ch?ico('chevronR','width:18px;height:18px;opacity:.5'):'');b.onclick=f;p.appendChild(b)};
@@ -3958,7 +3961,7 @@ function openInfo(){
   ROW('trash','চ্যাট মুছুন',()=>{if(confirm('এই চ্যাটের সব মেসেজ আপনার ফোন থেকে মুছবেন?')){chatDel(uid);$('#pi').classList.add('hide')}},{dg:1});
   $('#pi').classList.remove('hide')}
 $('#pib').onclick=()=>$('#pi').classList.add('hide');
-$('#info').onclick=e=>{e.stopPropagation();openInfo()};window.__openCurProfile=()=>{if(!cur)return;const u=users[cur.u.uid]||cur.u;if(isNest(u)){openInfo();return}openVP(u)};$('#chd').onclick=window.__openCurProfile;$('#cav').onclick=window.__openCurProfile;
+$('#info').onclick=e=>{e.stopPropagation();openInfo()};window.__openCurProfile=()=>{if(!cur)return;const u=users[cur.u.uid]||cur.u;if(isNest(u)){openInfo();return}openVP(u)};$('#chd').onclick=window.__openCurProfile;$('#cav').onclick=window.__openCurProfile;{const _cw=$('#caw');if(_cw)_cw.onclick=window.__openCurProfile}
 $('#hdac').onclick=()=>{if(!cur)return;startCall('audio')};
 $('#hdvc').onclick=()=>{if(!cur)return;startCall('video')};
 
@@ -4957,17 +4960,18 @@ function openWallpaper(){
   g.classList.remove('hide');paint()}
 /* ---- অন্যের প্রোফাইল (শুধু দেখা) ---- */
 function openVP(u0){
-  const u=users[u0.uid]||u0;vpUid=u.uid;v=$('#vp'),ph=vis(u,'photo')&&u.photo;
+  const u=users[u0.uid]||u0;vpUid=u.uid;const v=$('#vp'),ph=vis(u,'photo')&&u.photo;
   v.innerHTML='<div class="phd vphd"><div id="vpcov" class="cov vpcov"></div><div class="pgh"><button id="vpb" class="ic" aria-label="ফিরে যান">'+SV('arrowl')+'</button></div><div class="phinfo"><h2 class="sh" id="vpn"></h2><div class="phu sh" id="vpu"></div></div><div class="av" id="vpav" style="width:150px;height:150px;font-size:58px"></div></div><div class="vpc"><div class="vpa sh" id="vpa"></div><div class="vps sh" id="vps"></div><div id="vp_fr"></div><div id="vp_det"></div><div class="vpbt"><button id="vpm"><i>'+SV('chat')+'</i><span>মেসেজ</span></button><button id="vpx" style="display:none"><i>'+SV('x')+'</i><span></span></button><button id="vpc1"><i>'+SV('phone')+'</i><span>ভয়েস কল</span></button><button id="vpc2"><i>'+SV('video')+'</i><span>ভিডিও কল</span></button></div></div>';
+  v.classList.remove('hide');v.scrollTop=0;$('#vpb').onclick=()=>{vpUid=null;v.classList.add('hide')};
   paintCover($('#vpcov'),u);$('#vpcov').onclick=()=>u.cover&&vis(u,'photo')&&viewer(u.cover);setAv($('#vpav'),u);$('#vpav').onclick=()=>ph&&viewer(u.photo);
   $('#vpn').textContent=u.name||u.username;if(isVer(u)&&!isBlockedBy(u.uid))$('#vpn').insertAdjacentHTML('beforeend',TICK);
-  $('#vpu').textContent='@'+u.username;$('#vpa').textContent=vis(u,'about')?(u.about||''):'';$('#vps').textContent=stat(u);detFill($('#vp_det'),u,u.uid===me.uid);try{paintFrCount($('#vp_fr'),u)}catch(e){}
+  $('#vpu').textContent='@'+u.username;$('#vpa').textContent=vis(u,'about')?(u.about||''):'';$('#vps').textContent=stat(u);try{detFill($('#vp_det'),u,u.uid===me.uid)}catch(e){}try{paintFrCount($('#vp_fr'),u)}catch(e){}
   $('#vpb').onclick=()=>{vpUid=null;v.classList.add('hide')};
-  pvAction(u,$('#vpm'),$('#vpx'));
+  try{pvAction(u,$('#vpm'),$('#vpx'))}catch(e){}
   const canCall=isFriend(u)&&!inList('blkd',u.uid)&&!isBlockedBy(u.uid)&&!isBl(u)&&u.uid!==me.uid;
   $('#vpc1').style.display=canCall?'':'none';$('#vpc2').style.display=canCall?'':'none';
-  $('#vpc1').onclick=()=>{openChat(u);startCall('audio')};$('#vpc2').onclick=()=>{openChat(u);startCall('video')};
-  v.classList.remove('hide');requestAnimationFrame(fitNames)}
+  $('#vpc1').onclick=()=>{v.classList.add('hide');openChat(u);startCall('audio')};$('#vpc2').onclick=()=>{v.classList.add('hide');openChat(u);startCall('video')};
+  requestAnimationFrame(fitNames)}
 
 /* ---- অ্যাপ লক (শুধু ইনস্টল করা অ্যাপে) ---- */
 const LKON=()=>sa&&!!ls.get('lkh');
@@ -5644,7 +5648,7 @@ $('#delok').onclick=async()=>{
   }finally{$('#delok').disabled=false}
 };
 
-$('#info').onclick=e=>{e.stopPropagation();openInfo()};window.__openCurProfile=()=>{if(!cur)return;const u=users[cur.u.uid]||cur.u;if(isNest(u)){openInfo();return}openVP(u)};$('#chd').onclick=window.__openCurProfile;$('#cav').onclick=window.__openCurProfile;
+$('#info').onclick=e=>{e.stopPropagation();openInfo()};window.__openCurProfile=()=>{if(!cur)return;const u=users[cur.u.uid]||cur.u;if(isNest(u)){openInfo();return}openVP(u)};$('#chd').onclick=window.__openCurProfile;$('#cav').onclick=window.__openCurProfile;{const _cw=$('#caw');if(_cw)_cw.onclick=window.__openCurProfile}
 
 
 /* Nest Ai ভাসমান বাটন: চ্যাটের ভেতরে লুকানো, বাকি সব স্ক্রিনে */
