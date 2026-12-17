@@ -1565,7 +1565,7 @@ const isConn=u=>{const cw=(users[me.uid]||me).chatWith||[];return cw.includes(u.
    পুরোনো চ্যাট (chatWith-এ থাকা) grandfathered: ডক না থাকলে বন্ধু ধরা হয়,
    লগইনের পর accepted ডক তৈরি করে migrate করা হয় (Rules-এ অপর পক্ষের
    chatWith/typing/reads প্রমাণ লাগে, নিজে chatWith-এ যোগ করে বাইপাস করা যায় না)। */
-let fr={},frA={},frB={},frReady=false,frMig={},vpUid=null;
+let fr={},frA={},frB={},frReady=false,frMig={},vpUid=null,frLocal={};
 const pairId=uid=>[me.uid,uid].sort().join('_');
 const frDoc=u=>u&&me?fr[pairId(u.uid)]:null;
 
@@ -2593,7 +2593,18 @@ function frRefresh(changedUid){
 }
 function watchFriends(){
   fr={};frA={};frB={};frReady=false;let gotA=false,gotB=false;
-  const merge=()=>{const old=fr;fr={...frA,...frB};frReady=gotA&&gotB;
+  const merge=()=>{const old=fr;fr={...frA,...frB};
+    /* সার্ভারে সফল আনফ্রেন্ড/রিকোয়েস্টের পর snapshot আসতে দেরি হলে বা
+       পুরনো cache snapshot এলে লোকাল অবস্থাটাই থাকবে — নাহলে আনফ্রেন্ড
+       করার পরও প্রোফাইলে আবার বন্ধু দেখাত। সার্ভারের নতুন অবস্থা
+       (updatedAt বেশি) এলে override সরে যায়। */
+    Object.keys(frLocal).forEach(id=>{const loc=frLocal[id],d=fr[id];
+      if(!d){const[a,b]=id.split('_');fr[id]={id,a,b,from:loc.from||a,to:loc.to||b,status:loc.status,createdAt:{seconds:Math.floor(loc.at/1000)},updatedAt:{seconds:Math.floor(loc.at/1000)}};return}
+      const upd=d.updatedAt&&d.updatedAt.seconds?d.updatedAt.seconds*1000:0;
+      if(d.status===loc.status){if(upd>=loc.at-5000)delete frLocal[id]}
+      else if(upd>loc.at+5000)delete frLocal[id];
+      else fr[id]={...d,status:loc.status}});
+    frReady=gotA&&gotB;
     const keys=new Set([...Object.keys(old),...Object.keys(fr)]);
     keys.forEach(k=>{if(JSON.stringify(old[k])!==JSON.stringify(fr[k]))frRefresh(k.split('_').find(x=>x!==me.uid))});
     if(frReady){migrateFriends();try{paintFrCount($('#ph_fr'),me)}catch(e){}}};
@@ -2609,6 +2620,18 @@ function migrateFriends(){
     setDoc(doc(db,'friends',id),{a,b,from:me.uid,to:u.uid,status:'accepted',createdAt:serverTimestamp(),updatedAt:serverTimestamp()}).catch(()=>{});
   });
 }
+/* সার্ভারে write সফল হওয়ার সাথে সাথে লোকাল অবস্থা বদলে দেওয়া হয়,
+   যাতে snapshot-এর অপেক্ষা ছাড়াই প্রোফাইল/তালিকা/সংখ্যা ঠিক দেখায়।
+   ব্যর্থ হলে এটা ডাকা হয় না, তাই ভুল অবস্থা দেখানোর সুযোগ নেই। */
+function frApplyLocal(u,status,from,to){
+  const id=pairId(u.uid),[a,b]=[me.uid,u.uid].sort(),old=fr[id]||{};
+  const now={seconds:Math.floor(Date.now()/1000)};
+  const d={...old,id,a,b,from:from||old.from||me.uid,to:to||old.to||u.uid,status,createdAt:old.createdAt||now,updatedAt:now};
+  fr[id]=d;if(a===me.uid)frA[id]=d;else frB[id]=d;
+  frLocal[id]={status,at:Date.now(),from:d.from,to:d.to};
+  frMig[id]=1;
+  try{delete frCntCache[u.uid];delete frCntCache[me.uid]}catch(e){}
+  return d}
 const __frBusy=new Set();
 async function frSend(u){if(__frBusy.has(u.uid))return;__frBusy.add(u.uid);try{await __frSend(u)}finally{__frBusy.delete(u.uid)}}
 async function __frSend(u){
@@ -2618,6 +2641,7 @@ async function __frSend(u){
   try{
     if(d)await updateDoc(doc(db,'friends',id),{from:me.uid,to:u.uid,status:'pending',updatedAt:serverTimestamp()});
     else await setDoc(doc(db,'friends',id),{a,b,from:me.uid,to:u.uid,status:'pending',createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+    frApplyLocal(u,'pending',me.uid,u.uid);frRefresh(u.uid);
     toast('ফ্রেন্ড রিকোয়েস্ট পাঠানো হয়েছে');try{pushNotify({id:pairId(u.uid),u},{text:LG('ফ্রেন্ড রিকোয়েস্ট পাঠিয়েছেন','sent you a friend request')})}catch(e){}
   }catch(e){toast('রিকোয়েস্ট পাঠানো যায়নি')}
 }
@@ -2625,7 +2649,7 @@ async function frSet(u,status,msg){if(__frBusy.has(u.uid))return;__frBusy.add(u.
 async function __frSet(u,status,msg){
   if(status==='accepted'&&isBlockedBy(u.uid)){toast('এই ইউজার আপনাকে ব্লক করেছেন। আপনি আর মেসেজ পাঠাতে পারবেন না।');return}
   if(status==='accepted'&&inList('blkd',u.uid)){toast('আগে আনব্লক করুন');return}
-  try{await updateDoc(doc(db,'friends',pairId(u.uid)),{status,updatedAt:serverTimestamp()});if(msg)toast(msg)}
+  try{await updateDoc(doc(db,'friends',pairId(u.uid)),{status,updatedAt:serverTimestamp()});frApplyLocal(u,status);frRefresh(u.uid);if(msg)toast(msg)}
   catch(e){toast('করা যায়নি। আবার চেষ্টা করুন')}
 }
 /* ---- আনফ্রেন্ড (Facebook-এর মতো, 2026-12-18) ----
@@ -2635,23 +2659,51 @@ async function __frSet(u,status,msg){
    আর চ্যাটের ইতিহাস/ইনবক্স সারি থেকে যায়। অপর পক্ষকে কোনো
    নোটিফিকেশন যায় না। আবার বন্ধু হতে নতুন রিকোয়েস্ট লাগবে। */
 const canUnfriend=u=>!!(u&&me&&u.uid!==me.uid&&!isNest(u)&&!isBl(u)&&!inList('blkd',u.uid)&&!isBlockedBy(u.uid)&&frState(u)==='friend');
+async function frServerDoc(id){
+  /* cache-এর পুরনো ডক দিয়ে সিদ্ধান্ত নিলে write ভুল পথে গিয়ে
+     denied হতে পারে, তাই আগে সার্ভার থেকে পড়া হয় (4s timeout,
+     নেট ধীর হলে cache/local অবস্থা দিয়ে এগোনো হয়)। */
+  try{return await Promise.race([getDocFromServer(doc(db,'friends',id)),
+    new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),4000))])}catch(e){}
+  try{return await getDoc(doc(db,'friends',id))}catch(e){return null}}
 async function unfriendDo(u){
   if(__frBusy.has(u.uid))return false;
   __frBusy.add(u.uid);
+  const id=pairId(u.uid),[a,b]=[me.uid,u.uid].sort();
+  const write=async st=>{
+    if(st==='removed')return;
+    if(st==='accepted')return updateDoc(doc(db,'friends',id),{status:'removed',updatedAt:serverTimestamp()});
+    if(!st)return setDoc(doc(db,'friends',id),{a,b,from:me.uid,to:u.uid,status:'removed',createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+    if(st==='pending'){const d=frDoc(u);
+      return updateDoc(doc(db,'friends',id),{status:d&&d.from===me.uid?'cancelled':'declined',updatedAt:serverTimestamp()})}
+    /* declined/cancelled: সার্ভারে বন্ধু নয়, তবু removed বসিয়ে
+       migration যাতে আবার বন্ধু বানাতে না পারে সেটা নিশ্চিত করা হয় */
+    return updateDoc(doc(db,'friends',id),{status:'removed',updatedAt:serverTimestamp()})};
   try{
-    const id=pairId(u.uid),[a,b]=[me.uid,u.uid].sort();
-    let snap=null;try{snap=await getDoc(doc(db,'friends',id))}catch(e){}
-    const st=snap&&snap.exists()?snap.data().status:(frDoc(u)&&frDoc(u).status);
-    if(st==='removed'){/* আগেই আনফ্রেন্ড হয়ে আছে */}
-    else if(st==='accepted')await updateDoc(doc(db,'friends',id),{status:'removed',updatedAt:serverTimestamp()});
-    else if(!st)await setDoc(doc(db,'friends',id),{a,b,from:me.uid,to:u.uid,status:'removed',createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
-    else throw new Error('state_changed');
-    try{delete frCntCache[u.uid]}catch(e){}
+    let snap=await frServerDoc(id);
+    let st=snap&&snap.exists()?snap.data().status:(frDoc(u)&&frDoc(u).status);
+    try{await write(st)}
+    catch(e1){
+      /* ডক থাকা/না-থাকা নিয়ে cache ভুল হলে সার্ভারের আসল অবস্থা
+         পড়ে ঠিক পথে একবার আবার চেষ্টা করা হয় */
+      snap=await frServerDoc(id);
+      const st2=snap&&snap.exists()?snap.data().status:null;
+      if(st2==='removed'){/* অন্য পথে আগেই আনফ্রেন্ড হয়ে গেছে */}
+      else if(st2!==st)await write(st2);
+      else throw e1;
+    }
+    frApplyLocal(u,'removed');
+    /* খোলা ফ্রেন্ড লিস্ট ডায়ালগ থাকলে সেখান থেকেও সারি সরানো হয় */
+    try{const wrap=document.querySelector('#frlist .frlwrap[data-uid="'+u.uid+'"]');
+      if(wrap){const list=document.getElementById('frlist');wrap.remove();
+        const left=list.querySelectorAll('.frlrow').length;
+        list.querySelector('h3').textContent=LG('ফ্রেন্ড','Friends')+' · '+frCountLabel(left,LANG==='en')}}catch(e){}
     toast(LG('আনফ্রেন্ড করা হয়েছে','Unfriended'));
     frRefresh(u.uid);
     return true;
   }catch(e){
-    toast(LG('আনফ্রেন্ড করা যায়নি। আবার চেষ্টা করুন','Could not unfriend. Please try again'));
+    const code=String((e&&e.code)||'').replace(/[^a-z-]/g,'');
+    toast(LG('আনফ্রেন্ড করা যায়নি। আবার চেষ্টা করুন','Could not unfriend. Please try again')+(code?' ('+code+')':''));
     return false;
   }finally{__frBusy.delete(u.uid)}
 }
@@ -2781,7 +2833,7 @@ function openFrList(u,ids){
     r.querySelector('small').textContent='@'+f.username;
     r.onclick=()=>{w.remove();openVP(f)};
     if(u.uid===me.uid&&canUnfriend(f)){
-      const wrap=document.createElement('div');wrap.className='frlwrap';
+      const wrap=document.createElement('div');wrap.className='frlwrap';wrap.dataset.uid=f.uid;
       const ub=document.createElement('button');ub.type='button';ub.className='frlunf';
       ub.textContent=LG('আনফ্রেন্ড','Unfriend');
       ub.onclick=e=>{e.stopPropagation();unfriendAsk(f,()=>{

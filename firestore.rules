@@ -509,9 +509,13 @@ service cloud.firestore {
           )
         );
 
+      // Status-transition updates below deliberately do not require
+      // validFriendFields on the whole document: a legacy friend doc
+      // with an extra or missing field must not block accept, cancel,
+      // unfriend or re-request. The diff checks pin exactly which
+      // fields may change, so no other field can be smuggled in.
       // Accept / decline: only the receiver, from pending.
       allow update: if isPairParticipant(pairId)
-        && validFriendFields(request.resource.data, pairId)
         && resource.data.status == 'pending'
         && resource.data.to == request.auth.uid
         && request.resource.data.status in ['accepted', 'declined']
@@ -522,7 +526,6 @@ service cloud.firestore {
 
       // Cancel my outgoing request.
       allow update: if isPairParticipant(pairId)
-        && validFriendFields(request.resource.data, pairId)
         && resource.data.status == 'pending'
         && resource.data.from == request.auth.uid
         && request.resource.data.status == 'cancelled'
@@ -532,15 +535,22 @@ service cloud.firestore {
       // Remove a friendship (either side). Status stays as 'removed' so
       // the grandfather migration cannot silently recreate the friendship.
       allow update: if isPairParticipant(pairId)
-        && validFriendFields(request.resource.data, pairId)
         && resource.data.status == 'accepted'
+        && request.resource.data.status == 'removed'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time;
+
+      // Mark a declined/cancelled pair removed (either side), so an
+      // unfriend of a legacy chat is recorded and migration cannot
+      // silently recreate the friendship.
+      allow update: if isPairParticipant(pairId)
+        && resource.data.status in ['declined', 'cancelled']
         && request.resource.data.status == 'removed'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
         && request.resource.data.updatedAt == request.time;
 
       // Re-send a request after decline/cancel/removal (either side).
       allow update: if isPairParticipant(pairId)
-        && validFriendFields(request.resource.data, pairId)
         && resource.data.status in ['declined', 'cancelled', 'removed']
         && request.resource.data.status == 'pending'
         && request.resource.data.from == request.auth.uid
