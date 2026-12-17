@@ -7,7 +7,7 @@
      itself once when a new worker takes control (see index.html).
    - Handles Web Push payloads IF a push sender is configured later.
    - Never caches Firebase/API traffic or user data. */
-const CACHE = 'chatnest-shell-v39';
+const CACHE = 'chatnest-shell-v40';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './badge-192.png', './login-bg.jpg', './logo.jpg', './nest-logo.jpg', './nest-ghost.jpg', './neon-logo.png'];
 
 self.addEventListener('install', (event) => {
@@ -42,17 +42,37 @@ self.addEventListener('fetch', (event) => {
 
   const isPage = req.mode === 'navigate' || /\/(?:index\.html)?$/.test(url.pathname);
   const isCode = /\.(?:js|webmanifest)$/.test(url.pathname);
-  if (isPage || isCode) {
+  if (isPage) {
+    /* Fast start: serve the cached shell instantly, refresh it in the
+       background. A new service worker still takes over immediately
+       (skipWaiting + controllerchange reload), so updates are not stuck. */
+    event.respondWith(
+      caches.match('./index.html', { ignoreSearch: true }).then((hit) => {
+        const net = fetch(req, { cache: 'no-store' })
+          .then((res) => {
+            if (res.ok) {
+              const copy = res.clone();
+              caches.open(CACHE).then((cache) => cache.put('./index.html', copy)).catch(() => {});
+            }
+            return res;
+          })
+          .catch(() => hit);
+        return hit || net;
+      })
+    );
+    return;
+  }
+  if (isCode) {
     event.respondWith(
       fetch(req, { cache: 'no-store' })
         .then((res) => {
           if (res.ok) {
             const copy = res.clone();
-            caches.open(CACHE).then((cache) => cache.put(isPage ? './index.html' : req, copy)).catch(() => {});
+            caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
           }
           return res;
         })
-        .catch(() => caches.match(isPage ? './index.html' : req, { ignoreSearch: true }))
+        .catch(() => caches.match(req, { ignoreSearch: true }))
     );
     return;
   }
