@@ -476,8 +476,13 @@ service cloud.firestore {
           && (resource.data.a == request.auth.uid || resource.data.b == request.auth.uid))
       );
 
-      // Send a request, or create an accepted document when migrating a
-      // pre-existing chat (only with proof the other side engaged).
+      // Send a request, create an accepted document when migrating a
+      // pre-existing chat (only with proof the other side engaged), or
+      // create a removed document to unfriend a grandfathered friend
+      // who has no document yet (only when this pair really had a
+      // pre-existing chat: the other side engaged, or the other user
+      // is in my own chatWith list). The removed document then stops
+      // the migration from silently recreating the friendship.
       allow create: if isPairParticipant(pairId)
         && validFriendFields(request.resource.data, pairId)
         && request.resource.data.from == request.auth.uid
@@ -493,6 +498,14 @@ service cloud.firestore {
           || (
             request.resource.data.status == 'accepted'
             && legacyEngaged(otherPairUid(pairId), pairId)
+          )
+          || (
+            request.resource.data.status == 'removed'
+            && (
+              legacyEngaged(otherPairUid(pairId), pairId)
+              || get(/databases/$(database)/documents/users/$(request.auth.uid))
+                   .data.get('chatWith', []).hasAny([otherPairUid(pairId)])
+            )
           )
         );
 
