@@ -14,7 +14,7 @@
 <script>
 (function(){window.__LOGO='logo.jpg';window.__LOGO_BIG='logo.jpg';
 try{var l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest?v=9';document.head.appendChild(l)}catch(e){}
-window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});navigator.serviceWorker.register('sw.js?v=51',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})}
+window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});navigator.serviceWorker.register('sw.js?v=52',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})}
 window.__dip=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__dip=e;document.dispatchEvent(new Event('dipready'))});
 })();
 </script>
@@ -1342,7 +1342,7 @@ var _a=window.alert.bind(window),_c=window.confirm.bind(window);window.alert=fun
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut,GoogleAuthProvider,FacebookAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,EmailAuthProvider,linkWithCredential,updatePassword,sendPasswordResetEmail,setPersistence,browserLocalPersistence,reauthenticateWithCredential,reauthenticateWithPopup,deleteUser} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,addDoc,collection,query,where,orderBy,limitToLast,onSnapshot,updateDoc,serverTimestamp,runTransaction,deleteField,deleteDoc,limit,getDocs,getDocFromServer,getDocsFromServer} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,addDoc,collection,query,where,orderBy,limitToLast,onSnapshot,updateDoc,serverTimestamp,runTransaction,deleteField,deleteDoc,limit,getDocs,getDocFromServer,getDocsFromServer} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={
   apiKey:"AIzaSyBOsphfbqYmzQvRrmsduX-dOwg9_ydWsBQ",
@@ -1352,7 +1352,11 @@ const firebaseConfig={
   messagingSenderId:"699677964208",
   appId:"1:699677964208:web:4f8dce99ff6625887dc875"
 };
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const app=initializeApp(firebaseConfig),auth=getAuth(app);
+/* Offline persistence: ডাউনলোড করা অ্যাপে নেট না থাকলেও আগের চ্যাট/মেসেজ
+   IndexedDB cache থেকে সাথে সাথে খোলে; স্লো নেটেও স্ক্রিন সার্ভারের অপেক্ষায় আটকায় না।
+   কোনো কারণে চালু না হলে আগের মতোই চলবে। */
+let db;try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=getFirestore(app)}
 /* লগইন স্থায়ী রাখা হয়; ব্রাউজারে ৫ মিনিটের নিয়ম নিচে আলাদাভাবে প্রয়োগ হয় */
 setPersistence(auth,browserLocalPersistence).catch(()=>{});
 const LANG=(()=>{try{return localStorage.getItem('lang')==='en'?'en':'bn'}catch(e){return 'bn'}})(),LG=(b,e)=>LANG==='en'?e:b;
@@ -1526,7 +1530,7 @@ function cinfo(u){const id=[me.uid,u.uid].sort().join('_'),d=(chatInfo[id]||[]).
   return{id,un:d.filter(m=>m.from!==me.uid&&!m.deleted&&m.ts&&m.ts.seconds>r).length,l:d[d.length-1]}}
 const lastT=u=>{const l=cinfo(u).l;return l&&l.ts?l.ts.seconds:0};
 let markedDel={};
-function watch(id){if(watched[id])return;watched[id]=1;unsubs.push(onSnapshot(query(collection(db,'chats',id,'messages'),orderBy('ts'),limitToLast(30)),s=>{const arr=s.docs.map(d=>({...d.data(),_id:d.id})),first=!seen[id];seen[id]=seen[id]||{};arr.forEach(x=>{if(!seen[id][x._id]){seen[id][x._id]=1;if(!first&&me&&x.from!==me.uid&&x.ts&&!x.deleted&&!isHid(id,x))notifyMsg(id,users[x.from]||{uid:x.from,username:'?'},x)}});chatInfo[id]=arr;try{let __lt=0;arr.forEach(x=>{if(x.from!==me.uid&&x.ts&&x.ts.seconds>__lt)__lt=x.ts.seconds});const __mine=users[me.uid]||me,__old=(__mine.delivered&&__mine.delivered[id])||0;if(__lt>__old&&markedDel[id]!==__lt){markedDel[id]=__lt;updateDoc(doc(db,'users',me.uid),{delivered:{...(__mine.delivered||{}),[id]:__lt}}).catch(()=>{markedDel[id]=0})}}catch(e){}drawUsers()},()=>{delete watched[id];setTimeout(()=>{if(me)watch(id)},5000)}))}
+function watch(id){if(watched[id])return;watched[id]=1;unsubs.push(onSnapshot(query(collection(db,'chats',id,'messages'),orderBy('ts'),limitToLast(30)),s=>{const arr=s.docs.map(d=>({...d.data(),_id:d.id})),first=!seen[id];seen[id]=seen[id]||{};arr.forEach(x=>{if(!seen[id][x._id]){seen[id][x._id]=1;if(!first&&me&&x.from!==me.uid&&x.ts&&!x.deleted&&!isHid(id,x))notifyMsg(id,users[x.from]||{uid:x.from,username:'?'},x)}});chatInfo[id]=arr;try{cnSaveMsgs(id,arr)}catch(e){}try{let __lt=0;arr.forEach(x=>{if(x.from!==me.uid&&x.ts&&x.ts.seconds>__lt)__lt=x.ts.seconds});const __mine=users[me.uid]||me,__old=(__mine.delivered&&__mine.delivered[id])||0;if(__lt>__old&&markedDel[id]!==__lt){markedDel[id]=__lt;updateDoc(doc(db,'users',me.uid),{delivered:{...(__mine.delivered||{}),[id]:__lt}}).catch(()=>{markedDel[id]=0})}}catch(e){}drawUsers()},()=>{delete watched[id];setTimeout(()=>{if(me)watch(id)},5000)}))}
 function rowFill(el,u){
   const {id,un,l}=cinfo(u);watch(id);
   setAv(el.querySelector('.av'),u);el.querySelector('.pd').style.display=isOn(u)&&!isBlockedBy(u.uid)?'block':'none';
@@ -2810,7 +2814,15 @@ function searchPreview(u){
 }
 function chatBadge(){const b=$('#cbadge');if(!b||!me)return;let n=0;Object.values(users).forEach(u=>{if(u.uid!==me.uid&&!isNest(u)&&!isArch(u.uid)&&!isMuted(u.uid))n+=cinfo(u).un||0});b.textContent=n>99?'99+':n;b.style.display=n?'grid':'none'}
 function frBadge(){const b=$('#frbadge');if(!b||!me)return;const n=Object.values(fr||{}).filter(d=>d.status==='pending'&&d.to===me.uid).length;b.textContent=n>99?'99+':n;b.style.display=n?'grid':'none'}
-function drawUsers(){
+let __drawPend=false;
+function drawUsers(){ /* অনেক snapshot একসাথে এলে পুরো তালিকা বারবার না এঁকে একবারে আঁকা হয় */
+  if(__drawPend)return;__drawPend=true;
+  requestAnimationFrame(()=>{__drawPend=false;
+    if(!me)return;
+    if($('#home').classList.contains('hide')&&!isDesk()){try{chatBadge()}catch(e){}return}
+    drawUsersNow()});
+}
+function drawUsersNow(){
   const box=$('#list'),t='';box.innerHTML='';delete box.dataset.cnboot;box.removeAttribute('aria-busy');
   const cw=(users[me.uid]||me).chatWith||[];
   const arr=Object.values(users).filter(x=>t||(showArch?isArch(x.uid):!isArch(x.uid))).filter(x=>x.uid!==me.uid&&!isNest(x)&&(t?((x.username||'').toLowerCase().includes(t)||(x.name||'').toLowerCase().includes(t)):(isNest(x)||cw.includes(x.uid)||(x.chatWith||[]).includes(me.uid)||isFriend(x)||isPending(x)))).sort((a,b)=>(isNest(b)-isNest(a))||(isFav(b)-isFav(a))||(isPin(b.uid)-isPin(a.uid))||lastT(b)-lastT(a)||(a.username||'').localeCompare(b.username||''));
@@ -2821,12 +2833,14 @@ function drawUsers(){
   const rows=exact?arr.filter(x=>x.uid!==exact.uid):arr;
   if(!rows.length&&!exact&&!own){const e=document.createElement('div');e.className='hint2 sh';e.textContent=t?'এই ইউজারনেমে কাউকে পাওয়া যায়নি। ইউজারনেমটা ঠিকমতো লিখেছেন কি না দেখুন।':'কারও সাথে চ্যাট শুরু করতে উপরের সার্চ আইকনে টিপে ইউজারনেম দিয়ে খুঁজুন';box.appendChild(e);archFoot(box);return}
   if(rows.length)saveBoot(rows);else try{localStorage.removeItem('cn_boot')}catch(e){}
+  const __frag=document.createDocumentFragment();
   rows.forEach(u=>{
     const el=document.createElement('div');el.className='row g'+(cur&&cur.u.uid===u.uid?' active':'');el.dataset.uid=u.uid;
     el.innerHTML='<div class="aw"><div class="av"></div><i class="pd"></i></div><div class="grow"><b class="sh"></b><small class="sh"></small></div><div class="rt"><span class="tm sh"></span><i class="bd"></i></div>';
     rowFill(el,u);
-    holdRow(el,u);el.onclick=()=>{if(el._lp){el._lp=false;return}if(t)openVP(u);else openChat(u)};box.appendChild(el);
+    holdRow(el,u);el.onclick=()=>{if(el._lp){el._lp=false;return}if(t)openVP(u);else openChat(u)};__frag.appendChild(el);
   });
+  box.appendChild(__frag);
   archFoot(box);try{chatBadge()}catch(e){}
 }
 let __bootAt=0;
@@ -2905,7 +2919,7 @@ function redraw(keep){
   if(!cur)return;const box=$('#msgs'),st=box.scrollTop,nearBot=box.scrollHeight-st-box.clientHeight<300;box.innerHTML='';
   let ld='';
   if(isNest(cur.u)&&!msgDocs.length){box.innerHTML='<div class="nesthero"><img src="nest-ghost.jpg" alt="Nest Ai"><h3>'+LG('কীভাবে সাহায্য করতে পারি?','How can I help you?')+'</h3><p>Nest Ai · '+LG('ChatNest-এর AI সহকারী','ChatNest AI assistant')+'</p></div><div class="nestcards"><button type="button" data-nestcard="1"><b>'+LG('অ্যাপ নিয়ে প্রশ্ন','Ask about the app')+'</b><small>'+LG('কল, ছবি, নোটিফিকেশন, লগইন — যেকোনো প্রশ্ন করুন','Calls, photos, notifications, login — ask anything')+'</small></button><button type="button" data-nestcard="2"><b>'+LG('সমস্যা জানান','Report a problem')+'</b><small>'+LG('কোনো সমস্যা হলে লিখুন, আমরা ঠিক করে দেব','Tell us any problem, we will fix it')+'</small></button></div>';box.querySelectorAll('[data-nestcard]').forEach(b=>b.onclick=()=>{const q=b.dataset.nestcard==='1'?LG('ChatNest-এ কল কীভাবে করব?','How do I call in ChatNest?'):LG('আমার একটা সমস্যা হচ্ছে','I have a problem');$('#txt').value=q;$('#txt').oninput();act()})}
-  msgDocs.forEach(d=>{if(isHid(cur.id,d))return;if(d.ts&&d.ts.seconds){const k=dayLbl(d.ts.seconds*1000);if(k!==ld){ld=k;const c=document.createElement('div');c.className='dchip g sh';c.textContent=k;box.appendChild(c)}}box.appendChild(render(d,d._id))});
+  const __mf=document.createDocumentFragment();msgDocs.forEach(d=>{if(isHid(cur.id,d))return;if(d.ts&&d.ts.seconds){const k=dayLbl(d.ts.seconds*1000);if(k!==ld){ld=k;const c=document.createElement('div');c.className='dchip g sh';c.textContent=k;__mf.appendChild(c)}}__mf.appendChild(render(d,d._id))});box.appendChild(__mf);
   if(typeof paintPend==='function')paintPend(box);
   const __goBot=keep?false:nearBot;box.scrollTop=keep||!nearBot?st:box.scrollHeight;if(__goBot)requestAnimationFrame(()=>{if($('#msgs'))$('#msgs').scrollTop=$('#msgs').scrollHeight});const __md=$('#mdn');if(__md)__md.classList.toggle('hide',nearBot||keep);paintPin();if(typeof paintChatTools==='function')paintChatTools();if(!$('#csr').classList.contains('hide'))srRun(true);
 }
@@ -2917,15 +2931,39 @@ function markRead(){
     updateDoc(doc(db,'users',me.uid),{reads:{...(mine.reads||{}),[cur.id]:last}}).catch(()=>{markedAt[cur.id]=0})}
 }
 document.addEventListener('visibilitychange',markRead);
+/* হালকা local মেসেজ cache: চ্যাট খুললেই আগের মেসেজ সাথে সাথে দেখায়,
+   সার্ভার snapshot এলে মিলিয়ে নেওয়া হয়। PIN lock থাকলে cache ব্যবহার হয় না। */
+const cnPinOn=()=>{try{return !!localStorage.getItem('lkh')}catch(e){return false}};
+let __msgCacheAt={};
+function cnSaveMsgs(id,arr){
+  if(!me||cnPinOn()||!arr||!arr.length)return;
+  const now=Date.now();if(now-(__msgCacheAt[id]||0)<4000)return;__msgCacheAt[id]=now;
+  try{
+    let out=arr.slice(-60).map(x=>{const o={...x};
+      ['image','audio','poster'].forEach(k=>{if(o[k]&&String(o[k]).length>24000)delete o[k]});
+      if(o.ts&&o.ts.seconds)o.ts={seconds:o.ts.seconds};else delete o.ts;
+      return o});
+    let j=JSON.stringify(out);
+    while(j.length>260000&&out.length>5){out=out.slice(5);j=JSON.stringify(out)}
+    localStorage.setItem('cn_msgs_'+me.uid+'_'+id,j);
+  }catch(e){}
+}
+function cnLoadMsgs(id){
+  if(!me||cnPinOn())return[];
+  try{const a=JSON.parse(localStorage.getItem('cn_msgs_'+me.uid+'_'+id)||'[]');
+    return Array.isArray(a)?a.filter(x=>x&&x._id&&x.from):[]}catch(e){return[]}
+}
 function openChat(u){
   if(u.uid!==me.uid&&!isFriend(u)&&!isPending(u)){toast('ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হলেই মেসেজ পাঠানো যাবে');openVP(u);return}
-  if(inList('unr',u.uid))togList('unr',u.uid);srClose();cur={id:[me.uid,u.uid].sort().join('_'),u};msgDocs=[];
+  if(inList('unr',u.uid))togList('unr',u.uid);srClose();cur={id:[me.uid,u.uid].sort().join('_'),u};msgDocs=(chatInfo[cur.id]&&chatInfo[cur.id].length)?chatInfo[cur.id].slice():cnLoadMsgs(cur.id);
   paintHead(u);document.body.classList.toggle('nestchat',isNest(u));$('#txt').placeholder=isNest(u)?LG('যেকোনো কিছু জিজ্ঞেস করুন…','Ask anything…'):LG('মেসেজ লিখুন','Write a message');
   loadChatUI();show('#chat');document.querySelectorAll('#list .row').forEach(r=>r.classList.toggle('active',r.dataset.uid===u.uid));if(msgUnsub)msgUnsub();$('#msgs').innerHTML=isNest(u)?'<div class="nesthero"><img src="nest-ghost.jpg" alt="Nest Ai"><h3>How can I help you?</h3><p>Nest Ai · ChatNest-এর AI সহকারী</p></div><div class="nestcards"><div><b>অ্যাপ নিয়ে প্রশ্ন</b><small>কল, ছবি, নোটিফিকেশন, লগইন — যেকোনো প্রশ্ন করুন</small></div><div><b>সমস্যা জানান</b><small>কোনো সমস্যা হলে লিখুন, আমরা ঠিক করে দেব</small></div></div>':'';
+  if(msgDocs.length&&!isNest(u))redraw(false);
+  const __cid=cur.id;
   msgUnsub=onSnapshot(query(collection(db,'chats',cur.id,'messages'),orderBy('ts'),limitToLast(200)),s=>{
-    msgDocs=s.docs.map(d=>({...d.data(),_id:d.id}));msgDocs.forEach(m=>{if(m.exp&&m.exp<Date.now()&&m.from===me.uid){deleteMedia(cur.id,m);deleteDoc(doc(db,'chats',cur.id,'messages',m._id)).catch(()=>{})}});
+    msgDocs=s.docs.map(d=>({...d.data(),_id:d.id}));cnSaveMsgs(__cid,msgDocs);msgDocs.forEach(m=>{if(m.exp&&m.exp<Date.now()&&m.from===me.uid){deleteMedia(cur.id,m);deleteDoc(doc(db,'chats',cur.id,'messages',m._id)).catch(()=>{})}});
     redraw(false);markRead();
-  },()=>alert('মেসেজ লোড হয়নি। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন'));
+  },()=>{if(msgDocs.length)toast(LG('ইন্টারনেট নেই — আগের মেসেজ দেখানো হচ্ছে','No internet — showing previous messages'));else alert('মেসেজ লোড হয়নি। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন')});
   if(isDesk())setTimeout(()=>$('#txt')?.focus(),30);
 }
 $('#back').onclick=()=>{document.body.classList.remove('nestchat');srClose();stopRec(false);clrReply();if(msgUnsub)msgUnsub();msgUnsub=null;cur=null;msgDocs=[];drawUsers();show('#home')};
@@ -3474,7 +3512,7 @@ const pickFile=(cb,prof)=>{const i=document.createElement('input');i.type='file'
   cb(f);setTimeout(()=>i.remove(),1000)};
  document.body.appendChild(i);i.click()};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{alert('সংরক্ষণ করা যায়নি। ছোট ছবি দিয়ে আবার চেষ্টা করুন')}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
-function clearLocalUserData(){try{const exact=new Set(['hid','blkd','blkdOwner','delat','arch','mute','mutet','pin','cstar','unr','sreplies','nseen','nsn','cmute','cn_boot','lkh','bioid','lk_fail','lk_until','csall']);try{Object.keys(unlockedChats||{}).forEach(k=>delete unlockedChats[k])}catch(e){}Object.keys(localStorage).forEach(k=>{if(exact.has(k)||k.startsWith('dr_')||k.startsWith('cs_')||k.startsWith('wpimg_'))localStorage.removeItem(k)})}catch(e){}}
+function clearLocalUserData(){try{const exact=new Set(['hid','blkd','blkdOwner','delat','arch','mute','mutet','pin','cstar','unr','sreplies','nseen','nsn','cmute','cn_boot','lkh','bioid','lk_fail','lk_until','csall']);try{Object.keys(unlockedChats||{}).forEach(k=>delete unlockedChats[k])}catch(e){}Object.keys(localStorage).forEach(k=>{if(exact.has(k)||k.startsWith('dr_')||k.startsWith('cs_')||k.startsWith('wpimg_')||k.startsWith('cn_msgs_'))localStorage.removeItem(k)})}catch(e){}}
 async function safeSignOut(){try{if(me)await deleteDoc(doc(db,'users',me.uid,'private','push'))}catch(e){}try{await signOut(auth)}catch(e){toast(LG('লগআউট হয়নি, আবার চেষ্টা করুন','Logout failed, try again'));return}clearLocalUserData();users={};schedItems=[];pendSent={};pendReply={};chatInfo={};msgDocs=[];pushReady=false}
 const DEF=getComputedStyle(document.body).backgroundImage;
 const hsl=([r,g,b])=>{r/=255;g/=255;b/=255;const x=Math.max(r,g,b),n=Math.min(r,g,b),l=(x+n)/2,d=x-n;let h=0,s=0;if(d){s=d/(1-Math.abs(2*l-1));h=x===r?((g-b)/d)%6:x===g?(b-r)/d+2:(r-g)/d+4;h=(h*60+360)%360}return[h,s,l]};
