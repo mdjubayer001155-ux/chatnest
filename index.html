@@ -14,7 +14,7 @@
 <script>
 (function(){window.__LOGO='logo.jpg';window.__LOGO_BIG='logo.jpg';
 try{var l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest?v=9';document.head.appendChild(l)}catch(e){}
-window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});navigator.serviceWorker.register('sw.js?v=57',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})}
+window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});navigator.serviceWorker.register('sw.js?v=58',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})}
 window.__dip=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__dip=e;document.dispatchEvent(new Event('dipready'))});
 })();
 </script>
@@ -1109,6 +1109,26 @@ html.lt .nestcards small{color:#5b6579}
 .vpbt i,.iab i{width:42px;height:42px;background:var(--inp);border:1px solid var(--edge);color:var(--ic)}
 .vpbt .ico,.iab .ico{width:21px;height:21px}
 html.lt .vpbt button,html.lt .iab button{background:var(--card)!important;color:var(--tx)!important}
+/* ===== Composer professional size (WhatsApp/Messenger মতো) ===== */
+#chat .cb{align-items:flex-end;gap:4px;padding:6px 8px calc(10px + env(safe-area-inset-bottom,0))}
+#chat .cb .ic{width:44px;height:44px;min-width:44px;border-radius:50%;flex:none;display:grid;place-items:center;margin-bottom:4px}
+#chat .cb .ic svg{width:25px;height:25px}
+#chat .cb #mic,#chat .cb #act{width:52px;height:52px;min-width:52px;margin-bottom:0}
+#chat .cb #mic svg,#chat .cb #act svg{width:26px;height:26px}
+#chat .inp{flex:1 1 auto;min-width:0;min-height:52px;border-radius:26px;padding:6px 16px;margin:0;display:flex;align-items:center}
+#chat .inp textarea{font-size:16px;line-height:1.35;padding:8px 0;min-height:24px;max-height:120px;width:100%}
+#chat .inp textarea::placeholder{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ===== Chat header normal size ===== */
+#chat .hd{gap:2px;padding:calc(6px + env(safe-area-inset-top,0)) 8px 6px}
+#chat .hd .ic{width:44px;height:44px;min-width:44px;border-radius:50%;background:transparent!important;border:0;position:relative;display:grid;place-items:center;flex:none}
+#chat .hd .ic::before{content:"";position:absolute;inset:3px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.10)}
+html.lt #chat .hd .ic::before{background:rgba(20,30,60,.05);border-color:rgba(20,30,60,.10)}
+#chat .hd .ic svg,#chat .hd .ic .ico{width:20px;height:20px;position:relative;z-index:1}
+#chat .hd .av{width:40px;height:40px;flex:none}
+#chat .hd .aw{flex:none;margin:0 2px}
+#chat .hd .grow{flex:1 1 auto;min-width:0}
+#chat .hd .grow b{font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chat .hd .grow small{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
