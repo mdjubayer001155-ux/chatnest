@@ -1092,6 +1092,22 @@ html.lt .nestcards small{color:#5b6579}
 #crop{background:var(--bg);color:var(--tx)}#crop h3{color:var(--tx)}
 #cro_cancel{background:var(--card);color:var(--tx);border:1px solid var(--edge)}
 .srpv{background:var(--card);color:var(--tx)}
+
+/* ===== প্রোফাইল ফিট (2026-12-18): পাশে সরে যাওয়া ও বড় বাটন ঠিক =====
+   কারণ ছিল: .vphd-তে margin:0 -12px (পেজের চেয়ে 24px চওড়া) আর
+   .vpbt-র ৪টা 84px বাটন + gap = 390px, ফোনের স্ক্রিনের চেয়ে বেশি।
+   আইকন সাদা ছিল হালকা বৃত্তের ওপর, @username সাদা ছিল হালকা পটভূমিতে। */
+#vp{overflow-x:hidden}
+#vp .vphd{margin:0;width:100%;max-width:100%}
+#vp .vpc{width:100%;max-width:100%;box-sizing:border-box;padding:0 14px 30px}
+#vp .vpc>*{max-width:100%}
+.phd .phinfo .phu{color:var(--mut);text-shadow:none}
+.vpbt,.iab{display:flex;gap:8px;justify-content:center;width:100%;max-width:430px;margin-left:auto;margin-right:auto;box-sizing:border-box}
+.vpbt button,.iab button{flex:1 1 0;min-width:0;width:auto;min-height:74px;padding:10px 2px 8px;border-radius:18px;background:var(--card)!important;color:var(--tx)!important;border:1px solid var(--edge);font-size:12px;font-weight:650;line-height:1.25}
+.vpbt button span,.iab button span{max-width:100%;overflow-wrap:anywhere;text-align:center}
+.vpbt i,.iab i{width:42px;height:42px;background:var(--inp);border:1px solid var(--edge);color:var(--ic)}
+.vpbt .ico,.iab .ico{width:21px;height:21px}
+html.lt .vpbt button,html.lt .iab button{background:var(--card)!important;color:var(--tx)!important}
 </style>
 </head>
 <body>
