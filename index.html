@@ -14,7 +14,7 @@
 <script>
 (function(){window.__LOGO='logo.jpg';window.__LOGO_BIG='logo.jpg';
 try{var l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest?v=9';document.head.appendChild(l)}catch(e){}
-window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});navigator.serviceWorker.register('sw.js?v=52',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})}
+window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});navigator.serviceWorker.register('sw.js?v=56',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})}
 window.__dip=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__dip=e;document.dispatchEvent(new Event('dipready'))});
 })();
 </script>
@@ -1461,7 +1461,7 @@ $('#gg').onclick=async()=>{if($('#gg').disabled)return;$('#gg').disabled=true;$(
   const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
   try{await signInWithPopup(auth,p)}
   catch(x){
-    if(x.code==='auth/popup-blocked'||x.code==='auth/operation-not-supported-in-this-environment')return signInWithRedirect(auth,p);
+    if(x.code==='auth/popup-blocked'||x.code==='auth/operation-not-supported-in-this-environment')await signInWithRedirect(auth,p).catch(gerr);return;
     gerr(x);
   }finally{$('#gg').disabled=false;$('#fb').disabled=false}
 };
@@ -1472,13 +1472,14 @@ $('#fb').onclick=async()=>{if($('#fb').disabled)return;$('#fb').disabled=true;$(
   try{await signInWithPopup(auth,p)}
   catch(x){
     if(x.code==='auth/operation-not-allowed'||x.code==='auth/configuration-not-found'){$('#aerr').textContent='Facebook লগইন এখনো চালু হয়নি। Google বা ইমেইল দিয়ে লগইন করুন';return}
-    if(x.code==='auth/popup-blocked'||x.code==='auth/operation-not-supported-in-this-environment')return signInWithRedirect(auth,p);
+    if(x.code==='auth/popup-blocked'||x.code==='auth/operation-not-supported-in-this-environment')await signInWithRedirect(auth,p).catch(gerr);return;
     gerr(x);
   }finally{$('#fb').disabled=false;$('#gg').disabled=false}
 };
 $('#sgo').onclick=async()=>{
   const u=auth.currentUser,n=$('#sun').value.trim().toLowerCase(),p=$('#spw').value,iv=cleanText($('#sinv').value,64),er=m=>$('#serr').textContent=m;
   if(!u)return;
+  if(!u.email)return er('এই অ্যাকাউন্টে ইমেইল পাওয়া যায়নি। Google বা ইমেইল দিয়ে লগইন করুন, অথবা Facebook-এ ইমেইলের অনুমতি দিয়ে আবার চেষ্টা করুন।');
   if(!NAME.test(n)||n.includes('..'))return er('ইউজারনেম ৩-২০ অক্ষর, শুধু a-z 0-9 . _');
   if(p.length<8||p.length>128)return er('পাসওয়ার্ড কমপক্ষে ৮ অক্ষর দিন');
   $('#sgo').disabled=true;
@@ -1500,7 +1501,7 @@ async function route(u){
   try{const b=JSON.parse(localStorage.getItem('cn_boot')||'null');if(b&&b.uid===u.uid){show('#home');tabTo('list')}}catch(e){}
   const d=await getDoc(doc(db,'users',u.uid));
   if(!d.exists()){
-    $('#sem').textContent='ইমেইল: '+(u.email||'')+'\nএকটি ইউজারনেম ও পাসওয়ার্ড ঠিক করুন। পরে এগুলো দিয়েই লগইন করতে পারবেন।';
+    $('#sem').textContent=u.email?('ইমেইল: '+u.email+'\nএকটি ইউজারনেম ও পাসওয়ার্ড ঠিক করুন। পরে এগুলো দিয়েই লগইন করতে পারবেন।'):'এই অ্যাকাউন্টে ইমেইল পাওয়া যায়নি। Google বা ইমেইল দিয়ে লগইন করুন, অথবা Facebook-এ ইমেইলের অনুমতি দিয়ে আবার চেষ্টা করুন।';
     $('#sem').style.whiteSpace='pre-line';$('#sun').value='';$('#spw').value='';$('#sinv').value='';$('#serr').textContent='';
     show('#setup');return;
   }
@@ -1509,7 +1510,7 @@ async function route(u){
   show('#home');tabTo('list');pres(true);logEv('open');watchPriv();watchBlocks();listUsers();watchFriends();watchNotice();watchNotifs();watchCalls();(window.requestIdleCallback?requestIdleCallback(()=>initPush(),{timeout:4000}):setTimeout(initPush,2500));
 }
 onAuthStateChanged(auth,u=>{
-  unsubs.forEach(f=>f());unsubs=[];chatInfo={};watched={};seen={};priv={hid:{},delat:{},cs:{},sr:[]};blockedBy={};blkMirrorSig='';fr={};frA={};frB={};frReady=false;frMig={};vpUid=null;try{if(!cEnded)endCall(true,'ended');incHide()}catch(e){}if(msgUnsub)msgUnsub();msgUnsub=null;cur=null;
+  unsubs.forEach(f=>f());unsubs=[];try{pushReady=false;pushTries=0}catch(e){}chatInfo={};watched={};seen={};priv={hid:{},delat:{},cs:{},sr:[]};blockedBy={};blkMirrorSig='';fr={};frA={};frB={};frReady=false;frMig={};vpUid=null;try{if(!cEnded)endCall(true,'ended');incHide()}catch(e){}if(msgUnsub)msgUnsub();msgUnsub=null;cur=null;
   if(!u){me=null;__routedUid='';try{localStorage.removeItem('cn_boot')}catch(e){}if(reg)$('#toggle').onclick();$('#pw').value='';$('#spw').value='';show('#auth');return}
   if(claiming)return;
   if(!isApp()){const _last=+localStorage.getItem('cn_last')||0;if(_last&&Date.now()-_last>5*60*1000){signOut(auth).catch(()=>{});show('#auth');return}}
@@ -1562,7 +1563,7 @@ function rowFill(el,u){
 }
 let rpl=null;
 function setReply(x){rpl={id:x._id,from:x.from,text:snip(x)};$('#rpl').textContent=x.from===me.uid?LG('নিজের মেসেজের উত্তর দিচ্ছেন','Replying to yourself'):LG(nm(x.from)+'-এর মেসেজের উত্তর দিচ্ছেন','Replying to '+nm(x.from));if(isVer(users[x.from]))$('#rpl').insertAdjacentHTML('beforeend',TICK);$('#rpt').textContent=rpl.text;$('#rpb').classList.remove('hide');$('#txt').focus();vib(15)}
-function clrReply(){if(edS){const __d=edS.draft||'';edS=null;$('#txt').value=__d;if(cur){__d?ls.set('dr_'+cur.id,__d):ls.del('dr_'+cur.id)}}rpl=null;$('#rpb').classList.add('hide')}
+function clrReply(){if(edS){const __d=edS.draft||'',__cid=edS.cid||(cur&&cur.id);edS=null;if(__cid){__d?ls.set('dr_'+__cid,__d):ls.del('dr_'+__cid)}if(cur&&cur.id===__cid)$('#txt').value=__d}rpl=null;$('#rpb').classList.add('hide')}
 $('#rpx').onclick=()=>{clrReply();$('#txt').oninput()};
 function swipe(n,x){
   let sx=0,sy=0,dx=0,on=false;const back=()=>{n.style.transition='transform .2s';n.style.transform='';on=false};
@@ -2561,7 +2562,7 @@ async function nestReply(clean,C){
 }
 const isFriend=u=>{if(!u||!me)return false;if(u.uid===me.uid)return true;if(isNest(u))return true;const d=frDoc(u);
   if(d)return d.status==='accepted';
-  return frReady&&isConn(u)};
+  return frReady&&legacyProof(u)};
 const legacyProof=u=>{const id=pairId(u.uid);return (u.chatWith||[]).includes(me.uid)||!!(u.typing&&id in u.typing)||!!(u.reads&&id in u.reads)};
 const canMsg=u=>isNest(u)||(()=>{const d=frDoc(u);return d?d.status==='accepted':legacyProof(u)})();
 /* ফ্রেন্ড রিকোয়েস্টের নিয়ম: যে রিকোয়েস্ট পাঠিয়েছে সে অ্যাক্সেপ্টের আগে
@@ -2571,18 +2572,19 @@ const canMsg=u=>isNest(u)||(()=>{const d=frDoc(u);return d?d.status==='accepted'
    ডিক্লাইন/রিমুভ হলে মেসেজ বন্ধ; পুরনো grandfathered চ্যাট সীমাহীন। */
 const PEND_MAX=3;
 const isPending=u=>{const d=frDoc(u);return !!d&&d.status==='pending'};
-let pendSent={},pendReply={};
+let pendSent={},pendReply={},pendCycle={};
+const pendReset=(id,since)=>{if(pendCycle[id]!==since){pendCycle[id]=since;pendSent[id]=0;delete pendReply[id]}};
 const pendSince=u=>{const d=frDoc(u);const t=d&&((d.updatedAt&&d.updatedAt.seconds)||(d.createdAt&&d.createdAt.seconds));return t?t*1000-5000:0};
 function pendCount(u){
-  if(!u||!me)return 0;const id=pairId(u.uid),since=pendSince(u);
+  if(!u||!me)return 0;const id=pairId(u.uid),since=pendSince(u);pendReset(id,since);
   const arr=(cur&&cur.id===id&&msgDocs.length)?msgDocs:(chatInfo[id]||null);
   if(arr){const n=arr.filter(m=>m.from===me.uid&&(!m.ts||!m.ts.seconds||m.ts.seconds*1000>=since)).length;
-    if(n>(pendSent[id]||0))pendSent[id]=n}
+    pendSent[id]=Math.max(n,pendSent[id]||0)}
   return pendSent[id]||0}
 const pendLeft=u=>Math.max(0,PEND_MAX-pendCount(u));
 const pendDir=u=>{const d=frDoc(u);return d&&d.status==='pending'?(d.from===me.uid?'out':'in'):null};
 function pendReplied(u){
-  if(!u||!me)return false;const id=pairId(u.uid),since=pendSince(u);
+  if(!u||!me)return false;const id=pairId(u.uid),since=pendSince(u);pendReset(id,since);
   if(pendReply[id])return true;
   const arr=(cur&&cur.id===id&&msgDocs.length)?msgDocs:(chatInfo[id]||null);
   if(arr&&arr.some(m=>m.from===u.uid&&(!m.ts||!m.ts.seconds||m.ts.seconds*1000>=since)))pendReply[id]=1;
@@ -2591,13 +2593,12 @@ const pendUnlocked=u=>isPending(u)&&(pendDir(u)==='in'||pendReplied(u));
 const canSendNow=u=>!inList('blkd',u.uid)&&!isBlockedBy(u.uid)&&(canMsg(u)||pendUnlocked(u)||(isPending(u)&&pendLeft(u)>0));
 async function pendCheckFresh(u){
   /* পাঠানোর আগে সার্ভার থেকে গুনে যাচাই: নিজের মেসেজ কয়টা, উত্তর এসেছে কিনা */
-  try{const since=pendSince(u),id=pairId(u.uid);
-    const[mine,theirs]=await Promise.all([
-      getDocs(query(collection(db,'chats',id,'messages'),where('from','==',me.uid),limit(50))),
-      getDocs(query(collection(db,'chats',id,'messages'),where('from','==',u.uid),limit(50)))]);
-    let n=0;mine.forEach(d=>{const m=d.data();if(!m.ts||!m.ts.seconds||m.ts.seconds*1000>=since)n++});
+  try{const since=pendSince(u),id=pairId(u.uid);pendReset(id,since);
+    const all=await getDocs(query(collection(db,'chats',id,'messages'),orderBy('ts'),limitToLast(200)));
+    let n=0;all.forEach(d=>{const m=d.data();const t=m.ts&&m.ts.seconds?m.ts.seconds*1000:0;
+      if(m.from===me.uid&&(!t||t>=since))n++;
+      if(m.from===u.uid&&(!t||t>=since))pendReply[id]=1});
     pendSent[id]=n;
-    theirs.forEach(d=>{const m=d.data();if(!m.ts||!m.ts.seconds||m.ts.seconds*1000>=since)pendReply[id]=1});
     return{n,replied:!!pendReply[id]}}catch(e){return{n:pendCount(u),replied:pendReplied(u)}}}
 const frState=u=>{const d=frDoc(u);if(isFriend(u))return'friend';if(!d)return'none';
   if(d.status==='pending')return d.from===me.uid?'out':'in';return'none'};
@@ -3097,7 +3098,8 @@ function openChat(u){
   if(msgDocs.length&&!isNest(u))redraw(false);
   const __cid=cur.id;
   msgUnsub=onSnapshot(query(collection(db,'chats',cur.id,'messages'),orderBy('ts'),limitToLast(200)),s=>{
-    msgDocs=s.docs.map(d=>({...d.data(),_id:d.id}));cnSaveMsgs(__cid,msgDocs);msgDocs.forEach(m=>{if(m.exp&&m.exp<Date.now()&&m.from===me.uid){deleteMedia(cur.id,m);deleteDoc(doc(db,'chats',cur.id,'messages',m._id)).catch(()=>{})}});
+    if(!cur||cur.id!==__cid)return;
+    msgDocs=s.docs.map(d=>({...d.data(),_id:d.id}));cnSaveMsgs(__cid,msgDocs);msgDocs.forEach(m=>{if(m.exp&&m.exp<Date.now()&&m.from===me.uid){deleteMedia(__cid,m);deleteDoc(doc(db,'chats',__cid,'messages',m._id)).catch(()=>{})}});
     redraw(false);markRead();
   },()=>{if(msgDocs.length)toast(LG('ইন্টারনেট নেই — আগের মেসেজ দেখানো হচ্ছে','No internet — showing previous messages'));else alert('মেসেজ লোড হয়নি। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন')});
   if(isDesk())setTimeout(()=>$('#txt')?.focus(),30);
@@ -3117,7 +3119,7 @@ async function send(data,tgt){const C=tgt||cur;if(!C)throw new Error('no_chat');
   if(!cw.includes(C.u.uid))updateDoc(doc(db,'users',me.uid),{chatWith:[...cw,C.u.uid]}).catch(()=>{});
   if(isNest(C.u))nestReply(clean,C);
 }
-const sendTxt=()=>{if(!cur)return;const t=cleanText($('#txt').value,4000);if(!t)return;const C=cur;try{updateDoc(doc(db,'users',me.uid),{['typing.'+C.id]:0}).catch(()=>{})}catch(e){}if(edS){const e=edS;edS=null;clrReply();$('#txt').value='';$('#txt').oninput();updateDoc(doc(db,'chats',C.id,'messages',e.id),{text:t,edited:true}).catch(()=>{if(cur&&cur.id===C.id&&!$('#txt').value){$('#txt').value=t;$('#txt').oninput()}toast(LG('এডিট করা যায়নি — লেখাটা ফিরিয়ে দেওয়া হয়েছে','Edit failed — text restored'))});return}$('#txt').value='';$('#txt').oninput();ls.del('dr_'+C.id);send({text:t},C).catch(()=>{if(cur&&cur.id===C.id&&!$('#txt').value){$('#txt').value=t;ls.set('dr_'+C.id,t);$('#txt').oninput()}else ls.set('dr_'+C.id,t);toast(LG('মেসেজ পাঠানো যায়নি — লেখাটা ফিরিয়ে দেওয়া হয়েছে','Message not sent — text restored'))})};
+const sendTxt=()=>{if(!cur)return;const t=cleanText($('#txt').value,4000);if(!t)return;const C=cur;try{updateDoc(doc(db,'users',me.uid),{['typing.'+C.id]:0}).catch(()=>{})}catch(e){}if(edS){const e=edS;clrReply();$('#txt').oninput();updateDoc(doc(db,'chats',C.id,'messages',e.id),{text:t,edited:true}).catch(()=>{if(cur&&cur.id===C.id&&!$('#txt').value){$('#txt').value=t;$('#txt').oninput()}toast(LG('এডিট করা যায়নি — লেখাটা ফিরিয়ে দেওয়া হয়েছে','Edit failed — text restored'))});return}$('#txt').value='';$('#txt').oninput();ls.del('dr_'+C.id);send({text:t},C).catch(()=>{if(cur&&cur.id===C.id&&!$('#txt').value){$('#txt').value=t;ls.set('dr_'+C.id,t);$('#txt').oninput()}else ls.set('dr_'+C.id,t);toast(LG('মেসেজ পাঠানো যায়নি — লেখাটা ফিরিয়ে দেওয়া হয়েছে','Message not sent — text restored'))})};
 const SENDI='<svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>';
 $('#txt').oninput=()=>{const __tx=$('#txt');__tx.style.height='auto';__tx.style.height=Math.min(120,__tx.scrollHeight)+'px';const t=$('#txt').value.trim();$('#act').innerHTML=SENDI;$('#act').style.display=t?'':'none';const mc=$('#mic');if(mc)mc.style.display=t?'none':''};
 const act=()=>{if(!cur)return;if($('#txt').value.trim()){sendTxt();$('#txt').oninput()}};
@@ -3788,7 +3790,7 @@ function repairUserDoc(d,field){const fix={},badImg=(v,max)=>!(v===''||safeImg(v
   if('warnSeen'in d&&!(Number.isInteger(d.warnSeen)||(typeof d.warnSeen==='string'&&d.warnSeen.length<=64)))fix.warnSeen=deleteField();
   if('chatWith'in d&&!(Array.isArray(d.chatWith)&&d.chatWith.length<=500))fix.chatWith=Array.isArray(d.chatWith)?d.chatWith.slice(0,500):deleteField();
   [['reads',500],['typing',100],['rx',1000],['pm',500]].forEach(([k,max])=>{if(k in d&&!(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k])&&Object.keys(d[k]).length<=max))fix[k]=(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))?trimMap(d[k],max):deleteField()});
-  const pvOk=v=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).every(k=>['seen','photo','about','status'].includes(k));
+  const pvOk=v=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).every(k=>['seen','photo','about','status','details','friends'].includes(k));
   if('priv'in d&&!(pvOk(d.priv)&&Object.values(d.priv).every(v=>['all','contacts','except','none'].includes(v))))fix.priv=deleteField();
   if('privEx'in d&&!pvOk(d.privEx))fix.privEx=deleteField();
   return fix}
@@ -3876,10 +3878,10 @@ const cleanBlk=v=>{const o={};const a=Array.isArray(v)?v:(v&&typeof v==='object'
 function cachePriv(){JS('hid',priv.hid);JS('delat',priv.delat);JS('csall',priv.cs||{});JS('sreplies',cleanSR(priv.sr));JS('blkd',Object.keys(cleanBlk(priv.blk)));if(me)JS('blkdOwner',me.uid)}
 /* প্রতি চ্যাটের নিজের সেটিংস (থিম/ওয়ালপেপার, দ্রুত ইমোজি): users/{uid}/private/state-এর cs ম্যাপে সিঙ্ক হয়,
    localStorage-এ ক্যাশ থাকে। পুরোনো cs_<chatId> ও গ্লোবাল qe ডিফল্ট হিসেবে মাইগ্রেট হয়। */
-const cleanCS=v=>{const o={};if(!v||typeof v!=='object')return o;if(Number.isInteger(v.wp)&&v.wp>=0&&v.wp<30)o.wp=v.wp;if(typeof v.qe==='string'&&v.qe&&v.qe.length<=16&&!/[<>&]/.test(v.qe))o.qe=v.qe;if(Number.isFinite(v.fs)&&v.fs>=10&&v.fs<=24)o.fs=v.fs;if(v.fav===true)o.fav=true;if(v.dm===true)o.dm=true;if(v.lk===true)o.lk=true;if(Number.isInteger(v.bub)&&v.bub>=0&&v.bub<12)o.bub=v.bub;if(Number.isInteger(v.tone)&&v.tone>=0&&v.tone<4)o.tone=v.tone;if(v.wpu===true)o.wpu=true;return o};
+const cleanCS=v=>{const o={};if(!v||typeof v!=='object')return o;if(Number.isInteger(v.wp)&&v.wp>=0&&v.wp<16)o.wp=v.wp;if(typeof v.qe==='string'&&v.qe&&v.qe.length<=16&&!/[<>&]/.test(v.qe))o.qe=v.qe;if(Number.isFinite(v.fs)&&v.fs>=10&&v.fs<=24)o.fs=v.fs;if(v.fav===true)o.fav=true;if(v.dm===true)o.dm=true;if(v.lk===true)o.lk=true;if(Number.isInteger(v.bub)&&v.bub>=0&&v.bub<12)o.bub=v.bub;if(Number.isInteger(v.tone)&&v.tone>=0&&v.tone<4)o.tone=v.tone;if(v.wpu===true)o.wpu=true;return o};
 const chatSet=id=>({...cleanCS(J('cs_'+id)),...cleanCS((priv.cs||{})[id])});
 function setChatSet(id,patch){priv.cs=priv.cs||{};const c={...chatSet(id),...patch};Object.keys(c).forEach(k=>{if(c[k]==null)delete c[k]});priv.cs[id]=cleanCS(c);JS('cs_'+id,priv.cs[id]);savePriv();if(cur&&cur.id===id){loadChatUI();if($('#txt'))$('#txt').oninput&&$('#txt').oninput()}}
-function savePriv(fields){cachePriv();if(!me)return;const ref=doc(db,'users',me.uid,'private','state');priv.sr=cleanSR(priv.sr);const payload={hid:priv.hid,delat:priv.delat,cs:priv.cs||{},sr:priv.sr};setDoc(ref,payload,{mergeFields:['hid','delat','cs','sr']}).catch(()=>{setDoc(ref,{hid:priv.hid,delat:priv.delat,cs:priv.cs||{}},{merge:true}).catch(()=>{setDoc(ref,{hid:priv.hid,delat:priv.delat},{merge:true}).catch(()=>{})})})}
+function savePriv(fields){try{const hk=Object.keys(priv.hid||{});if(hk.length>1800){const keep={};hk.slice(-1800).forEach(k=>keep[k]=1);priv.hid=keep}}catch(e){}cachePriv();if(!me)return;const ref=doc(db,'users',me.uid,'private','state');priv.sr=cleanSR(priv.sr);const payload={hid:priv.hid,delat:priv.delat,cs:priv.cs||{},sr:priv.sr};setDoc(ref,payload,{mergeFields:['hid','delat','cs','sr']}).catch(()=>{setDoc(ref,{hid:priv.hid,delat:priv.delat,cs:priv.cs||{}},{merge:true}).catch(()=>{setDoc(ref,{hid:priv.hid,delat:priv.delat},{merge:true}).catch(()=>{})})})}
 /* ব্লক তালিকা সার্ভারে (private/state-এর blk): rules এই তালিকা দেখে মেসেজ/কল/রিকোয়েস্ট আটকায়।
    mergeFields দিয়ে পুরো blk ফিল্ড বদলানো হয়, নইলে আনব্লক করা নাম সার্ভারে থেকে যেত। */
 let blkDirty=false;
@@ -3904,7 +3906,7 @@ function syncBlockMirrors(){
     mine.forEach(uid=>{if(!have.has(uid))ops.push(setDoc(doc(db,'blocks',me.uid+'_'+uid),{blocker:me.uid,blocked:uid,at:Date.now()}))});
     have.forEach(uid=>{if(uid&&!mine.includes(uid))ops.push(deleteDoc(doc(db,'blocks',me.uid+'_'+uid)))});
     return Promise.allSettled(ops).then(rs=>{if(rs.every(r=>r.status==='fulfilled'))blkMirrorSig=sig});
-  }).catch(()=>{}).finally(()=>{blkMirrorBusy=false;if(blkMirrorPend){blkMirrorPend=false;syncBlockMirrors()}});
+  }).catch(()=>{}).finally(()=>{blkMirrorBusy=false;if(blkMirrorPend){blkMirrorPend=false;syncBlockMirrors()}else if(me&&sig!==blkMirrorSig)setTimeout(syncBlockMirrors,5000)});
 }
 function watchBlocks(){
   blockedBy={};
@@ -4076,7 +4078,7 @@ function delDlg(x){const b=$('#dlb');$('#dlt').textContent='মেসেজ ম�
   if(x.from===me.uid&&!x.deleted)A('সবার জন্য মুছুন',()=>delAll(x),true);
   A('নিজের জন্য মুছুন',()=>delMe(x),true);A('বাতিল');$('#dl').classList.remove('hide')}
 $('#dl').onclick=e=>e.target.id==='dl'&&$('#dl').classList.add('hide');
-function editMsg(x){edS={id:x._id,draft:$('#txt').value};$('#rpl').textContent='মেসেজ এডিট করছেন';$('#rpt').textContent=x.text;$('#rpb').classList.remove('hide');$('#txt').value=x.text;$('#txt').oninput();$('#txt').focus()}
+function editMsg(x){edS={id:x._id,cid:cur?cur.id:null,draft:$('#txt').value};$('#rpl').textContent='মেসেজ এডিট করছেন';$('#rpt').textContent=x.text;$('#rpb').classList.remove('hide');$('#txt').value=x.text;$('#txt').oninput();$('#txt').focus()}
 function msgMenu(x){
   const mine=x.from===me.uid,r=$('#msr'),dead=!!x.deleted;r.innerHTML='';
   if(!dead){RX.forEach(e=>{const b=document.createElement('button');b.textContent=e;const mineRx=((users[me.uid]||me).rx||{})[x._id]===e;b.className=mineRx?'on':'';b.setAttribute('aria-pressed',mineRx?'true':'false');b.onclick=()=>{closeMs();setRx(x,e)};r.appendChild(b)});
@@ -4237,7 +4239,7 @@ function mediaErr(e,kind){
 }
 function callUI(peer,kind,text){
   if(peer){const pnm=peer.name||peer.username||'';setAv($('#cav2'),peer);setAv($('#cpav'),peer);$('#cnm2').textContent=pnm;$('#ctnm').textContent=pnm;$('#cpnm').textContent=pnm;
-    $('#call').classList.toggle('vid',kind==='video');$('#call').classList.remove('on');caud.classList.add('hide');cpill.classList.add('hide');cMin=false;cFace='user';cCamId='';cSpk='loud';cSharing=false;ra.muted=false;ra.volume=1;
+    $('#call').classList.toggle('vid',kind==='video');$('#call').classList.remove('on');caud.classList.add('hide');cpill.classList.add('hide');cMin=false;cFace='user';cCamId='';cSpk='loud';cSharing=false;ra.muted=false;ra.volume=1;try{if(ra.setSinkId)ra.setSinkId('default').catch(()=>{})}catch(e){}
     lv.classList.remove('bk','hide');$('#cflip').classList.toggle('hide',kind!=='video');
     $('#cshr').classList.toggle('hide',!(isDesk()&&navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia));$('#cshr').classList.remove('on');
     $('#cspkm')?.classList.add('hide');cSpkUI();
@@ -4375,7 +4377,7 @@ function endCall(local,status){
   if(lstream)lstream.getTracks().forEach(t=>t.stop());lstream=null;
   if(rstream){rstream.getTracks().forEach(t=>{try{rstream.removeTrack(t)}catch{}});rstream=null}
   try{ra.pause();rv.pause();lv.pause()}catch{}
-  ra.srcObject=null;rv.srcObject=null;lv.srcObject=null;ra.muted=false;ra.volume=1;cSink='';cCamId='';
+  ra.srcObject=null;rv.srcObject=null;lv.srcObject=null;ra.muted=false;ra.volume=1;try{if(ra.setSinkId)ra.setSinkId('default').catch(()=>{})}catch(e){}cSink='';cCamId='';
   cT0=0;callId=null;
   if(role==='caller'&&peer){const cid=[me.uid,peer.uid].sort().join('_'),nmk=kind==='video'?'ভিডিও কল':'ভয়েস কল',txt=dur?nmk+' · '+fmt(dur):(status==='declined'?'রিসিভ করেননি · ':'মিসড ')+nmk;
     addDoc(collection(db,'chats',cid,'messages'),{from:me.uid,text:txt,ts:serverTimestamp()}).catch(()=>{})}
@@ -4504,7 +4506,7 @@ $('#cshr').onclick=async()=>{
 };
 
 /* ইনকামিং */
-function watchCalls(){unsubs.push(onSnapshot(query(collection(db,'calls'),where('to','==',me.uid),limit(20)),s=>{
+function watchCalls(){unsubs.push(onSnapshot(query(collection(db,'calls'),where('to','==',me.uid),where('status','==','ringing'),limit(20)),s=>{
   const live=s.docs.map(d=>({id:d.id,...d.data()})).filter(d=>d.status==='ringing'&&Date.now()-(d.at||0)<120000).sort((a,b)=>(b.at||0)-(a.at||0));
   if(incDoc&&!live.find(d=>d.id===incDoc.id)){incHide();return}
   if(!cEnded){live.forEach(d=>{if(d.id!==callId)updateDoc(doc(db,'calls',d.id),{status:'busy'}).catch(()=>{})});return}
@@ -5178,9 +5180,9 @@ function openVP(u0){
   $('#vpu').textContent='@'+u.username;$('#vpa').textContent=vis(u,'about')?(u.about||''):'';$('#vps').textContent=stat(u);try{detFill($('#vp_det'),u,u.uid===me.uid)}catch(e){}try{paintFrCount($('#vp_fr'),u)}catch(e){}
   $('#vpb').onclick=()=>{vpUid=null;v.classList.add('hide')};
   try{pvAction(u,$('#vpm'),$('#vpx'))}catch(e){}
-  const canCall=isFriend(u)&&!inList('blkd',u.uid)&&!isBlockedBy(u.uid)&&!isBl(u)&&u.uid!==me.uid;
+  const canCall=isFriend(u)&&!isNest(u)&&!inList('blkd',u.uid)&&!isBlockedBy(u.uid)&&!isBl(u)&&u.uid!==me.uid;
   $('#vpc1').style.display=canCall?'':'none';$('#vpc2').style.display=canCall?'':'none';
-  $('#vpc1').onclick=()=>{v.classList.add('hide');openChat(u);startCall('audio')};$('#vpc2').onclick=()=>{v.classList.add('hide');openChat(u);startCall('video')};
+  $('#vpc1').onclick=()=>{v.classList.add('hide');openChat(u);if(cur&&cur.u.uid===u.uid)startCall('audio')};$('#vpc2').onclick=()=>{v.classList.add('hide');openChat(u);if(cur&&cur.u.uid===u.uid)startCall('video')};
   requestAnimationFrame(fitNames)}
 
 /* ---- অ্যাপ লক (শুধু ইনস্টল করা অ্যাপে) ---- */
@@ -5652,7 +5654,7 @@ $('#qrscanb').onclick=async()=>{
     scanTimer=setInterval(async()=>{if(__scanBusy||__scanDone)return;__scanBusy=true;
       try{
         const codes=await det.detect(v);
-        if(codes&&codes.length){const un=parseScan(codes[0].rawValue);if(un){__scanDone=true;openByUsername(un)}else{$('#scanmsg').textContent=LG('এটা ChatNest-এর QR নয়','This is not a ChatNest QR')}}
+        if(codes&&codes.length){const un=parseScan(codes[0].rawValue);if(un){__scanDone=true;openByUsername(un).then(ok=>{if(!ok)__scanDone=false})}else{$('#scanmsg').textContent=LG('এটা ChatNest-এর QR নয়','This is not a ChatNest QR')}}
       }catch(e){}finally{__scanBusy=false}
     },350);
   }catch(e){
@@ -5878,21 +5880,16 @@ document.querySelectorAll('.thseg button').forEach(b=>b.onclick=e=>{e.stopPropag
 try{const mq=matchMedia('(prefers-color-scheme: light)');const onSys=()=>{let m='system';try{m=localStorage.getItem('cn_theme')||'system'}catch(e){}if(m==='system')applyMode()};if(mq.addEventListener)mq.addEventListener('change',onSys);else if(mq.addListener)mq.addListener(onSys)}catch(e){}
 
 syncSet();
-
-</script>
-<script>
-(function(){function hide(){if(window.__cnHideSplash)return window.__cnHideSplash();var e=document.getElementById('splash');if(e){e.classList.add('out');setTimeout(function(){if(e.parentNode)e.remove()},450)}}
-setTimeout(hide,Math.max(0,2000-((window.performance&&performance.now)?performance.now():2000)));setTimeout(function(){var a=document.getElementById('auth'),ap=document.getElementById('app');if(a&&ap&&a.classList.contains('hide')&&ap.classList.contains('hide'))a.classList.remove('hide');hide()},2300)})();
-
 /* ---- প্রফেশনাল আচরণ: পেছনের বাটন + অফলাইন ব্যানার (audit v51) ---- */
 (function(){
   let stack=[],popping=false;
   const layer=()=>{
     const det=document.getElementById('deted');if(det)return{close:()=>det.remove()};
     const vw=$('#vw');if(vw&&!vw.classList.contains('hide'))return{close:()=>{$('#vx').click()}};
+    const fd=document.querySelector('.fdlg:not(.hide)');if(fd)return{close:()=>{if(fd.id==='qrscan')$('#scanx').click();else if(fd.id==='unfdlg')fd.remove();else fd.classList.add('hide')}};
+    const dlg=document.querySelector('.scrm:not(.hide)');if(dlg)return{close:()=>dlg.classList.add('hide')};
     const pi=$('#pi');if(pi&&!pi.classList.contains('hide'))return{close:()=>pi.classList.add('hide')};
     const vp=$('#vp');if(vp&&!vp.classList.contains('hide'))return{close:()=>{vp.classList.add('hide');vpUid=null}};
-    const dlg=document.querySelector('.scrm:not(.hide)');if(dlg)return{close:()=>dlg.classList.add('hide')};
     if(cur&&!isDesk())return{close:()=>$('#back').click()};
     return null};
   window.__cnPushLayer=()=>{try{history.pushState({cn:stack.length+1},'');stack.push(1)}catch(e){}};
@@ -5909,6 +5906,12 @@ setTimeout(hide,Math.max(0,2000-((window.performance&&performance.now)?performan
   if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{try{const d=e.data||{};if(d.type==='cn-open-chat'&&d.url){const un=new URL(d.url,location.href).searchParams.get('chat');openByChatParam(un)}}catch(_){}});
   try{const __cu=new URLSearchParams(location.search).get('chat');if(__cu){let __n=0;const __iv=setInterval(()=>{if(openByChatParam(__cu)||++__n>20){clearInterval(__iv);try{history.replaceState(null,'',location.pathname)}catch(_){}}},700)}}catch(_){}
 })();
+
+</script>
+<script>
+(function(){function hide(){if(window.__cnHideSplash)return window.__cnHideSplash();var e=document.getElementById('splash');if(e){e.classList.add('out');setTimeout(function(){if(e.parentNode)e.remove()},450)}}
+setTimeout(hide,Math.max(0,2000-((window.performance&&performance.now)?performance.now():2000)));setTimeout(function(){var a=document.getElementById('auth'),ap=document.getElementById('app');var st=document.getElementById('setup');if(a&&ap&&a.classList.contains('hide')&&ap.classList.contains('hide')&&(!st||st.classList.contains('hide')))a.classList.remove('hide');hide()},2300)})();
+
 </script>
 </body>
 </html>
