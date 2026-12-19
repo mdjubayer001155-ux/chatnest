@@ -3869,36 +3869,68 @@ $('#mav').addEventListener('contextmenu',async e=>{e.preventDefault();if(!me.pho
 $('#mav').onclick=()=>{if(me.photo&&!(window.__pend&&window.__pend.field==='photo'))viewer(me.photo)};
 $('#sphoto').onclick=()=>pickProfilePic('photo');
 /* ---------- ভয়েস মেসেজ (সর্বোচ্চ ~৩০ সেকেন্ড) ---------- */
-let rec,chunks,t0,rst,rtm,actx,recTr='',recog=null;
-const stopRec=ok=>{if(rec&&rec.state==='recording'){rec.ok=ok;rec.stop()}};
+let rec,chunks,t0,rst,rtm,actx,recTr='',recog=null,recStarting=false;
+const stopRec=ok=>{if(rec&&rec.state==='recording'){rec.ok=ok;try{rec.requestData()}catch(e){}rec.stop()}};
 $('#mic').onclick=async()=>{
-  if(rec&&rec.state==='recording')return;const recChat=cur;if(!recChat)return;
-  if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined')return alert('আপনার ব্রাউজারে ভয়েস মেসেজ সমর্থিত নয়');
+  if(recStarting||(rec&&rec.state==='recording'))return;const recChat=cur;if(!recChat)return;
+  if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined')return alert(LG('এই ব্রাউজারে ভয়েস মেসেজ সমর্থিত নয় — Chrome দিয়ে অ্যাপটা খুলুন','Voice messages are not supported in this browser — open the app in Chrome'));
+  recStarting=true;
+  /* ট্যাপের সাথে সাথে recording বার দেখানো হয়, যাতে অনুমতির অপেক্ষায়
+     বাটনটা মরা মনে না হয় */
+  $('.cb').classList.add('rec');$('#rw').innerHTML='';$('#rt').textContent='0:00';
+  const rtr0=$('#rtr');if(rtr0)rtr0.textContent=LG('মাইক্রোফোন চালু হচ্ছে…','Starting microphone…');
   let st;
   try{
     st=await navigator.mediaDevices.getUserMedia({audio:true});
-    const mimes=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];
-    const mt=typeof MediaRecorder.isTypeSupported==='function'?(mimes.find(m=>MediaRecorder.isTypeSupported(m))||''):'';
-    try{rec=mt?new MediaRecorder(st,{mimeType:mt,audioBitsPerSecond:24000}):new MediaRecorder(st,{audioBitsPerSecond:24000})}
-    catch{rec=mt?new MediaRecorder(st,{mimeType:mt}):new MediaRecorder(st)}
+    const mimes=['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg;codecs=opus'];
+    const supported=typeof MediaRecorder.isTypeSupported==='function'?mimes.filter(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}}):[];
+    /* পছন্দের mime-এ recorder চালু না হলে পরেরটা, শেষে ব্রাউজারের
+       নিজের default — একটা mime ব্যর্থ হলেই ভয়েস বন্ধ হবে না */
+    let lastErr=null;rec=null;
+    for(const mt of [...supported,'']){
+      try{
+        const r=mt?new MediaRecorder(st,{mimeType:mt,audioBitsPerSecond:24000}):new MediaRecorder(st,{audioBitsPerSecond:24000});
+        r.start(250);rec=r;break;
+      }catch(e){lastErr=e;rec=null}
+    }
+    if(!rec)throw lastErr||new Error('recorder_unavailable');
     chunks=[];rec.ok=true;
     let an=null,buf=null;
     try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){actx=new AC();if(actx.state==='suspended')actx.resume().catch(()=>{});an=actx.createAnalyser();an.fftSize=256;actx.createMediaStreamSource(st).connect(an);buf=new Uint8Array(an.fftSize)}}catch{actx=null}
     rec.ondataavailable=e=>{if(e.data&&e.data.size>0)chunks.push(e.data)};
+    rec.onerror=()=>{rec.ok=false;try{rec.stop()}catch(e){}};
     rec.onstop=()=>{
       stopSTT();clearInterval(rst);clearTimeout(rtm);st.getTracks().forEach(t=>t.stop());if(actx)actx.close().catch(()=>{});actx=null;$('.cb').classList.remove('rec');
-      if(!rec.ok||!chunks.length)return;
+      if(!rec.ok)return;
+      if(!chunks.length){toast(LG('ভয়েস রেকর্ড হয়নি — আবার মাইকে চাপ দিয়ে বলুন','Voice was not recorded — tap the mic and try again'));return}
       if(Date.now()-t0<700){toast(LG('ভয়েসটা খুব ছোট — আরেকটু ধরে বলুন','Voice too short — hold a bit longer'));return}
-      const dur=Math.max(1,Math.round((Date.now()-t0)/1000)),tp=rec.mimeType||mt||(chunks[0]&&chunks[0].type)||'audio/mp4',r=new FileReader();
-      const tr=cleanText(recTr,1000);r.onload=()=>{if(r.result.length>900000)return alert('ভয়েসটা বেশি বড়');send({type:'audio',audio:r.result,dur,tr},recChat).catch(()=>toast(LG('ভয়েস পাঠানো যায়নি','Voice could not be sent')))};
+      const dur=Math.max(1,Math.round((Date.now()-t0)/1000));
+      /* data URL-এর mime সবসময় rules-এর অনুমোদিত রূপে রাখা হয়
+         (codecs অংশ বাদ), যাতে পাঠানো আটকে না যায় */
+      const rawTp=rec.mimeType||(chunks[0]&&chunks[0].type)||'audio/webm';
+      const tp=/^audio\/(mp4|mpeg|webm|ogg|aac|x-m4a)/.test(rawTp)?'audio/'+RegExp.$1:'audio/webm';
+      const tr=cleanText(recTr,1000),r=new FileReader();
+      r.onload=()=>{if(r.result.length>900000)return alert(LG('ভয়েসটা বেশি বড়','Voice is too large'));send({type:'audio',audio:r.result,dur,tr},recChat).catch(()=>toast(LG('ভয়েস পাঠানো যায়নি — ইন্টারনেট চেক করে আবার পাঠান','Voice could not be sent — check your internet and try again')))};
+      r.onerror=()=>toast(LG('ভয়েস তৈরি করা যায়নি — আবার চেষ্টা করুন','Voice could not be prepared — try again'));
       r.readAsDataURL(new Blob(chunks,{type:tp}));
     };
-    rec.start();t0=Date.now();startSTT();$('.cb').classList.add('rec');$('#rw').innerHTML='';$('#rt').textContent='0:00';
+    t0=Date.now();
+    /* Android-এ SpeechRecognition একসাথে চললে মাইক দখল করে রেকর্ডিং
+       নষ্ট করে দেয়, তাই Android-এ লেখা-তৈরি বন্ধ; ভয়েসটাই আসল */
+    if(!/Android/i.test(navigator.userAgent))startSTT();else{recTr='';const el=$('#rtr');if(el)el.textContent=''}
     rst=setInterval(()=>{let m=0;if(an&&buf){an.getByteTimeDomainData(buf);for(const v of buf)m=Math.max(m,Math.abs(v-128))}
       const e=document.createElement('i'),w=$('#rw');e.style.height=(4+Math.min(1,m/128*3)*30)+'px';w.appendChild(e);while(w.children.length>40)w.firstChild.remove();
       $('#rt').textContent=fmt((Date.now()-t0)/1000)},100);
     rtm=setTimeout(()=>stopRec(true),30000);setTimeout(()=>{if(rec&&rec.state==='recording')toast(LG('আর ৫ সেকেন্ড — ভয়েস পাঠানো হবে','5 seconds left — voice will send'))},25000);
-  }catch(e){if(st)st.getTracks().forEach(t=>t.stop());if(actx){actx.close().catch(()=>{});actx=null}$('.cb').classList.remove('rec');alert(e&&(e.name==='NotAllowedError'||e.name==='PermissionDeniedError')?'মাইক্রোফোনের অনুমতি দিন':'ভয়েস রেকর্ড করা যায়নি')}
+  }catch(e){
+    if(st)st.getTracks().forEach(t=>t.stop());if(actx){actx.close().catch(()=>{});actx=null}$('.cb').classList.remove('rec');
+    if(e&&(e.name==='NotAllowedError'||e.name==='PermissionDeniedError'||e.name==='SecurityError'))
+      alert(LG('মাইক্রোফোনের অনুমতি বন্ধ আছে। ফোনের Settings → Apps → ChatNest (বা Chrome) → Permissions → Microphone → Allow করুন, তারপর অ্যাপটা আবার খুলে মাইকে চাপ দিন','Microphone permission is blocked. Go to phone Settings → Apps → ChatNest (or Chrome) → Permissions → Microphone → Allow, then reopen the app and tap the mic'));
+    else if(e&&e.name==='NotFoundError')
+      alert(LG('মাইক্রোফোন পাওয়া যায়নি — অন্য অ্যাপে কল/রেকর্ডিং চললে বন্ধ করে আবার চেষ্টা করুন','No microphone found — close any call/recording in another app and try again'));
+    else
+      alert(LG('ভয়েস রেকর্ড করা যায়নি','Voice could not be recorded')+(e&&e.name?' ('+e.name+')':''));
+  }finally{recStarting=false}
 };
 $('#rsend').onclick=()=>stopRec(true);$('#rcan').onclick=()=>stopRec(false);
 
