@@ -356,19 +356,17 @@ button:active,.row:active,.ir:active,.sr:active{transform:scale(.97)}
 #lkk button{height:64px;border-radius:50%;background:rgba(255,255,255,.14);font-size:26px;color:#fff;border:1px solid rgba(255,255,255,.2)}#lkk button.ph{visibility:hidden}#lkk button svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.8}
 #lock .lnk{color:#cfe0ff;margin-top:10px}#lock small{opacity:.75}
 
-#splash{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 42%,#0d1030 0,#04050d 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .45s ease,visibility .45s}
+#splash{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 42%,#0d1030 0,#04050d 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;overflow:hidden;transition:opacity .45s ease,visibility .45s}
 #splash.out{opacity:0;visibility:hidden}
 .cnskl{pointer-events:none}.cnskl .av{background:rgba(255,255,255,.14)!important}.cnskl .skb{display:block;height:14px;border-radius:7px;background:rgba(255,255,255,.16);margin:3px 0}.cnskl .sks{display:block;height:11px;border-radius:6px;background:rgba(255,255,255,.10);margin:3px 0}@keyframes cnskp{0%,100%{opacity:.55}50%{opacity:1}}.cnskl{animation:cnskp 1.2s ease-in-out infinite}
-#splash .sring{position:relative;width:168px;height:168px;display:grid;place-items:center;animation:spIn .7s cubic-bezier(.2,.9,.3,1.2) both}
-#splash .sring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 18%,#5fd3ff 32%,#c26bff 52%,transparent 68% 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));animation:spSpin 1.15s linear infinite;filter:drop-shadow(0 0 10px rgba(95,211,255,.75))}
-#splash .sring::after{content:"";position:absolute;inset:13px;border-radius:50%;border:2px dashed rgba(194,107,255,.55);animation:spSpinR 2.4s linear infinite}
-#splash img{width:132px;height:132px;border-radius:0;object-fit:contain;filter:drop-shadow(0 14px 30px rgba(90,120,255,.45));animation:spPulse 1.8s ease-in-out .35s infinite}
-@keyframes spSpin{to{transform:rotate(360deg)}}
-@keyframes spSpinR{to{transform:rotate(-360deg)}}
-#splash b{font-size:30px;letter-spacing:.5px;color:#fff;font-weight:700;animation:spTx .6s ease .35s both;background:linear-gradient(90deg,#5fd3ff,#c26bff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-@keyframes spIn{from{opacity:0;transform:scale(.55) rotate(-12deg)}to{opacity:1;transform:none}}
-@keyframes spPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(120,90,255,.45),0 0 50px rgba(70,170,255,.35)}50%{transform:scale(1.06);box-shadow:0 0 0 18px rgba(120,90,255,0),0 0 70px rgba(194,107,255,.45)}}
-@keyframes spTx{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#splash .sglow{position:absolute;left:50%;top:42%;width:180px;height:180px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(140,220,255,.95) 0,rgba(120,140,255,.55) 32%,rgba(194,107,255,.28) 55%,rgba(194,107,255,0) 72%);transform:translate(-50%,-50%) scale(.25);opacity:0;animation:spGlow 1s cubic-bezier(.2,.7,.3,1) 1.15s both}
+#splash .sring{position:relative;width:168px;height:168px;display:grid;place-items:center;animation:spIn .75s cubic-bezier(.2,.9,.3,1.15) both}
+#splash img{width:148px;height:148px;border-radius:0;object-fit:contain;filter:drop-shadow(0 14px 34px rgba(90,120,255,.5))}
+#splash b{position:relative;font-size:32px;letter-spacing:.5px;color:#fff;font-weight:700;opacity:0;animation:spTx .65s cubic-bezier(.2,.9,.3,1) .68s both;background:linear-gradient(90deg,#5fd3ff,#c26bff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+@keyframes spIn{from{opacity:0;transform:scale(.72) translateY(14px)}to{opacity:1;transform:none}}
+@keyframes spTx{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+@keyframes spGlow{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}35%{opacity:1}100%{opacity:.85;transform:translate(-50%,-50%) scale(4.6)}}
+@media (prefers-reduced-motion:reduce){#splash .sring,#splash b,#splash .sglow{animation-duration:.01s;animation-delay:0s}}
 .lgo{border-radius:50%!important;object-fit:cover}
 #mname{display:flex;align-items:center;gap:9px}#mname img{width:30px;height:30px;border-radius:50%;object-fit:cover}
 /* ===== Desktop Split-View (>=900px) ===== */
@@ -1132,7 +1130,7 @@ html.lt #chat .hd .ic::before{background:rgba(20,30,60,.05);border-color:rgba(20
 </style>
 </head>
 <body>
-<div id="splash"><div class="sring"><img alt="ChatNest" class="lgo" id="spl" src="neon-logo.png" width="132" height="132" fetchpriority="high" decoding="async"></div><b>ChatNest</b></div>
+<div id="splash"><div class="sglow"></div><div class="sring"><img alt="ChatNest" class="lgo" id="spl" src="neon-logo.png" width="132" height="132" fetchpriority="high" decoding="async"></div><b>ChatNest</b></div>
 
 <main id="auth" class="scr hide">
   <button type="button" class="langtog corner" data-langtog aria-label="ভাষা / Language"><span>বাংলা</span><i class="tgl"></i><span>EN</span></button>
@@ -1316,7 +1314,7 @@ html.lt #chat .hd .ic::before{background:rgba(20,30,60,.05);border-color:rgba(20
 var now=function(){return (window.performance&&performance.now)?performance.now():Date.now()};
 function hide(){var e=document.getElementById('splash');if(e&&!e.classList.contains('out')){e.classList.add('out');setTimeout(function(){if(e.parentNode)e.remove()},450)}}
 window.__cnHideSplash=hide;
-setTimeout(hide,Math.max(250,2000-now()));setTimeout(hide,2300);
+setTimeout(hide,Math.max(250,2050-now()));setTimeout(hide,2400);
 try{
  var boot=null;try{boot=JSON.parse(localStorage.getItem('cn_boot')||'null')}catch(e){}
  var hasAuth=false;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('firebase:authUser:')===0){hasAuth=true;break}}}catch(e){}
@@ -5322,17 +5320,20 @@ Object.assign(IC,{"globe":"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.
 const PUSH={vapid:'BJyHvpDrNGunl1nDrZQAO0mk5jIAvPPfARnv4F4M6lL4-b8iFPS2qoxWI_33oEsjVqhSiUU3dIt7lrpAR10VDCU',worker:'https://chatnest-push.vercel.app/api/push'};
 let pushReady=false,pushTries=0;
 const ntfOff=()=>{try{return localStorage.getItem('cn_ntf')==='0'}catch(e){return false}};
+/* Firestore quota/নেট আটকে গেলে await ঝুলে থাকে — toggle যাতে কখনো
+   feedback ছাড়া আটকে না থাকে, প্রতিটা ধাপে সময়সীমা */
+const ntfTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('ntf-timeout')),ms))]);
 async function initPush(){
   if(!PUSH.vapid||!me||pushReady||ntfOff())return false;
   try{
     if(!window.Notification||Notification.permission!=='granted')return false;
-    const mm=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js');
+    const mm=await ntfTimeout(import('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js'),10000);
     if(!(await mm.isSupported().catch(()=>false)))return false;
-    const reg=window.__swReg||await navigator.serviceWorker.ready;
+    const reg=window.__swReg||await ntfTimeout(navigator.serviceWorker.ready,10000);
     const messaging=mm.getMessaging(app);
-    const tok=await mm.getToken(messaging,{vapidKey:PUSH.vapid,serviceWorkerRegistration:reg});
+    const tok=await ntfTimeout(mm.getToken(messaging,{vapidKey:PUSH.vapid,serviceWorkerRegistration:reg}),15000);
     if(!tok)return false;
-    await setDoc(doc(db,'users',me.uid,'private','push'),{fcm:tok,at:Date.now()},{merge:true});
+    await ntfTimeout(setDoc(doc(db,'users',me.uid,'private','push'),{fcm:tok,at:Date.now()},{merge:true}),8000);
     if(!window.__cnOnMsg){window.__cnOnMsg=1;mm.onMessage(messaging,p=>{
       const d=(p&&p.data)||{},n=(p&&p.notification)||{};
       if(document.visibilityState==='visible'||ntfOff())return; /* খোলা থাকলে ইন-অ্যাপ ব্যানারই আসে */
@@ -5347,8 +5348,8 @@ function ntfSync(){
   const granted=!!(window.Notification&&Notification.permission==='granted');
   const on=granted&&!ntfOff();
   if(t)t.classList.toggle('on',on);
-  b.textContent=on?'নোটিফিকেশন চালু আছে':'নোটিফিকেশন বন্ধ আছে';
-  s.textContent=on?LG('অ্যাপ বন্ধ থাকলেও নোটিফিকেশন পাবেন','You will get notifications even when the app is closed'):LG('চালু না করলে নোটিফিকেশন আসবে না','No notifications will come until you turn this on');
+  b.textContent=on?LG('নোটিফিকেশন চালু আছে','Notifications are on'):LG('নোটিফিকেশন বন্ধ আছে','Notifications are off');
+  s.textContent=on?(pushReady?LG('অ্যাপ বন্ধ থাকলেও নোটিফিকেশন পাবেন','You will get notifications even when the app is closed'):LG('চালু হচ্ছে… একটু অপেক্ষা করুন','Turning on… please wait')):LG('চালু না করলে নোটিফিকেশন আসবে না','No notifications will come until you turn this on');
 }
 let ntfBusy=false;
 $('#ntf').onclick=async()=>{
@@ -5356,29 +5357,32 @@ $('#ntf').onclick=async()=>{
   if(!window.Notification)return smsg(LG('এই ব্রাউজারে নোটিফিকেশন সাপোর্ট নেই','Notifications are not supported in this browser'));
   const granted=Notification.permission==='granted';
   if(granted&&!ntfOff()){
-    /* বন্ধ করা: push token মুছে দেওয়া হয়, সার্ভার আর পাঠাবে না */
+    /* বন্ধ করা: সাথে সাথে বন্ধ দেখাও, token মোছা পেছনে চলুক —
+       Firestore আটকে থাকলেও toggle আটকাবে না */
     ntfBusy=true;
     try{localStorage.setItem('cn_ntf','0')}catch(e){}
-    pushReady=false;
-    try{if(me)await deleteDoc(doc(db,'users',me.uid,'private','push'))}catch(e){}
-    ntfBusy=false;ntfSync();
+    pushReady=false;ntfSync();
     smsg(LG('নোটিফিকেশন বন্ধ হয়েছে','Notifications off'),true);
+    try{if(me)await ntfTimeout(deleteDoc(doc(db,'users',me.uid,'private','push')),6000)}catch(e){}
+    ntfBusy=false;ntfSync();
     return;
   }
   if(Notification.permission==='denied'){
     ntfSync();
-    smsg(LG('নোটিফিকেশনের অনুমতি বন্ধ করা আছে — ফোন/ব্রাউজারের Settings থেকে এই অ্যাপের নোটিফিকেশন Allow করুন, তারপর এখানে চালু করুন','Notification permission is blocked — allow notifications for this app in your phone/browser Settings, then turn this on here'));
+    smsg(LG('নোটিফিকেশনের অনুমতি বন্ধ করা আছে। ফোনের Settings → Apps → ChatNest → Notifications → Allow করুন (ব্রাউজারে হলে Chrome-এর Site settings থেকে এই সাইটের Notifications Allow করুন), তারপর এখানে আবার চাপ দিন','Notification permission is blocked. Go to phone Settings → Apps → ChatNest → Notifications → Allow (in a browser, allow Notifications for this site in Chrome Site settings), then tap here again'));
     return;
   }
   ntfBusy=true;
+  smsg(LG('নোটিফিকেশন চালু হচ্ছে…','Turning notifications on…'),true);
   try{
     const r=await Notification.requestPermission();
-    if(r!=='granted'){ntfBusy=false;smsg(LG('অনুমতি দেওয়া হয়নি','Permission was not granted'));ntfSync();return}
+    if(r!=='granted'){ntfBusy=false;ntfSync();smsg(LG('অনুমতি দেওয়া হয়নি। ফোনের Settings → Apps → ChatNest → Notifications → Allow করে আবার চাপ দিন','Permission was not granted. Allow it in phone Settings → Apps → ChatNest → Notifications, then tap again'));return}
     try{localStorage.removeItem('cn_ntf')}catch(e){}
-    pushReady=false;pushTries=0;const ok=await initPush();
-    ntfBusy=false;
-    smsg(ok?LG('নোটিফিকেশন চালু হয়েছে','Notifications on'):LG('অনুমতি পাওয়া গেছে, কিন্তু এই ডিভাইসে push চালু হয়নি — অ্যাপ ইনস্টল করে আবার চেষ্টা করুন','Permission granted, but push did not start on this device — install the app and try again'),ok);ntfSync();
-  }catch(e){ntfBusy=false;smsg(LG('চালু করা যায়নি','Could not turn on'))}
+    pushReady=false;pushTries=0;ntfSync();
+    const ok=await initPush();
+    ntfBusy=false;ntfSync();
+    smsg(ok?LG('নোটিফিকেশন চালু হয়েছে','Notifications on'):LG('অনুমতি পাওয়া গেছে, কিন্তু push এখনো চালু হয়নি — ইন্টারনেট চেক করে অ্যাপটা আবার খুলুন, নিজে নিজে আবার চেষ্টা হবে','Permission granted, but push has not started yet — check your internet and reopen the app, it will retry by itself'),ok);
+  }catch(e){ntfBusy=false;ntfSync();smsg(LG('চালু করা যায়নি — আবার চাপ দিন','Could not turn on — tap again'))}
 };
 /* মেসেজ পাঠানোর পর Worker-কে বলা হয় অপর পাশে পুশ পাঠাতে।
    Worker যাচাই করে: পাঠানো জনের ID token + দুজনে ফ্রেন্ড কিনা। */
@@ -5549,7 +5553,7 @@ setInterval(()=>{if(document.visibilityState==='visible'&&auth.currentUser)touch
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(auth.currentUser)touchActive()},{passive:true}));
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden'){touchActive();return}
-  if(me&&!pushReady)initPush();
+  if(me&&!pushReady)initPush();try{ntfSync()}catch(e){}
   if(isApp()||!auth.currentUser)return;
   const last=+localStorage.getItem('cn_last')||0;
   if(last&&Date.now()-last>5*60*1000){toast(LG('৫ মিনিটের বেশি বাইরে থাকায় লগআউট হয়েছে','Logged out after being away over 5 minutes'));safeSignOut()}
@@ -6002,7 +6006,7 @@ syncSet();
 </script>
 <script>
 (function(){function hide(){if(window.__cnHideSplash)return window.__cnHideSplash();var e=document.getElementById('splash');if(e){e.classList.add('out');setTimeout(function(){if(e.parentNode)e.remove()},450)}}
-setTimeout(hide,Math.max(0,2000-((window.performance&&performance.now)?performance.now():2000)));setTimeout(function(){var a=document.getElementById('auth'),ap=document.getElementById('app');var st=document.getElementById('setup');if(a&&ap&&a.classList.contains('hide')&&ap.classList.contains('hide')&&(!st||st.classList.contains('hide')))a.classList.remove('hide');hide()},2300)})();
+setTimeout(hide,Math.max(0,2050-((window.performance&&performance.now)?performance.now():2050)));setTimeout(function(){var a=document.getElementById('auth'),ap=document.getElementById('app');var st=document.getElementById('setup');if(a&&ap&&a.classList.contains('hide')&&ap.classList.contains('hide')&&(!st||st.classList.contains('hide')))a.classList.remove('hide');hide()},2400)})();
 
 </script>
 <script>
