@@ -7,7 +7,7 @@
      itself once when a new worker takes control (see index.html).
    - Handles Web Push payloads IF a push sender is configured later.
    - Never caches Firebase/API traffic or user data. */
-const CACHE = 'chatnest-shell-v67';
+const CACHE = 'chatnest-shell-v68';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './badge-192.png', './logo.jpg', './nest-ghost.jpg', './bird-logo.png','./j-logo.png','./login-bg2.jpg'];
 
 self.addEventListener('install', (event) => {
@@ -41,7 +41,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   const isPage = req.mode === 'navigate' || /\/(?:index\.html)?$/.test(url.pathname);
-  const isCode = /\.(?:js|webmanifest)$/.test(url.pathname);
+  const isCode = /\.(?:js|webmanifest)$/.test(url.pathname) || /\/version\.json$/.test(url.pathname); /* v68: version.json কখনো cache নয়, auto update যাচাই */
   if (isPage) {
     /* Fast start: serve the cached shell instantly, refresh it in the
        background. A new service worker still takes over immediately
