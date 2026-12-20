@@ -1584,6 +1584,7 @@ const NAME=/^[a-z0-9](?:[a-z0-9._]{1,18}[a-z0-9])?$/;
 const claim=(u,n,iv)=>runTransaction(db,async t=>{const r=doc(db,'usernames',n);if((await t.get(r)).exists())throw{code:'taken'};t.set(r,{uid:u.uid,email:u.email});t.set(doc(db,'users',u.uid),{username:n,photo:'',createdAt:serverTimestamp()});if(iv)t.set(doc(db,'signupInvites',u.uid),{invite:cleanText(iv,64),createdAt:serverTimestamp()})});
 
 /* ---------- লগইন / রেজিস্টার ---------- */
+const unMap=()=>{try{return JSON.parse(localStorage.getItem('cn_unmap')||'{}')}catch(e){return{}}};const unSave=(n,e)=>{try{const m=unMap();m[n]=e;localStorage.setItem('cn_unmap',JSON.stringify(m))}catch(_){}};
 $('#toggle').onclick=()=>{reg=!reg;$('#un').classList.toggle('hide',!reg);$('#inv').classList.toggle('hide',!reg);$('#social').classList.toggle('hide',!reg);$('#autht').textContent=reg?'সাইন আপ':'লগইন';$('#authsub').textContent=reg?'নতুন অ্যাকাউন্ট খুলুন, ChatNest-এ স্বাগতম।':'আবার স্বাগতম, আপনার অ্যাকাউন্টে লগইন করুন।';$('#altt').textContent=reg?'অ্যাকাউন্ট আছে?':'অ্যাকাউন্ট নেই?';$('#go').textContent=reg?'অ্যাকাউন্ট খুলুন':'লগইন';$('#toggle').textContent=reg?'লগইন':'সাইন আপ'};
 $('#pweye').onclick=()=>{const p=$('#pw');p.type=p.type==='password'?'text':'password'};
 $('#go').onclick=async()=>{
@@ -1596,15 +1597,14 @@ $('#go').onclick=async()=>{
       if(!NAME.test(n)||n.includes('..'))return er('ইউজারনেম ৩-২০ অক্ষর, শুধু a-z 0-9 . _');
       if((await getDoc(doc(db,'usernames',n))).exists())return er('এই ইউজারনেম আগেই নেওয়া');
       claiming=true;
-      try{const c=await createUserWithEmailAndPassword(auth,e,p);try{await claim(c.user,n,iv)}catch(x){try{await c.user.delete()}catch(_){await signOut(auth).catch(()=>{})}throw x}claiming=false;route(c.user)}
+      try{const c=await createUserWithEmailAndPassword(auth,e,p);unSave(n,e);try{await claim(c.user,n,iv)}catch(x){if(x&&x.code==='taken')throw x;claiming=false;try{localStorage.setItem('cn_pendun',n)}catch(_){}route(c.user);setTimeout(()=>{const se=$('#serr');if(se)se.textContent=LG('অ্যাকাউন্ট তৈরি হয়েছে, শেষ ধাপটা সার্ভারের সীমার জন্য আটকেছে — ইউজারনেম দিয়ে আবার চাপ দিন, কিছুক্ষণ পরে হয়ে যাবে','Account created, the last step hit the server limit — tap again with your username in a little while')},600);return}claiming=false;route(c.user)}
       finally{claiming=false}
     }else{
       let id=e.replace(/^@+/,'').replace(/\s+/g,'');
       if(!id||!p)return er(LG('ইমেইল/ইউজারনেম ও পাসওয়ার্ড দিন','Enter your email/username and password'));
       if(!id.includes('@')){
         if(!NAME.test(id.toLowerCase()))return er(LG('ইউজারনেম ঠিকমতো লিখুন (শুধু a-z 0-9 . _) অথবা ইমেইল দিয়ে লগইন করুন','Type your username correctly (a-z 0-9 . _) or log in with email'));
-        let s=null;for(let _i=0;_i<2;_i++){try{s=await getDoc(doc(db,'usernames',id.toLowerCase()));break}catch(_e){if(_i===1)throw _e;await new Promise(r=>setTimeout(r,1200))}}
-        id=s&&s.exists()?s.data().email:'';
+        const _un=id.toLowerCase(),_cached=unMap()[_un];if(_cached)id=_cached;else{let s=null;for(let _i=0;_i<2;_i++){try{s=await getDoc(doc(db,'usernames',_un));break}catch(_e){if(_i===1)throw _e;await new Promise(r=>setTimeout(r,1200))}}id=s&&s.exists()?s.data().email:'';if(id)unSave(_un,id)}
         if(!id)return er(LG('এই ইউজারনেমে কোনো অ্যাকাউন্ট নেই। ইউজারনেম দেখে আবার লিখুন, অথবা ইমেইল দিয়ে লগইন করুন','No account with this username. Check it, or log in with email'));
       }else if(!validEmail(id))return er(LG('সঠিক ইমেইল ঠিকানা দিন','Enter a correct email address'));
       try{await setPersistence(auth,$('#rem').checked?browserLocalPersistence:browserSessionPersistence)}catch(e){}await signInWithEmailAndPassword(auth,id,p);
@@ -1670,12 +1670,12 @@ async function route(u){
     throw _e}
   if(!d.exists()){
     $('#sem').textContent=u.email?('ইমেইল: '+u.email+'\nএকটি ইউজারনেম ও পাসওয়ার্ড ঠিক করুন। পরে এগুলো দিয়েই লগইন করতে পারবেন।'):'এই অ্যাকাউন্টে ইমেইল পাওয়া যায়নি। Google বা ইমেইল দিয়ে লগইন করুন, অথবা Facebook-এ ইমেইলের অনুমতি দিয়ে আবার চেষ্টা করুন।';
-    $('#sem').style.whiteSpace='pre-line';$('#sun').value='';$('#spw').value='';$('#sinv').value='';$('#serr').textContent='';
+    $('#sem').style.whiteSpace='pre-line';$('#sun').value=localStorage.getItem('cn_pendun')||'';$('#spw').value='';$('#sinv').value='';$('#serr').textContent='';
     show('#setup');return;
   }
-  me={uid:u.uid,...d.data()};try{const _cm={...me};if(_cm.photo&&_cm.photo.length>60000)_cm.photo='';if(_cm.cover&&_cm.cover.length>60000)_cm.cover='';localStorage.setItem('cn_me',JSON.stringify(_cm))}catch(e){}touchActive();
+  me={uid:u.uid,...d.data()};if(me.username&&u.email)unSave(String(me.username).toLowerCase(),u.email);try{const _cm={...me};if(_cm.photo&&_cm.photo.length>60000)_cm.photo='';if(_cm.cover&&_cm.cover.length>60000)_cm.cover='';localStorage.setItem('cn_me',JSON.stringify(_cm))}catch(e){}touchActive();
   paintMe();
-  show('#home');tabTo('list');pres(true);logEv('open');watchPriv();watchBlocks();listUsers();watchFriends();watchNotice();watchNotifs();watchCalls();(window.requestIdleCallback?requestIdleCallback(()=>{initPush();setTimeout(()=>{try{ntfAskOnce()}catch(e){}},3500)},{timeout:4000}):setTimeout(()=>{initPush();setTimeout(()=>{try{ntfAskOnce()}catch(e){}},3500)},2500));
+  show('#home');tabTo('list');pres(true);watchPriv();watchBlocks();listUsers();watchFriends();watchNotice();watchNotifs();watchCalls();(window.requestIdleCallback?requestIdleCallback(()=>{initPush();setTimeout(()=>{try{ntfAskOnce()}catch(e){}},3500)},{timeout:4000}):setTimeout(()=>{initPush();setTimeout(()=>{try{ntfAskOnce()}catch(e){}},3500)},2500));
 }
 onAuthStateChanged(auth,u=>{
   unsubs.forEach(f=>f());unsubs=[];try{pushReady=false;pushTries=0}catch(e){}chatInfo={};watched={};seen={};priv={hid:{},delat:{},cs:{},sr:[]};blockedBy={};blkMirrorSig='';fr={};frA={};frB={};frReady=false;frMig={};vpUid=null;try{if(!cEnded)endCall(true,'ended');incHide()}catch(e){}if(msgUnsub)msgUnsub();msgUnsub=null;cur=null;
@@ -1704,12 +1704,12 @@ function gate(){
 $('#blkout').onclick=()=>safeSignOut();
 $('#wok').onclick=()=>{const a=me.warn&&me.warn.at;me.warnSeen=a;$('#wrn').classList.add('hide');updateDoc(doc(db,'users',me.uid),{warnSeen:a}).catch(()=>{})};
 /* ---------- অনলাইন স্ট্যাটাস, আনরিড, রিপ্লাই ---------- */
-const isOn=u=>!!(u&&me&&!isBlockedBy(u.uid)&&(u.uid===me.uid||isFriend(u))&&u.online&&vis(u,'status')&&Date.now()-(u.lastActive||0)<80000);
+const isOn=u=>!!(u&&me&&!isBlockedBy(u.uid)&&(u.uid===me.uid||isFriend(u))&&u.online&&vis(u,'status')&&Date.now()-(u.lastActive||0)<150000);
 const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);return LANG==='en'?(m<1?'just now':m<60?m+' min ago':m<1440?Math.floor(m/60)+' hr ago':Math.floor(m/1440)+' days ago'):(m<1?'এইমাত্র':m<60?m+' মিনিট আগে':m<1440?Math.floor(m/60)+' ঘণ্টা আগে':Math.floor(m/1440)+' দিন আগে')};
 const seenT=t=>{const d=new Date(t),n=new Date(),tm=d.toLocaleTimeString(LANG==='en'?'en-US':'bn-BD',{hour:'numeric',minute:'2-digit'});if(d.toDateString()===n.toDateString())return tm;const y=new Date(n-864e5);if(d.toDateString()===y.toDateString())return LG('গতকাল ','yesterday ')+tm;return d.toLocaleDateString(LANG==='en'?'en-US':'bn-BD',{day:'numeric',month:'short'})+' '+tm};
 const stat=u=>u&&isBlockedBy(u.uid)?(LANG==='en'?'You are blocked':'আপনাকে ব্লক করা হয়েছে'):isNest(u)?LG('অনলাইন','Online'):!u||!me||(u.uid!==me.uid&&!isFriend(u))?'':isOn(u)?LG('অনলাইন','Online'):(u.lastActive&&vis(u,'seen')?LG('অফলাইন','Offline')+' · '+LG('শেষ দেখা ','last seen ')+seenT(u.lastActive):LG('অফলাইন','Offline'));
 const pres=on=>me?updateDoc(doc(db,'users',me.uid),{online:on,lastActive:Date.now()}).catch(()=>{}):null;
-setInterval(()=>{if(document.visibilityState==='visible')pres(true)},30000);
+setInterval(()=>{if(document.visibilityState==='visible')pres(true)},120000);
 document.addEventListener('visibilitychange',()=>pres(document.visibilityState==='visible'));
 addEventListener('pagehide',()=>pres(false));
 setInterval(()=>{if(!me)return;gate();drawUsers();if(cur)paintHead(users[cur.u.uid]||cur.u)},30000);
@@ -6245,7 +6245,7 @@ setTimeout(hide,Math.max(0,1950-((window.performance&&performance.now)?performan
 </script>
 <script>
 /* ---- অ্যাপ আপডেট বার্তা: version.json-এ নতুন version থাকলে banner ---- */
-const APP_VER=73;const q=s=>document.querySelector(s);const LG2=(b,e)=>{try{return localStorage.getItem('lang')==='en'?e:b}catch(_){return b}}; /* প্রতি deploy-এ SW version-এর সাথে এই সংখ্যা আর version.json বাড়াতে হবে */
+const APP_VER=75;const q=s=>document.querySelector(s);const LG2=(b,e)=>{try{return localStorage.getItem('lang')==='en'?e:b}catch(_){return b}}; /* প্রতি deploy-এ SW version-এর সাথে এই সংখ্যা আর version.json বাড়াতে হবে */
 let autoUpdBusy=false;
 function updSafe(){try{const t=q('#txt');if(t&&t.value.trim())return false;if(document.querySelector('.recbar:not(.hide)'))return false;const c=q('#call');if(c&&!c.classList.contains('hide'))return false;return true}catch(e){return true}}
 async function checkUpdate(){
