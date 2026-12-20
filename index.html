@@ -1279,10 +1279,10 @@ html:not(.lt) a,html:not(.lt) .lnk{color:var(--sheet-green)}
   <div class="card g">
     <img class="lgo bird" alt="ChatNest" src="icon-192.png" width="88" height="88" style="display:block;margin:0 auto 10px;border-radius:22px;background:#fff">
     <h1 class="sh" id="autht">লগইন</h1><p class="authsub sh" id="authsub">আবার স্বাগতম, আপনার অ্যাকাউন্টে লগইন করুন।</p>
-    <div class="fld"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg><input id="email" type="text" inputmode="email" placeholder="ইমেইল বা ইউজারনেম" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" aria-label="ইমেইল বা ইউজারনেম"></div>
+    <div class="fld"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg><input id="email" name="username" type="text" inputmode="email" placeholder="ইমেইল বা ইউজারনেম" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" aria-label="ইমেইল বা ইউজারনেম"></div>
     <input id="un" class="hide" placeholder="ইউজারনেম (a-z, 0-9, . _)" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" autocomplete="username" aria-label="ইউজারনেম">
     <input id="inv" class="hide" placeholder="আমন্ত্রণ কোড (থাকলে)" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64" autocomplete="off" aria-label="আমন্ত্রণ কোড">
-    <div class="fld"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input id="pw" type="password" placeholder="পাসওয়ার্ড" autocomplete="current-password" maxlength="128" aria-label="পাসওয়ার্ড"><button type="button" id="pweye" aria-label="পাসওয়ার্ড দেখুন"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+    <div class="fld"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input id="pw" name="password" type="password" placeholder="পাসওয়ার্ড" autocomplete="current-password" maxlength="128" aria-label="পাসওয়ার্ড"><button type="button" id="pweye" aria-label="পাসওয়ার্ড দেখুন"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
     <div id="aerr" role="alert" aria-live="polite"></div>
     <button id="go" class="big" type="button">লগইন</button>
     <div class="authrow"><label class="rem"><input type="checkbox" id="rem" checked><span>মনে রাখুন</span></label><button id="fgt" class="lnk" type="button">পাসওয়ার্ড ভুলে গেছি?</button></div>
@@ -1588,6 +1588,10 @@ const unMap=()=>{try{return JSON.parse(localStorage.getItem('cn_unmap')||'{}')}c
 $('#toggle').onclick=()=>{reg=!reg;$('#un').classList.toggle('hide',!reg);$('#inv').classList.toggle('hide',!reg);$('#social').classList.toggle('hide',!reg);$('#autht').textContent=reg?'সাইন আপ':'লগইন';$('#authsub').textContent=reg?'নতুন অ্যাকাউন্ট খুলুন, ChatNest-এ স্বাগতম।':'আবার স্বাগতম, আপনার অ্যাকাউন্টে লগইন করুন।';$('#altt').textContent=reg?'অ্যাকাউন্ট আছে?':'অ্যাকাউন্ট নেই?';$('#go').textContent=reg?'অ্যাকাউন্ট খুলুন':'লগইন';$('#toggle').textContent=reg?'লগইন':'সাইন আপ'};
 $('#pweye').onclick=()=>{const p=$('#pw');p.type=p.type==='password'?'text':'password'};
 $('#go').onclick=async()=>{
+  /* Autofill preview: Chrome/Android may show filled values while .value is still empty
+     until the field is focused/tapped. Focus empty autofilled fields to commit, then re-read. */
+  for(const _fid of ['#email','#pw']){const _f=$(_fid);try{if(_f&&!_f.value&&_f.matches(':-webkit-autofill')){_f.focus();_f.dispatchEvent(new Event('input',{bubbles:true}));_f.dispatchEvent(new Event('change',{bubbles:true}))}}catch(_){}}
+  await new Promise(r=>setTimeout(r,60));
   const e=$('#email').value.trim(),p=$('#pw').value,n=$('#un').value.trim().toLowerCase(),iv=cleanText($('#inv').value,64),er=m=>$('#aerr').textContent=m;
   if($('#go').disabled)return;$('#go').disabled=true;const _gt=$('#go').textContent;$('#go').textContent=LG('অপেক্ষা করুন…','Please wait…');
   try{
@@ -6249,7 +6253,7 @@ setTimeout(hide,Math.max(0,1950-((window.performance&&performance.now)?performan
 </script>
 <script>
 /* ---- অ্যাপ আপডেট বার্তা: version.json-এ নতুন version থাকলে banner ---- */
-const APP_VER=77;const q=s=>document.querySelector(s);const LG2=(b,e)=>{try{return localStorage.getItem('lang')==='en'?e:b}catch(_){return b}}; /* প্রতি deploy-এ SW version-এর সাথে এই সংখ্যা আর version.json বাড়াতে হবে */
+const APP_VER=78;const q=s=>document.querySelector(s);const LG2=(b,e)=>{try{return localStorage.getItem('lang')==='en'?e:b}catch(_){return b}}; /* প্রতি deploy-এ SW version-এর সাথে এই সংখ্যা আর version.json বাড়াতে হবে */
 let autoUpdBusy=false;
 function updSafe(){try{const t=q('#txt');if(t&&t.value.trim())return false;if(document.querySelector('.recbar:not(.hide)'))return false;const c=q('#call');if(c&&!c.classList.contains('hide'))return false;return true}catch(e){return true}}
 async function checkUpdate(){
