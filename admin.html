@@ -16,7 +16,7 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans B
 button{cursor:pointer;font:inherit}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #8b7fff;outline-offset:2px}
 .hide{display:none!important}
-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:14px 20px;background:rgba(5,8,22,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 20px;background:rgba(5,8,22,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--accent),#22d3ee);display:grid;place-items:center;font-size:22px;font-weight:800;color:#fff;flex:none}
 header h1{font-size:19px;margin:0}
 header p{margin:1px 0 0;color:var(--muted);font-size:12.5px}
@@ -548,7 +548,7 @@ async function loadAll() {
     officialPhoto = safeImg(official && official.photo);
     renderOfficial();
     activity = lSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-    reports = activity.filter(x => x.type === 'report');
+    reports = activity.filter(x => x.type === 'report' || x.type === 'nest_report');
     notices = nSnap.docs.map(d => ({ id: d.id, ...d.data() }));
     renderStats(); renderCharts(); renderUsers(); renderReports(); renderNotices();
     if (selected) { const fresh = users.find(u => u.uid === selected.uid); if (fresh) selectUser(fresh, false); }
@@ -1022,7 +1022,7 @@ function renderReports() {
     strong.textContent = 'রিপোর্ট করা হয়েছে: ' + userLabel(r.target);
     head.append(strong);
     const meta = document.createElement('p'); meta.className = 'small';
-    meta.textContent = 'কারণ: ' + (REASONS[r.reason] || r.reason || '—') + ' · রিপোর্টকারী: ' + userLabel(r.uid) + ' · ' + fmtTime(r.at);
+    meta.textContent = (r.type === 'nest_report' ? 'Nest Ai সমস্যা রিপোর্ট: ' + (r.text || '—') : 'কারণ: ' + (REASONS[r.reason] || r.reason || '—')) + ' · রিপোর্টকারী: ' + userLabel(r.uid) + ' · ' + fmtTime(r.at);
     const actions = document.createElement('div'); actions.className = 'actions';
     const viewBtn = document.createElement('button'); viewBtn.type = 'button'; viewBtn.className = 'btn'; viewBtn.textContent = 'ব্যবহারকারী দেখুন';
     viewBtn.addEventListener('click', () => {

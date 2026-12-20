@@ -16,12 +16,11 @@ service cloud.firestore {
     }
 
     function isAdmin() {
+      let a = request.auth == null ? null
+        : get(/databases/$(database)/documents/admins/$(request.auth.uid));
       return signedIn() && (
-        request.auth.token.admin == true ||
-        (
-          exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-          && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.get('enabled', false) == true
-        )
+        request.auth.token.get('admin', false) == true
+        || (a != null && a.data.get('enabled', false) == true)
       );
     }
 
@@ -52,14 +51,11 @@ service cloud.firestore {
     }
 
     function isBlocked(uid) {
-      return userExists(uid)
-        && get(/databases/$(database)/documents/users/$(uid)).data.get('blocked', false) == true
-        && (
-          !('blockedUntil' in get(/databases/$(database)/documents/users/$(uid)).data)
-          || !(get(/databases/$(database)/documents/users/$(uid)).data.blockedUntil is int)
-          || get(/databases/$(database)/documents/users/$(uid)).data.blockedUntil == 0
-          || get(/databases/$(database)/documents/users/$(uid)).data.blockedUntil > request.time.toMillis()
-        );
+      let u = get(/databases/$(database)/documents/users/$(uid));
+      let until = u == null ? 0 : u.data.get('blockedUntil', 0);
+      return u != null
+        && u.data.get('blocked', false) == true
+        && (!(until is int) || until == 0 || until > request.time.toMillis());
     }
 
     function approxNow(v) {
@@ -358,9 +354,9 @@ service cloud.firestore {
     // person cannot message, call or send a friend request even through
     // the API. Either direction blocks the pair (professional-app style).
     function hasBlocked(blockerUid, targetUid) {
-      return (exists(/databases/$(database)/documents/users/$(blockerUid)/private/state)
-        && get(/databases/$(database)/documents/users/$(blockerUid)/private/state)
-             .data.get('blk', {}).get(targetUid, false) == true)
+      let state = get(/databases/$(database)/documents/users/$(blockerUid)/private/state);
+      let blk = state == null ? {} : state.data.get('blk', {});
+      return (blk is map && blk.get(targetUid, false) == true)
         || exists(/databases/$(database)/documents/blocks/$(blockerUid + '_' + targetUid));
     }
 
@@ -372,52 +368,56 @@ service cloud.firestore {
     // existed. These fields live in the other user's document, so the
     // requester cannot forge them (adding someone to your own chatWith
     // is not enough to bypass the friend gate).
+    function legacyData(data, chatId) {
+      return (data.get('chatWith', []) is list
+          && data.get('chatWith', []).hasAny([request.auth.uid]))
+        || (data.get('typing', {}) is map && chatId in data.get('typing', {}))
+        || (data.get('reads', {}) is map && chatId in data.get('reads', {}));
+    }
+
     function legacyEngaged(otherUid, chatId) {
-      return userExists(otherUid) && (
-        get(/databases/$(database)/documents/users/$(otherUid)).data.get('chatWith', []).hasAny([request.auth.uid])
-        || chatId in get(/databases/$(database)/documents/users/$(otherUid)).data.get('typing', {})
-        || chatId in get(/databases/$(database)/documents/users/$(otherUid)).data.get('reads', {})
-      );
+      let other = get(/databases/$(database)/documents/users/$(otherUid));
+      return other != null && legacyData(other.data, chatId);
     }
 
     function friendDoc(pairId) {
       return get(/databases/$(database)/documents/friends/$(pairId)).data;
     }
 
-    // Calls stay locked until the friend request is accepted
-    // (pre-existing grandfathered chats keep working).
-    function canCallPair(pairId, otherUid) {
-      return !pairBlocked(request.auth.uid, otherUid) && ((
-          exists(/databases/$(database)/documents/friends/$(pairId))
-          && friendDoc(pairId).status == 'accepted'
-        )
-        || (
-          (
-            !exists(/databases/$(database)/documents/friends/$(pairId))
-            || friendDoc(pairId).status == 'pending'
-          )
-          && legacyEngaged(otherUid, pairId)
-        ));
+    // One get() per document, no exists()+get() pairs, no repeated
+    // pairBlocked: the old helpers used 12+ document access calls and
+    // Firestore denied every normal user-to-user message (limit 10).
+    // nestMode: 0 = no Nest Ai shortcut (calls), 1 = Nest Ai allowed
+    // (messages/media), 2 = Nest Ai required (auto-reply by sender).
+    // 6 document access calls total.
+    function pairGate(pairId, otherUid, allowPending, nestMode) {
+      let other = get(/databases/$(database)/documents/users/$(otherUid));
+      let otherData = other == null ? {} : other.data;
+      let myState = get(/databases/$(database)/documents/users/$(request.auth.uid)/private/state);
+      let myBlk = myState == null ? {} : myState.data.get('blk', {});
+      let otherState = get(/databases/$(database)/documents/users/$(otherUid)/private/state);
+      let otherBlk = otherState == null ? {} : otherState.data.get('blk', {});
+      let fr = get(/databases/$(database)/documents/friends/$(pairId));
+      let status = fr == null ? '' : fr.data.get('status', '');
+      let isNest = otherData.get('username', '') == 'nest.ai';
+      return other != null
+        && !(myBlk is map && myBlk.get(otherUid, false) == true)
+        && !exists(/databases/$(database)/documents/blocks/$(request.auth.uid + '_' + otherUid))
+        && !(otherBlk is map && otherBlk.get(request.auth.uid, false) == true)
+        && !exists(/databases/$(database)/documents/blocks/$(otherUid + '_' + request.auth.uid))
+        && (nestMode == 2 ? isNest
+            : ((nestMode == 1 && isNest)
+               || status == 'accepted'
+               || (allowPending && status == 'pending')
+               || ((fr == null || status == 'pending') && legacyData(otherData, pairId))));
     }
 
-    // Messages: accepted friends and grandfathered chats are unlimited.
-    // While a request is pending, either side may send up to 3 messages
-    // before acceptance. Firestore rules cannot count existing messages,
-    // so the 3-message cap is enforced in the app client; rules only
-    // require that a pending request exists (declined/cancelled/removed
-    // or no request at all still blocks messaging).
-    function isNestAi(uid) {
-      return userExists(uid)
-        && get(/databases/$(database)/documents/users/$(uid)).data.get('username', '') == 'nest.ai';
+    function canCallPair(pairId, otherUid) {
+      return pairGate(pairId, otherUid, false, 0);
     }
 
     function canMessagePair(pairId, otherUid) {
-      return !pairBlocked(request.auth.uid, otherUid) && (isNestAi(otherUid)
-        || canCallPair(pairId, otherUid)
-        || (
-          exists(/databases/$(database)/documents/friends/$(pairId))
-          && friendDoc(pairId).status == 'pending'
-        ));
+      return pairGate(pairId, otherUid, true, 1);
     }
 
     function validFriendFields(data, pairId) {
@@ -659,7 +659,6 @@ service cloud.firestore {
         && request.resource.data.ts == request.time;
 
       allow create: if isChatParticipant(chatId)
-        && userExists(otherChatUid(chatId))
         && !isBlocked(request.auth.uid)
         && canMessagePair(chatId, otherChatUid(chatId))
         && validNewMessage(request.resource.data);
@@ -667,9 +666,8 @@ service cloud.firestore {
       // Nest Ai auto-reply: generated in the sender's app and stored as a
       // message from the nest.ai account in that user's own chat only.
       allow create: if isChatParticipant(chatId)
-        && isNestAi(otherChatUid(chatId))
-        && !pairBlocked(request.auth.uid, otherChatUid(chatId))
         && !isBlocked(request.auth.uid)
+        && pairGate(chatId, otherChatUid(chatId), true, 2)
         && request.resource.data.keys().hasOnly(['from', 'text', 'ai', 'ts'])
         && request.resource.data.from == otherChatUid(chatId)
         && request.resource.data.ai == true
@@ -720,7 +718,6 @@ service cloud.firestore {
       allow get, list: if isChatParticipant(chatId);
 
       allow create: if isChatParticipant(chatId)
-        && userExists(otherChatUid(chatId))
         && !isBlocked(request.auth.uid)
         && canMessagePair(chatId, otherChatUid(chatId))
         && request.resource.data.keys().hasOnly(['from', 'mime', 'size', 'chunks', 'createdAt'])

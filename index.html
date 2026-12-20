@@ -27,7 +27,7 @@
 <script>
 (function(){window.__LOGO='bird-logo.png';window.__LOGO_BIG='bird-logo.png';
 try{var l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest?v=9';document.head.appendChild(l)}catch(e){}
-window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});navigator.serviceWorker.register('sw.js?v=58',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})}
+window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});navigator.serviceWorker.register('sw.js?v=79',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})}
 window.__dip=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__dip=e;document.dispatchEvent(new Event('dipready'))});
 })();
 </script>
@@ -1601,7 +1601,7 @@ $('#go').onclick=async()=>{
       if(!NAME.test(n)||n.includes('..'))return er('ইউজারনেম ৩-২০ অক্ষর, শুধু a-z 0-9 . _');
       if((await getDoc(doc(db,'usernames',n))).exists())return er('এই ইউজারনেম আগেই নেওয়া');
       claiming=true;
-      try{const c=await createUserWithEmailAndPassword(auth,e,p);unSave(n,e);try{await claim(c.user,n,iv)}catch(x){if(x&&x.code==='taken')throw x;claiming=false;try{localStorage.setItem('cn_pendun',n)}catch(_){}route(c.user);setTimeout(()=>{const se=$('#serr');if(se)se.textContent=LG('অ্যাকাউন্ট তৈরি হয়েছে, শেষ ধাপটা সার্ভারের সীমার জন্য আটকেছে — ইউজারনেম দিয়ে আবার চাপ দিন, কিছুক্ষণ পরে হয়ে যাবে','Account created, the last step hit the server limit — tap again with your username in a little while')},600);return}claiming=false;route(c.user)}
+      try{const c=await createUserWithEmailAndPassword(auth,e,p);unSave(n,e);try{await claim(c.user,n,iv)}catch(x){if(x&&x.code==='taken'){claiming=false;route(c.user);setTimeout(()=>{const se=$('#serr');if(se)se.textContent=LG('এই ইউজারনেম আগেই নেওয়া, অন্য ইউজারনেম দিন','This username is taken, choose another')},600);return}claiming=false;try{localStorage.setItem('cn_pendun',n)}catch(_){}route(c.user);setTimeout(()=>{const se=$('#serr');if(se)se.textContent=LG('অ্যাকাউন্ট তৈরি হয়েছে, শেষ ধাপটা সার্ভারের সীমার জন্য আটকেছে — ইউজারনেম দিয়ে আবার চাপ দিন, কিছুক্ষণ পরে হয়ে যাবে','Account created, the last step hit the server limit — tap again with your username in a little while')},600);return}claiming=false;route(c.user)}
       finally{claiming=false}
     }else{
       let id=e.replace(/^@+/,'').replace(/\s+/g,'');
@@ -1611,7 +1611,7 @@ $('#go').onclick=async()=>{
         const _un=id.toLowerCase(),_cached=unMap()[_un];if(_cached)id=_cached;else{let s=null;for(let _i=0;_i<2;_i++){try{s=await getDoc(doc(db,'usernames',_un));break}catch(_e){if(_i===1)throw _e;await new Promise(r=>setTimeout(r,1200))}}id=s&&s.exists()?s.data().email:'';if(id)unSave(_un,id)}
         if(!id)return er(LG('এই ইউজারনেমে কোনো অ্যাকাউন্ট নেই। ইউজারনেম দেখে আবার লিখুন, অথবা ইমেইল দিয়ে লগইন করুন','No account with this username. Check it, or log in with email'));
       }else if(!validEmail(id))return er(LG('সঠিক ইমেইল ঠিকানা দিন','Enter a correct email address'));
-      try{await setPersistence(auth,$('#rem').checked?browserLocalPersistence:browserSessionPersistence)}catch(e){}const _cred=await signInWithEmailAndPassword(auth,id,p);if(!e.includes('@')&&_cred.user.email)unSave(id===_cred.user.email?e.replace(/^@+/,'').replace(/\s+/g,'').toLowerCase():e.replace(/^@+/,'').replace(/\s+/g,'').toLowerCase(),_cred.user.email);
+      try{await setPersistence(auth,$('#rem').checked?browserLocalPersistence:browserSessionPersistence)}catch(e){}let _cred;try{_cred=await signInWithEmailAndPassword(auth,id,p)}catch(_x){if(!e.includes('@')&&(_x.code==='auth/invalid-credential'||_x.code==='auth/wrong-password'||_x.code==='auth/user-not-found')){const _s=await getDoc(doc(db,'usernames',e.replace(/^@+/,'').replace(/\s+/g,'').toLowerCase())).catch(()=>null);const _em=_s&&_s.exists()?_s.data().email:'';if(_em&&_em!==id){unSave(e.replace(/^@+/,'').replace(/\s+/g,'').toLowerCase(),_em);id=_em;_cred=await signInWithEmailAndPassword(auth,id,p)}else throw _x}else throw _x}if(!e.includes('@')&&_cred.user.email)unSave(id===_cred.user.email?e.replace(/^@+/,'').replace(/\s+/g,'').toLowerCase():e.replace(/^@+/,'').replace(/\s+/g,'').toLowerCase(),_cred.user.email);
     }
   }catch(x){er(authErr(x))}finally{$('#go').disabled=false;$('#go').textContent=_gt}
 };
@@ -4262,7 +4262,7 @@ $('#fgt').onclick=async()=>{if($('#fgt').disabled)return;$('#fgt').disabled=true
 /* আমার সম্পর্কে */
 
 /* ইনস্টল */
-const inst=$('#inst'),sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(sa)inst.classList.add('hide');
+const inst=$('#inst')||document.createElement('div'),sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone||document.referrer.startsWith('android-app://');if(sa)inst.classList.add('hide');
 
 
 /* =====================================================================
@@ -4389,13 +4389,13 @@ function openInfo(){
   const ROW=(ic,t,f,o)=>{o=o||{};const b=document.createElement('button');b.className='ir'+(o.dg?' dg':'');b.innerHTML=(ic?ico(ic):'')+'<span>'+t+(o.sub?'<small style="display:block;opacity:.65;font-size:12.5px;font-weight:400">'+o.sub+'</small>':'')+'</span>'+(o.r?'<b style="font-size:24px;margin-left:auto">'+o.r+'</b>':'')+(o.tg!==undefined?'<i class="tgl'+(o.tg?' on':'')+'"></i>':o.ch?ico('chevronR','width:18px;height:18px;opacity:.5'):'');b.onclick=f;p.appendChild(b)};
   {const fst=frState(u);if(fst!=='friend')ROW('user',fst==='in'?'ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট করুন':fst==='out'?'রিকোয়েস্ট পাঠানো হয়েছে':'ফ্রেন্ড রিকোয়েস্ট পাঠান',()=>{if(fst==='in')frSet(u,'accepted','ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হয়েছে');else if(fst==='none')frSend(u);setTimeout(R,600)},{sub:'অ্যাক্সেপ্ট হলেই মেসেজ পাঠানো যাবে'});
    else if(canUnfriend(u))ROW('user','আনফ্রেন্ড',()=>unfriendAsk(u,()=>R()),{dg:1,sub:'ফ্রেন্ড তালিকা থেকে সরিয়ে দিন'})}
-  ROW(null,'Chat bubble',()=>openBubble(),{ch:1});
-  ROW(null,'Wallpaper',()=>openWallpaper(),{ch:1});
-  ROW(null,'Alert tones',()=>alertTones(),{ch:1});
+  ROW(null,LG('চ্যাট বাবল','Chat bubble'),()=>openBubble(),{ch:1});
+  ROW(null,LG('ওয়ালপেপার','Wallpaper'),()=>openWallpaper(),{ch:1});
+  ROW(null,LG('অ্যালার্ট টোন','Alert tones'),()=>alertTones(),{ch:1});
   ROW(null,LG('মেসেজ মিউট','Mute messages'),()=>muteTog(uid,()=>{drawUsers();R()}),{tg:isMuted(uid)});
   ROW(null,LG('কল মিউট','Mute calls'),()=>{togList('cmute',uid);toast(inList('cmute',uid)?LG('এই আইডির কল মিউট হয়েছে','Calls from this ID are muted'):LG('কল মিউট বন্ধ হয়েছে','Call mute is off'));R()},{tg:inList('cmute',uid)});
   ROW(null,LG('উপরে পিন করুন','Pin to top'),()=>{togList('pin',uid);drawUsers();R()},{tg:isPin(uid)});
-  ROW(null,'Star',()=>{toggleFav(u);R()},{tg:isFav(u)});
+  ROW(null,LG('স্টার','Star'),()=>{toggleFav(u);R()},{tg:isFav(u)});
   ROW(null,LG('রিপোর্ট','Report'),()=>reportFlow(uid),{ch:1});
   ROW('archive','আর্কাইভ',()=>{togList('arch',uid);drawUsers();R()},{tg:isArch(uid)});
   ROW('clock','ডিসঅ্যাপিয়ারিং মেসেজ (২৪ ঘণ্টা)',()=>{setChatSet(cur.id,{dm:chatSet(cur.id).dm?null:true});toast(chatSet(cur.id).dm?'চালু হয়েছে — নতুন মেসেজ ২৪ ঘণ্টা পর মুছে যাবে':'বন্ধ হয়েছে');R()},{tg:!!c.dm,sub:'চালু থাকলে আপনার নতুন মেসেজ ২৪ ঘণ্টা পর নিজে মুছে যাবে'});
@@ -6253,7 +6253,7 @@ setTimeout(hide,Math.max(0,1950-((window.performance&&performance.now)?performan
 </script>
 <script>
 /* ---- অ্যাপ আপডেট বার্তা: version.json-এ নতুন version থাকলে banner ---- */
-const APP_VER=78;const q=s=>document.querySelector(s);const LG2=(b,e)=>{try{return localStorage.getItem('lang')==='en'?e:b}catch(_){return b}}; /* প্রতি deploy-এ SW version-এর সাথে এই সংখ্যা আর version.json বাড়াতে হবে */
+const APP_VER=79;const q=s=>document.querySelector(s);const LG2=(b,e)=>{try{return localStorage.getItem('lang')==='en'?e:b}catch(_){return b}}; /* প্রতি deploy-এ SW version-এর সাথে এই সংখ্যা আর version.json বাড়াতে হবে */
 let autoUpdBusy=false;
 function updSafe(){try{const t=q('#txt');if(t&&t.value.trim())return false;if(document.querySelector('.recbar:not(.hide)'))return false;const c=q('#call');if(c&&!c.classList.contains('hide'))return false;return true}catch(e){return true}}
 async function checkUpdate(){
