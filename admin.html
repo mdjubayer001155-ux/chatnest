@@ -10,7 +10,7 @@
 <title>ChatNest Admin</title>
 <link rel="icon" type="image/jpeg" href="logo.jpg">
 <style>
-:root{--bg:#050816;--panel:#14142b;--panel2:#1b1b38;--line:#2b2b52;--text:#eef1ff;--muted:#a7add6;--accent:#4f8cff;--accent2:#38bdf8;--danger:#ff3b5c;--warn:#f59e0b;--radius:16px}
+:root{--bg:#050816;--panel:#241407;--panel2:#1b1b38;--line:#2b2b52;--text:#eef1ff;--muted:#a7add6;--accent:#6fbf3f;--accent2:#92be4b;--danger:#ff3b5c;--warn:#f59e0b;--radius:16px}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:radial-gradient(900px 500px at 85% -10%,#241a63 0,transparent 60%),radial-gradient(700px 450px at -10% 110%,#0b3b2e 0,transparent 55%),var(--bg);color:var(--text);min-height:100dvh}
 button{cursor:pointer;font:inherit}
@@ -23,7 +23,7 @@ header p{margin:1px 0 0;color:var(--muted);font-size:12.5px}
 .spacer{flex:1}
 .btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:10px 16px;font-weight:600}
 .btn:hover{border-color:#4a4a85}
-.btn.primary{background:linear-gradient(135deg,var(--accent),#4aa3ff);border:0;color:#fff}
+.btn.primary{background:linear-gradient(135deg,var(--accent),#a86a35);border:0;color:#fff}
 .btn.green{background:linear-gradient(135deg,#16a34a,var(--accent2));border:0;color:#fff}
 .btn.danger{background:linear-gradient(135deg,#e11d48,var(--danger));border:0;color:#fff}
 .btn.warnbtn{background:linear-gradient(135deg,#d97706,var(--warn));border:0;color:#fff}
@@ -49,7 +49,7 @@ textarea{resize:vertical;min-height:84px}
 .chartcard h3{margin:0 0 4px;font-size:16px}.chartcard p{margin:0 0 14px;color:var(--muted);font-size:12.5px}
 .bars{display:flex;align-items:flex-end;gap:8px;height:150px}
 .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%;min-width:0}
-.bar i{display:block;width:100%;max-width:42px;min-height:3px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#4aa3ff,var(--accent))}
+.bar i{display:block;width:100%;max-width:42px;min-height:3px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#a86a35,var(--accent))}
 .bar b{font-size:13px}.bar span{color:var(--muted);font-size:11px;white-space:nowrap}
 .hbars{display:grid;gap:12px}.hbar{display:grid;grid-template-columns:92px 1fr 44px;align-items:center;gap:10px;font-size:13px}
 .hbar .track{height:12px;border-radius:999px;background:#0c0c22;border:1px solid var(--line);overflow:hidden}
@@ -58,7 +58,7 @@ textarea{resize:vertical;min-height:84px}
 @media (max-width:820px){.charts{grid-template-columns:1fr}}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:9px 18px;font-weight:700}
-.tab[aria-selected="true"]{background:linear-gradient(135deg,var(--accent),#4aa3ff);color:#fff;border:0}
+.tab[aria-selected="true"]{background:linear-gradient(135deg,var(--accent),#a86a35);color:#fff;border:0}
 .grid{display:grid;grid-template-columns:1.25fr .9fr;gap:16px;align-items:start}
 .searchrow{display:flex;gap:10px;margin-bottom:14px}
 .list{display:flex;flex-direction:column;gap:10px;max-height:640px;overflow:auto;padding-right:2px}
@@ -104,7 +104,7 @@ dialog h3{margin-top:0}
 .presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .thread{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow:auto;background:#0c0c22;border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
 .msg{max-width:86%;padding:9px 12px;border-radius:14px;background:var(--panel2);overflow-wrap:anywhere;white-space:pre-wrap}
-.msg.me{align-self:flex-end;background:linear-gradient(135deg,var(--accent),#4aa3ff);color:#fff}
+.msg.me{align-self:flex-end;background:linear-gradient(135deg,var(--accent),#a86a35);color:#fff}
 .msg .who{display:block;font-size:11px;opacity:.75;margin-bottom:3px;font-weight:700}
 .outbox{background:#0c0c22;border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-top:12px;font-size:14px;overflow-wrap:anywhere}
 .offhead{display:flex;gap:14px;align-items:center;margin-bottom:6px}
@@ -121,18 +121,18 @@ header{background:rgba(10,11,16,.66);-webkit-backdrop-filter:blur(16px);backdrop
 .card,.stat,.chartcard{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 12px 32px rgba(0,0,0,.35)}
 .btn{border-radius:999px;transition:transform .13s ease,filter .13s ease}
 .btn:active{transform:scale(.96);filter:brightness(1.25)}
-.btn.primary{background:linear-gradient(90deg,#4f9cff,#6a5cff);border:0;color:#fff;box-shadow:0 10px 26px rgba(79,140,255,.35)}
+.btn.primary{background:linear-gradient(90deg,#653715,#8a4b1d);border:0;color:#fff;box-shadow:0 10px 26px rgba(111,191,63,.35)}
 input,select,textarea{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;color:#fff}
 body:has(#loginView:not(.hide)),body:has(#deniedView:not(.hide)){background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,.55) 72%),url(login-bg.jpg) center 22%/cover no-repeat fixed #000}
 #loginView,#deniedView{max-width:460px;margin:6vh auto;padding:32px 26px;border-radius:36px;
 background:linear-gradient(160deg,rgba(20,22,30,.62),rgba(8,9,14,.72));-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
 border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 24px 60px rgba(0,0,0,.55)}
-#loginView:before{content:"";display:block;width:104px;height:104px;margin:0 auto 14px;border-radius:28px;background:url(logo.jpg) center/cover;box-shadow:0 14px 38px rgba(79,140,255,.35)}
+#loginView:before{content:"";display:block;width:104px;height:104px;margin:0 auto 14px;border-radius:28px;background:url(logo.jpg) center/cover;box-shadow:0 14px 38px rgba(111,191,63,.35)}
 #loginTitle{text-align:center;font-size:28px}
 @media (max-width:640px){#loginView,#deniedView{margin:14px;padding:26px 20px}}
 
 /* v5 premium */
-body{background:radial-gradient(900px 520px at 85% -10%,rgba(79,70,229,.22),transparent 60%),radial-gradient(760px 480px at -10% 110%,rgba(37,99,235,.18),transparent 55%),#030408}
+body{background:radial-gradient(900px 520px at 85% -10%,rgba(122,59,18,.22),transparent 60%),radial-gradient(760px 480px at -10% 110%,rgba(122,199,79,.18),transparent 55%),#030408}
 header{background:rgba(8,10,16,.72);border-bottom:1px solid rgba(255,255,255,.09)}
 .card,.stat,.chartcard{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.028));border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 18px 44px rgba(0,0,0,.45)}
 .btn{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.06)}
@@ -140,9 +140,9 @@ header{background:rgba(8,10,16,.72);border-bottom:1px solid rgba(255,255,255,.09
 input,textarea,select{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
 .langpill{display:flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);flex:none}
 .langpill button{padding:7px 14px;border-radius:999px;font-weight:700;font-size:13.5px;color:#eef1ff;opacity:.75;background:none;border:0}
-.langpill button.on{opacity:1;background:linear-gradient(120deg,#4f9cff,#6a5cff);color:#fff}
+.langpill button.on{opacity:1;background:linear-gradient(120deg,#653715,#8a4b1d);color:#fff}
 </style>
-</head>
+<style id="sheet-v72">body{background:#242422!important;color:#f7efe0}button{background:#653715;color:#fff;border-radius:12px}</style></head>
 <body>
 <header>
   <img class="logo" src="logo.jpg" alt="ChatNest">
@@ -886,7 +886,7 @@ async function shrinkPhoto(file) {
   const side = Math.min(w, h), size = 512;
   const canvas = document.createElement('canvas'); canvas.width = size; canvas.height = size;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#14142b'; ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = '#241407'; ctx.fillRect(0, 0, size, size);
   // center-crop square
   const scale = Math.min(1, 1024 / Math.max(w, h));
   const tmp = document.createElement('canvas');
