@@ -27,7 +27,7 @@
 <script>
 (function(){window.__LOGO='bird-logo.png';window.__LOGO_BIG='bird-logo.png';
 try{var l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest?v=9';document.head.appendChild(l)}catch(e){}
-window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});navigator.serviceWorker.register('sw.js?v=81',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})}
+window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});navigator.serviceWorker.register('sw.js?v=82',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})}
 window.__dip=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__dip=e;document.dispatchEvent(new Event('dipready'))});
 })();
 </script>
@@ -4430,9 +4430,10 @@ const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.googl
 let pc=null,callId=null,lstream=null,rstream=null,sstream=null,cUn=[],cPeer=null,cKind='audio',cRole='',cT0=0,cTick=0,cRing=0,cDisc=0,cQ=[],cEnded=true,incDoc=null,ringIv=0,ractx=null,cMin=false,cFace='user',cSpk='loud',cSharing=false,cSink='',cCamId='';
 const ra=$('#ra'),rv=$('#rv'),lv=$('#lv'),caud=$('#caud'),cpill=$('#cpill');
 const callMsg=t=>{$('#cst').textContent=t;$('#cttm').textContent=t;$('#cptm').textContent=t};
-document.addEventListener('pointerdown',()=>warmRing(),{once:false});function warmRing(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!ractx||ractx.state==='closed')ractx=new AC();if(ractx.state==='suspended')ractx.resume().catch(()=>{})}catch{}}
+document.addEventListener('pointerdown',()=>warmRing(),{once:false});let ringAud=null;function warmRing(){try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){if(!ractx||ractx.state==='closed')ractx=new AC();if(ractx.state==='suspended')ractx.resume().catch(()=>{})}if(!ringAud){ringAud=new Audio('ringtone.mp3');ringAud.loop=true;ringAud.preload='auto';ringAud.load()}}catch{}}
 function ringStart(mode){
   clearInterval(ringIv);ringIv=0;
+  if(mode!=='out'){try{warmRing();if(ringAud){ringAud.currentTime=0;const rp=ringAud.play();if(rp&&rp.catch)rp.catch(()=>{})}vib([300,200,300]);ringIv=setInterval(()=>vib([300,200,300]),1800);return}catch(e){}}
   try{
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
     if(!ractx||ractx.state==='closed')ractx=new AC();
@@ -4454,7 +4455,7 @@ function ringStart(mode){
     beep();ringIv=setInterval(()=>{beep();if(!out)vib([300,200,300])},out?3000:1800);
   }catch(e){}
 }
-function ringStop(){clearInterval(ringIv);ringIv=0;if(ractx){ractx.close().catch(()=>{});ractx=null}vib(0)}
+function ringStop(){clearInterval(ringIv);ringIv=0;if(ringAud){try{ringAud.pause();ringAud.currentTime=0}catch(e){}}if(ractx){ractx.close().catch(()=>{});ractx=null}vib(0)}
 function prepRemote(){
   if(!rstream)rstream=new MediaStream();
   if(ra.srcObject!==rstream)ra.srcObject=rstream;
@@ -5354,7 +5355,7 @@ function openBubble(){
   g.classList.remove('hide');paint()}
 /* Alert tones: এই চ্যাটের মেসেজের শব্দ */
 const TONES=[['ডিফল্ট','Default'],['নরম','Soft'],['ঝকঝকে','Bright'],['শব্দ বন্ধ','Silent']];
-function playAlertTone(i){if(i===3)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+let notifyAud=null;function playAlertTone(i){if(i===3)return;if(!i){try{if(!notifyAud){notifyAud=new Audio('notify.mp3');notifyAud.preload='auto'}notifyAud.currentTime=0;const np=notifyAud.play();if(np&&np.catch)np.catch(()=>{})}catch(e){}return}try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   const ctx=playAlertTone.ctx&&playAlertTone.ctx.state!=='closed'?playAlertTone.ctx:(playAlertTone.ctx=new AC());
   if(ctx.state==='suspended')ctx.resume().catch(()=>{});
   const seq=i===1?[[523,.18],[392,.22]]:i===2?[[1046,.12],[1318,.12],[1568,.2]]:[[880,.14],[1174,.2]];
@@ -6255,7 +6256,7 @@ setTimeout(hide,Math.max(0,1950-((window.performance&&performance.now)?performan
 </script>
 <script>
 /* ---- অ্যাপ আপডেট বার্তা: version.json-এ নতুন version থাকলে banner ---- */
-const APP_VER=81;const q=s=>document.querySelector(s);const LG2=(b,e)=>{try{return localStorage.getItem('lang')==='en'?e:b}catch(_){return b}}; /* প্রতি deploy-এ SW version-এর সাথে এই সংখ্যা আর version.json বাড়াতে হবে */
+const APP_VER=82;const q=s=>document.querySelector(s);const LG2=(b,e)=>{try{return localStorage.getItem('lang')==='en'?e:b}catch(_){return b}}; /* প্রতি deploy-এ SW version-এর সাথে এই সংখ্যা আর version.json বাড়াতে হবে */
 let autoUpdBusy=false;
 function updSafe(){try{const t=q('#txt');if(t&&t.value.trim())return false;if(document.querySelector('.recbar:not(.hide)'))return false;const c=q('#call');if(c&&!c.classList.contains('hide'))return false;return true}catch(e){return true}}
 async function checkUpdate(){
