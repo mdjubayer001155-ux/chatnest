@@ -1578,7 +1578,7 @@ const safeImg=(v,max=950000)=>typeof v==='string'&&v.length<=max&&SAFE_IMG.test(
 const safeAud=(v,max=950000)=>typeof v==='string'&&v.length<=max&&SAFE_AUD.test(v);
 const cleanText=(v,max)=>String(v||'').trim().slice(0,max);
 const validEmail=v=>typeof v==='string'&&v.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-const authErr=x=>{const c=x&&x.code;if(c==='taken')return 'এই ইউজারনেম আগেই নেওয়া';if(c==='permission-denied')return 'আমন্ত্রণ কোড সঠিক নয়';if(c==='auth/weak-password')return 'পাসওয়ার্ড আরও শক্ত দিন (কমপক্ষে ৮ অক্ষর)';if(c==='auth/too-many-requests')return 'অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন';if(c==='auth/network-request-failed')return 'ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন';if(c==='auth/email-already-in-use')return 'এই ইমেইলে আগেই অ্যাকাউন্ট আছে — লগইন করুন';if(c==='auth/user-disabled')return 'এই অ্যাকাউন্ট বন্ধ করা হয়েছে';if(c==='auth/operation-not-allowed'||c==='auth/configuration-not-found')return 'এই লগইন পদ্ধতি এখনো চালু হয়নি';if(c==='auth/invalid-email')return 'সঠিক ইমেইল ঠিকানা দিন';return 'লগইন করা যায়নি। তথ্য ঠিক আছে কিনা দেখে আবার চেষ্টা করুন'};
+const authErr=x=>{const c=x&&x.code;if(c==='taken')return 'এই ইউজারনেম আগেই নেওয়া';if(c==='permission-denied')return 'আমন্ত্রণ কোড সঠিক নয়';if(c==='auth/weak-password')return 'পাসওয়ার্ড আরও শক্ত দিন (কমপক্ষে ৮ অক্ষর)';if(c==='auth/too-many-requests')return 'অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন';if(c==='auth/network-request-failed')return 'ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন';if(c==='auth/email-already-in-use')return 'এই ইমেইলে আগেই অ্যাকাউন্ট আছে — লগইন করুন';if(c==='auth/user-disabled')return 'এই অ্যাকাউন্ট বন্ধ করা হয়েছে';if(c==='auth/operation-not-allowed'||c==='auth/configuration-not-found')return 'এই লগইন পদ্ধতি এখনো চালু হয়নি';if(c==='auth/invalid-email')return 'সঠিক ইমেইল ঠিকানা দিন';if(c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/user-not-found')return LG('পাসওয়ার্ড ভুল হয়েছে। ঠিক পাসওয়ার্ড দিয়ে আবার চেষ্টা করুন','Wrong password. Check it and try again');if(c==='resource-exhausted'||c==='firestore/resource-exhausted'||(x&&/quota|resource-exhausted/i.test(x.message||'')))return LG('সার্ভারের আজকের সীমা শেষ। কিছুক্ষণ পরে আবার চেষ্টা করুন, অথবা ইমেইল দিয়ে লগইন করুন','Server daily limit reached. Try again later, or log in with your email');if(c==='unavailable'||c==='deadline-exceeded')return LG('সংযোগে সমস্যা হচ্ছে। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন','Connection problem. Check your internet and try again');return LG('লগইন করা যায়নি। তথ্য ঠিক আছে কিনা দেখে আবার চেষ্টা করুন','Could not log in. Check your details and try again')};
 const setAv=(el,u)=>{const p=u&&(!me||u.uid===me.uid||vis(u,'photo'))&&u.photo;if(safeImg(p,300000)){el.style.backgroundImage='url("'+p+'")';el.style.backgroundSize='cover';el.style.backgroundPosition='center 30%';el.textContent=''}else{el.style.backgroundImage='';el.textContent=L(u&&(u.name||u.username))}};
 const NAME=/^[a-z0-9](?:[a-z0-9._]{1,18}[a-z0-9])?$/;
 const claim=(u,n,iv)=>runTransaction(db,async t=>{const r=doc(db,'usernames',n);if((await t.get(r)).exists())throw{code:'taken'};t.set(r,{uid:u.uid,email:u.email});t.set(doc(db,'users',u.uid),{username:n,photo:'',createdAt:serverTimestamp()});if(iv)t.set(doc(db,'signupInvites',u.uid),{invite:cleanText(iv,64),createdAt:serverTimestamp()})});
@@ -1599,14 +1599,14 @@ $('#go').onclick=async()=>{
       try{const c=await createUserWithEmailAndPassword(auth,e,p);try{await claim(c.user,n,iv)}catch(x){try{await c.user.delete()}catch(_){await signOut(auth).catch(()=>{})}throw x}claiming=false;route(c.user)}
       finally{claiming=false}
     }else{
-      let id=e;
-      if(!id||!p)return er('ইমেইল/ইউজারনেম ও পাসওয়ার্ড দিন');
+      let id=e.replace(/^@+/,'').replace(/\s+/g,'');
+      if(!id||!p)return er(LG('ইমেইল/ইউজারনেম ও পাসওয়ার্ড দিন','Enter your email/username and password'));
       if(!id.includes('@')){
-        if(!NAME.test(id.toLowerCase()))return er('লগইন করা যায়নি। তথ্য ঠিক আছে কিনা দেখে আবার চেষ্টা করুন');
-        const s=await getDoc(doc(db,'usernames',id.toLowerCase()));
-        id=s.exists()?s.data().email:'';
-        if(!id)return er('লগইন করা যায়নি। তথ্য ঠিক আছে কিনা দেখে আবার চেষ্টা করুন');
-      }else if(!validEmail(id))return er('লগইন করা যায়নি। তথ্য ঠিক আছে কিনা দেখে আবার চেষ্টা করুন');
+        if(!NAME.test(id.toLowerCase()))return er(LG('ইউজারনেম ঠিকমতো লিখুন (শুধু a-z 0-9 . _) অথবা ইমেইল দিয়ে লগইন করুন','Type your username correctly (a-z 0-9 . _) or log in with email'));
+        let s=null;for(let _i=0;_i<2;_i++){try{s=await getDoc(doc(db,'usernames',id.toLowerCase()));break}catch(_e){if(_i===1)throw _e;await new Promise(r=>setTimeout(r,1200))}}
+        id=s&&s.exists()?s.data().email:'';
+        if(!id)return er(LG('এই ইউজারনেমে কোনো অ্যাকাউন্ট নেই। ইউজারনেম দেখে আবার লিখুন, অথবা ইমেইল দিয়ে লগইন করুন','No account with this username. Check it, or log in with email'));
+      }else if(!validEmail(id))return er(LG('সঠিক ইমেইল ঠিকানা দিন','Enter a correct email address'));
       try{await setPersistence(auth,$('#rem').checked?browserLocalPersistence:browserSessionPersistence)}catch(e){}await signInWithEmailAndPassword(auth,id,p);
     }
   }catch(x){er(authErr(x))}finally{$('#go').disabled=false;$('#go').textContent=_gt}
@@ -1661,22 +1661,28 @@ let __routedUid='';
 async function route(u){
   if(__routedUid===u.uid&&me&&me.uid===u.uid)return;__routedUid=u.uid;
   try{const b=JSON.parse(localStorage.getItem('cn_boot')||'null');if(b&&b.uid===u.uid){show('#home');tabTo('list')}}catch(e){}
-  const d=await getDoc(doc(db,'users',u.uid));
+  let d=null;try{d=await Promise.race([getDoc(doc(db,'users',u.uid)),new Promise((_,rj)=>setTimeout(()=>rj({code:'deadline-exceeded'}),9000))])}catch(_e){
+    let cm=null;try{cm=JSON.parse(localStorage.getItem('cn_me')||'null')}catch(_){}
+    if(cm&&cm.uid===u.uid){me=cm;paintMe();show('#home');tabTo('list');pres(true);watchPriv();watchBlocks();listUsers();watchFriends();watchNotice();watchNotifs();watchCalls();
+      if(!$('#cnnetnote')){const n=document.createElement('div');n.id='cnnetnote';n.className='hint2 sh';n.textContent=LG('সার্ভারে সমস্যা হচ্ছে — আগের তথ্য দিয়ে ঢুকেছেন, আবার চেষ্টা করা হচ্ছে…','Server problem — entered with previous data, retrying…');const l=$('#list');if(l)l.prepend(n)}
+      if(!window.__cnRouteRetry){window.__cnRouteRetry=1;setTimeout(()=>{window.__cnRouteRetry=0;__routedUid='';if(auth.currentUser&&auth.currentUser.uid===u.uid)route(u).catch(()=>{})},15000)}
+      return}
+    throw _e}
   if(!d.exists()){
     $('#sem').textContent=u.email?('ইমেইল: '+u.email+'\nএকটি ইউজারনেম ও পাসওয়ার্ড ঠিক করুন। পরে এগুলো দিয়েই লগইন করতে পারবেন।'):'এই অ্যাকাউন্টে ইমেইল পাওয়া যায়নি। Google বা ইমেইল দিয়ে লগইন করুন, অথবা Facebook-এ ইমেইলের অনুমতি দিয়ে আবার চেষ্টা করুন।';
     $('#sem').style.whiteSpace='pre-line';$('#sun').value='';$('#spw').value='';$('#sinv').value='';$('#serr').textContent='';
     show('#setup');return;
   }
-  me={uid:u.uid,...d.data()};touchActive();
+  me={uid:u.uid,...d.data()};try{const _cm={...me};if(_cm.photo&&_cm.photo.length>60000)_cm.photo='';if(_cm.cover&&_cm.cover.length>60000)_cm.cover='';localStorage.setItem('cn_me',JSON.stringify(_cm))}catch(e){}touchActive();
   paintMe();
   show('#home');tabTo('list');pres(true);logEv('open');watchPriv();watchBlocks();listUsers();watchFriends();watchNotice();watchNotifs();watchCalls();(window.requestIdleCallback?requestIdleCallback(()=>{initPush();setTimeout(()=>{try{ntfAskOnce()}catch(e){}},3500)},{timeout:4000}):setTimeout(()=>{initPush();setTimeout(()=>{try{ntfAskOnce()}catch(e){}},3500)},2500));
 }
 onAuthStateChanged(auth,u=>{
   unsubs.forEach(f=>f());unsubs=[];try{pushReady=false;pushTries=0}catch(e){}chatInfo={};watched={};seen={};priv={hid:{},delat:{},cs:{},sr:[]};blockedBy={};blkMirrorSig='';fr={};frA={};frB={};frReady=false;frMig={};vpUid=null;try{if(!cEnded)endCall(true,'ended');incHide()}catch(e){}if(msgUnsub)msgUnsub();msgUnsub=null;cur=null;
-  if(!u){me=null;__routedUid='';try{localStorage.removeItem('cn_boot')}catch(e){}if(reg)$('#toggle').onclick();$('#pw').value='';$('#spw').value='';show('#auth');return}
+  if(!u){me=null;__routedUid='';try{localStorage.removeItem('cn_boot');localStorage.removeItem('cn_me')}catch(e){}if(reg)$('#toggle').onclick();$('#pw').value='';$('#spw').value='';show('#auth');return}
   if(claiming)return;
   if(!isApp()){const _last=+localStorage.getItem('cn_last')||0;if(_last&&Date.now()-_last>5*60*1000){signOut(auth).catch(()=>{});show('#auth');return}}
-  route(u).catch(()=>{let b=null;try{b=JSON.parse(localStorage.getItem('cn_boot')||'null')}catch(e){}if(b&&b.uid===u.uid&&!$('#home').classList.contains('hide')){if(!$('#cnnetnote')){const n=document.createElement('div');n.id='cnnetnote';n.className='hint2 sh';n.textContent=LG('সংযোগে সমস্যা হচ্ছে — আগের তথ্য দেখানো হচ্ছে, আবার চেষ্টা করা হচ্ছে…','Connection problem — showing previous data, retrying…');const l=$('#list');if(l)l.prepend(n)}if(!window.__cnRouteRetry){window.__cnRouteRetry=1;setTimeout(()=>{window.__cnRouteRetry=0;if(auth.currentUser&&auth.currentUser.uid===u.uid)route(u).catch(()=>{})},10000)}return}$('#aerr').textContent='অ্যাকাউন্ট লোড করা যায়নি। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন';show('#auth')});
+  route(u).catch(()=>{let b=null;try{b=JSON.parse(localStorage.getItem('cn_boot')||'null')}catch(e){}if(b&&b.uid===u.uid&&!$('#home').classList.contains('hide')){if(!$('#cnnetnote')){const n=document.createElement('div');n.id='cnnetnote';n.className='hint2 sh';n.textContent=LG('সংযোগে সমস্যা হচ্ছে — আগের তথ্য দেখানো হচ্ছে, আবার চেষ্টা করা হচ্ছে…','Connection problem — showing previous data, retrying…');const l=$('#list');if(l)l.prepend(n)}if(!window.__cnRouteRetry){window.__cnRouteRetry=1;setTimeout(()=>{window.__cnRouteRetry=0;if(auth.currentUser&&auth.currentUser.uid===u.uid)route(u).catch(()=>{})},10000)}return}$('#aerr').textContent=LG('অ্যাকাউন্ট লোড করা যায়নি। সার্ভারের সীমা শেষ হতে পারে — কিছুক্ষণ পরে আবার লগইন চাপ দিন','Could not load your account. The server limit may be reached — tap Log in again in a little while');show('#auth')});
 });
 
 /* ---------- অ্যাডমিন: লগ, ব্লক, সতর্কবার্তা (মেসেজের লেখা কখনো সেভ হয় না) ---------- */
@@ -6239,7 +6245,7 @@ setTimeout(hide,Math.max(0,1950-((window.performance&&performance.now)?performan
 </script>
 <script>
 /* ---- অ্যাপ আপডেট বার্তা: version.json-এ নতুন version থাকলে banner ---- */
-const APP_VER=72;const q=s=>document.querySelector(s);const LG2=(b,e)=>{try{return localStorage.getItem('lang')==='en'?e:b}catch(_){return b}}; /* প্রতি deploy-এ SW version-এর সাথে এই সংখ্যা আর version.json বাড়াতে হবে */
+const APP_VER=73;const q=s=>document.querySelector(s);const LG2=(b,e)=>{try{return localStorage.getItem('lang')==='en'?e:b}catch(_){return b}}; /* প্রতি deploy-এ SW version-এর সাথে এই সংখ্যা আর version.json বাড়াতে হবে */
 let autoUpdBusy=false;
 function updSafe(){try{const t=q('#txt');if(t&&t.value.trim())return false;if(document.querySelector('.recbar:not(.hide)'))return false;const c=q('#call');if(c&&!c.classList.contains('hide'))return false;return true}catch(e){return true}}
 async function checkUpdate(){
