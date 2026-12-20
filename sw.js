@@ -7,7 +7,7 @@
      itself once when a new worker takes control (see index.html).
    - Handles Web Push payloads IF a push sender is configured later.
    - Never caches Firebase/API traffic or user data. */
-const CACHE = 'chatnest-shell-v80';
+const CACHE = 'chatnest-shell-v81';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png','./icon-maskable-512.png', './badge-192.png', './logo.jpg', './nest-ghost.jpg', './bird-logo.png','./j-logo.png','./login-bg2.jpg'];
 
 self.addEventListener('install', (event) => {
@@ -99,11 +99,15 @@ self.addEventListener('push', (event) => {
   /* FCM পেলোডে title/body থাকে data.data বা data.notification-এ */
   const d = data.data || {}, n = data.notification || {};
   const title = String(d.title || n.title || data.title || 'ChatNest').slice(0, 80);
+  const isCall = (d.kind || data.kind) === 'call';
+  const senderIcon = String(d.icon || data.icon || '');
   const options = {
     body: String(d.body || n.body || data.body || 'নতুন মেসেজ এসেছে').slice(0, 160),
-    vibrate: [80, 40, 80],
+    vibrate: isCall ? [500, 200, 500, 200, 500, 200, 500] : [80, 40, 80],
     renotify: true,
-    icon: new URL('./icon-192.png', self.registration.scope).href,
+    silent: false,
+    requireInteraction: isCall,
+    icon: /^https:\/\//.test(senderIcon) ? senderIcon : new URL('./icon-192.png', self.registration.scope).href,
     badge: new URL('./badge-192.png', self.registration.scope).href,
     tag: 'chatnest-' + title.slice(0, 40),
     data: { url: d.url || data.url || './index.html' }
