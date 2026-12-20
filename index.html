@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://firebasestorage.googleapis.com; media-src 'self' data: blob: https://firebasestorage.googleapis.com; connect-src 'self' https://bn.wikipedia.org https://en.wikipedia.org https://api.mymemory.translated.net https://chatnest-push.vercel.app https://*.workers.dev https://*.googleapis.com wss://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com; font-src 'self' data:; manifest-src 'self' blob:; worker-src 'self' blob:; frame-src https://adda-chat-6f3f1.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>ChatNest</title><style>html{background:#000}#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:#000;color:#fff}html.lt #splash{background:#fff;color:#111b21}#splash img{width:150px;height:150px;object-fit:contain}html.lt #splash img{filter:invert(1)}#splash b{font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:36px}
+<title>ChatNest</title><style>html{background:#000}#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:#000;color:#fff}html.lt #splash{background:#fff;color:#111b21}#splash img{width:min(230px,58vw);height:min(230px,58vw);object-fit:contain;animation:cnSplIn .65s cubic-bezier(.2,.9,.3,1.15) both}@keyframes cnSplIn{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}html.lt #splash img{filter:invert(1)}#splash b{font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:42px;opacity:0;transform:translateY(48px);animation:cnSplName .75s cubic-bezier(.2,.9,.3,1) .45s forwards}@keyframes cnSplName{to{opacity:1;transform:translateY(0)}}
 /* v68: নেট না থাকলে উপরে banner (Messenger/WhatsApp ধাঁচে) */
 #cnoff{position:fixed;top:calc(env(safe-area-inset-top,0px) + 66px);left:50%;transform:translate(-50%,-8px);z-index:99998;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 32px);padding:7px 14px;border-radius:999px;background:rgba(179,38,30,.94);color:#fff;font-size:12.5px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap}
 #cnoff.show{opacity:1;transform:translate(-50%,0)}
@@ -366,7 +366,7 @@ html.lt #lock{background:radial-gradient(circle at 50% 34%,#dbe6ff 0,#eef2f8 72%
 #lock .lkglow{position:absolute;left:50%;top:34%;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(108,140,255,.55),rgba(108,93,255,.18) 55%,transparent 72%);transform:translate(-50%,-50%) scale(.4);opacity:0;pointer-events:none}
 #lock:not(.hide) .lkglow{animation:lkGlow 1.6s ease-out .25s forwards}
 @keyframes lkGlow{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}35%{opacity:1}100%{opacity:.85;transform:translate(-50%,-50%) scale(2.6)}}
-#lock .lgo.neon{width:96px;height:96px;object-fit:contain;border-radius:0;box-shadow:none;filter:drop-shadow(0 6px 22px rgba(79,110,255,.65))}
+#lock .lgo.bird{width:96px;height:96px;object-fit:contain;border-radius:0;box-shadow:none;filter:drop-shadow(0 6px 22px rgba(79,110,255,.65))}
 #lock:not(.hide) .lgo{animation:lkIn .7s cubic-bezier(.2,.9,.3,1.2) both}
 #lock:not(.hide) #lkt{animation:lkUp .6s ease .35s both}
 #lock:not(.hide) #lks,#lock:not(.hide) #lkd{animation:lkUp .6s ease .5s both}
@@ -751,10 +751,10 @@ html.lt .tab button.mid{color:#fff}
 @media (prefers-reduced-motion:reduce){#nestfab::after{animation:none}}
 
 /* ===== 2026-12-16 চূড়ান্ত ডিজাইন (হুবহু নির্দেশমতো) ===== */
-/* Splash: প্রথম অ্যানিমেশন আগেরটাই (pulse + ঘূর্ণায়মান ring), neon লোগো ব্যাকগ্রাউন্ড ছাড়া, নাম নিচে */
-/* splash: প্রথম ফাইলের গোল লোগো অ্যানিমেশনই থাকে (neon override নেই) */
+/* Splash: প্রথম অ্যানিমেশন আগেরটাই (pulse + ঘূর্ণায়মান ring), পাখির বাসা লোগো ব্যাকগ্রাউন্ড ছাড়া, নাম নিচে */
+/* splash: প্রথম ফাইলের গোল লোগো অ্যানিমেশনই থাকে  */
 /* Login: আগের moon-flower glass-ই থাকে; শুধু নিচে Facebook + Google অফিসিয়াল লোগো বাটন */
-#auth .lgo.neon{width:118px;height:118px;border-radius:0;object-fit:contain;box-shadow:none;margin:0 auto}
+#auth .lgo.bird{width:118px;height:118px;border-radius:0;object-fit:contain;box-shadow:none;margin:0 auto}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px;border-radius:999px;font-weight:700;font-size:15px;cursor:pointer;margin-top:10px}
 .gbtn svg{width:22px;height:22px;flex:none}
 #gg{background:#fff;border:1px solid #e2e8f2;color:#141a26}
@@ -958,8 +958,8 @@ html.lt .sr.dg,html.lt .ir.dg,html.lt .outb{color:#d92d20}
 #fb{background:#1877F2;border:1px solid #1877F2;color:#fff}
 .langtog{background:var(--bar);border:1px solid var(--edge);color:var(--tx)}
 /* লোগো দুই মোডেই পরিষ্কার */
-#auth .lgo.neon,#setup .lgo.neon{filter:none}
-html.lt #auth .lgo.neon,html.lt #setup .lgo.neon{background:none}
+#auth .lgo.bird,#setup .lgo.bird{filter:none}
+html.lt #auth .lgo.bird,html.lt #setup .lgo.bird{background:none}
 /* Splash দুই মোডে */
 /* নিচের বার */
 .tab{background:var(--bar)!important;border:1px solid var(--edge);box-shadow:var(--shadow);color:var(--tx)}
@@ -1189,15 +1189,15 @@ html.lt #auth .card{background:rgba(255,255,255,.34)}
 /* Splash WhatsApp-style: J logo upore, niche Chat Nest (2026-12-20) */
 #splash{background:#000;color:#fff;gap:26px}
 html.lt #splash{background:#fff;color:#111b21}
-#splash .splogo{width:150px;height:150px;animation:spWa .7s cubic-bezier(.2,.8,.3,1) both}
-#splash img{width:150px;height:150px;object-fit:contain;filter:none;background:none!important;border-radius:0!important}
+#splash .splogo{width:min(230px,58vw);height:min(230px,58vw);animation:cnSplIn .65s cubic-bezier(.2,.9,.3,1.15) both}
+#splash img{width:min(230px,58vw);height:min(230px,58vw);object-fit:contain;filter:none;background:none!important;border-radius:0!important}
 html.lt #splash img{filter:invert(1)}
-#splash b{font-size:30px;font-weight:600;letter-spacing:.3px;color:inherit;background:none;-webkit-text-fill-color:currentColor;animation:spWa .7s cubic-bezier(.2,.8,.3,1) .25s both}
+#splash b{font-size:42px;font-weight:700;letter-spacing:.3px;color:inherit;background:none;-webkit-text-fill-color:currentColor;opacity:0;transform:translateY(48px);animation:cnSplName .75s cubic-bezier(.2,.9,.3,1) .45s forwards}
 @keyframes spWa{from{opacity:0;transform:scale(.92) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
 @media (prefers-reduced-motion:reduce){#splash .splogo,#splash b{animation-duration:.01s;animation-delay:0s}}
 /* v66: পাখির বাসা প্রোফাইল লোগো, J splash সুন্দর font-এ ChatNest */
 #lock .lgo.bird{width:110px;height:110px;object-fit:contain;border-radius:0;box-shadow:none;filter:none}
-#splash b{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:36px;letter-spacing:.5px}
+#splash b{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:42px;letter-spacing:.5px}
 #splash b{color:#fff;-webkit-text-fill-color:#fff}html.lt #splash b{color:#111b21;-webkit-text-fill-color:#111b21}
 
 /* Online/Offline pill + typing dots (2026-12-20) */
@@ -1250,11 +1250,12 @@ html.lt .stpill{background:#fff;color:#111b21;box-shadow:inset 0 0 0 1px rgba(0,
 </style>
 </head>
 <body>
-<div id="splash"><div class="splogo"><img alt="ChatNest" id="spl" src="j-logo.png" width="150" height="150" fetchpriority="high" decoding="async"></div><b>ChatNest</b></div>
+<div id="splash"><div class="splogo"><img alt="ChatNest" id="spl" src="j-logo.png" width="230" height="230" fetchpriority="high" decoding="async"></div><b>ChatNest</b></div>
 
 <main id="auth" class="scr hide">
   <button type="button" class="langtog corner" data-langtog aria-label="ভাষা / Language"><span>বাংলা</span><i class="tgl"></i><span>EN</span></button>
   <div class="card g">
+    <img class="lgo bird" alt="ChatNest" src="icon-192.png" width="88" height="88" style="display:block;margin:0 auto 10px;border-radius:22px;background:#fff">
     <h1 class="sh" id="autht">লগইন</h1><p class="authsub sh" id="authsub">আবার স্বাগতম, আপনার অ্যাকাউন্টে লগইন করুন।</p>
     <div class="fld"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg><input id="email" type="text" inputmode="email" placeholder="ইমেইল বা ইউজারনেম" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" aria-label="ইমেইল বা ইউজারনেম"></div>
     <input id="un" class="hide" placeholder="ইউজারনেম (a-z, 0-9, . _)" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" autocomplete="username" aria-label="ইউজারনেম">
@@ -1274,6 +1275,7 @@ html.lt .stpill{background:#fff;color:#111b21;box-shadow:inset 0 0 0 1px rgba(0,
 <main id="setup" class="scr hide">
   <button type="button" class="langtog corner" data-langtog aria-label="ভাষা / Language"><span>বাংলা</span><i class="tgl"></i><span>EN</span></button>
   <div class="card g">
+    <img class="lgo bird" alt="ChatNest" src="icon-192.png" width="88" height="88" style="display:block;margin:0 auto 10px;border-radius:22px;background:#fff">
     <h1 class="sh">অ্যাকাউন্ট সেটআপ</h1>
     <div class="hint sh" id="sem"></div>
     <input id="sun" placeholder="ইউজারনেম (a-z, 0-9, . _)" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" autocomplete="username" aria-label="ইউজারনেম">
@@ -1429,7 +1431,7 @@ html.lt .stpill{background:#fff;color:#111b21;box-shadow:inset 0 0 0 1px rgba(0,
 var now=function(){return (window.performance&&performance.now)?performance.now():Date.now()};
 function hide(){var e=document.getElementById('splash');if(e&&!e.classList.contains('out')){e.classList.add('out');setTimeout(function(){if(e.parentNode)e.remove()},450)}}
 window.__cnHideSplash=hide;
-setTimeout(hide,Math.max(250,1250-now()));setTimeout(hide,1600);
+setTimeout(hide,Math.max(250,1950-now()));setTimeout(hide,2300);
 try{
  var boot=null;try{boot=JSON.parse(localStorage.getItem('cn_boot')||'null')}catch(e){}
  var hasAuth=false;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('firebase:authUser:')===0){hasAuth=true;break}}}catch(e){}
@@ -6199,7 +6201,7 @@ syncSet();
 </script>
 <script>
 (function(){function hide(){if(window.__cnHideSplash)return window.__cnHideSplash();var e=document.getElementById('splash');if(e){e.classList.add('out');setTimeout(function(){if(e.parentNode)e.remove()},450)}}
-setTimeout(hide,Math.max(0,1250-((window.performance&&performance.now)?performance.now():1250)));setTimeout(function(){var a=document.getElementById('auth'),ap=document.getElementById('app');var st=document.getElementById('setup');if(a&&ap&&a.classList.contains('hide')&&ap.classList.contains('hide')&&(!st||st.classList.contains('hide')))a.classList.remove('hide');hide()},1600)})();
+setTimeout(hide,Math.max(0,1950-((window.performance&&performance.now)?performance.now():1950)));setTimeout(function(){var a=document.getElementById('auth'),ap=document.getElementById('app');var st=document.getElementById('setup');if(a&&ap&&a.classList.contains('hide')&&ap.classList.contains('hide')&&(!st||st.classList.contains('hide')))a.classList.remove('hide');hide()},1600)})();
 
 </script>
 <script>
@@ -6215,7 +6217,7 @@ setTimeout(hide,Math.max(0,1250-((window.performance&&performance.now)?performan
 </script>
 <script>
 /* ---- অ্যাপ আপডেট বার্তা: version.json-এ নতুন version থাকলে banner ---- */
-const APP_VER=70;const q=s=>document.querySelector(s);const LG2=(b,e)=>{try{return localStorage.getItem('lang')==='en'?e:b}catch(_){return b}}; /* প্রতি deploy-এ SW version-এর সাথে এই সংখ্যা আর version.json বাড়াতে হবে */
+const APP_VER=71;const q=s=>document.querySelector(s);const LG2=(b,e)=>{try{return localStorage.getItem('lang')==='en'?e:b}catch(_){return b}}; /* প্রতি deploy-এ SW version-এর সাথে এই সংখ্যা আর version.json বাড়াতে হবে */
 let autoUpdBusy=false;
 function updSafe(){try{const t=q('#txt');if(t&&t.value.trim())return false;if(document.querySelector('.recbar:not(.hide)'))return false;const c=q('#call');if(c&&!c.classList.contains('hide'))return false;return true}catch(e){return true}}
 async function checkUpdate(){
