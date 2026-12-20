@@ -340,20 +340,20 @@ input,textarea,select{background:rgba(255,255,255,.05);border-color:rgba(255,255
       <div class="grid">
         <div class="card">
           <h3 style="margin-top:0">অফিসিয়াল আইডি সেটআপ</h3>
-          <p class="muted">এই আইডি থেকে পার্সোনাল মেসেজ ও অফিসিয়াল নোটিশ যাবে। এটি আলাদা লগইন অ্যাকাউন্ট নয় — অ্যাডমিন প্যানেল থেকেই পরিচালিত হয়।</p>
+          <p class="muted">অফিসিয়াল অ্যাকাউন্ট এখন মালিকের নিজের আইডি @jubayer.1147। এই আইডি থেকে পার্সোনাল মেসেজ ও অফিসিয়াল নোটিশ যাবে।</p>
           <div class="offhead">
             <div class="offav" id="offAvatar">C</div>
             <div>
-              <strong id="offPreviewName">ChatNest Official</strong>
-              <div class="small" id="offPreviewUser">@official</div>
+              <strong id="offPreviewName">Md Jubayer Hossain</strong>
+              <div class="small" id="offPreviewUser">@jubayer.1147</div>
               <button id="offPhotoBtn" class="btn" type="button" style="margin-top:8px">ছবি বাছুন</button>
               <input id="offPhotoFile" type="file" accept="image/*" class="hide" aria-label="অফিসিয়াল ছবি বাছুন">
             </div>
           </div>
           <label for="offName">নাম</label>
-          <input id="offName" maxlength="30" placeholder="যেমন: ChatNest Official">
+          <input id="offName" maxlength="30" placeholder="Md Jubayer Hossain">
           <label for="offUsername">ইউজারনেম (a-z 0-9 . _)</label>
-          <input id="offUsername" maxlength="20" autocapitalize="off" placeholder="যেমন: official">
+          <input id="offUsername" maxlength="20" autocapitalize="off" placeholder="jubayer.1147" readonly>
           <div id="offErr" class="err hide" role="alert" aria-live="polite"></div>
           <button id="offSave" class="btn primary full" type="button">সেভ করুন</button>
           <p class="small">নোট: অফিসিয়াল আইডি সেভ ও পার্সোনাল মেসেজ চালু হতে Firestore Rules-এ অফিসিয়াল আইডির জন্য ছোট্ট অনুমতি যোগ করা লাগতে পারে। সেভ না হলে এখানে কারণ দেখাবে।</p>
@@ -403,7 +403,9 @@ const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001F\u007F]/g, ' ')
 const REASONS = { spam: 'স্প্যাম', harassment: 'হয়রানি', fake: 'ভুয়া অ্যাকাউন্ট', other: 'অন্যান্য' };
 
 let me = null, users = [], reports = [], notices = [], activity = [], selected = null, idleTimer = null;
-const OFFICIAL_UID = 'official';
+const OFFICIAL_UID = 'NnrCwPkrpkZrCDHMN9MOauRBR9I2'; // Md Jubayer Hossain (@jubayer.1147) — the official account
+const OFFICIAL_USERNAME = 'jubayer.1147';
+const OLD_OFFICIAL_UID = 'official'; // previous pseudo official ID, removed on admin load
 let official = null, officialPhoto = '', selectedEmail = '';
 const picked = new Set();
 
@@ -517,16 +519,32 @@ document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', (
 async function loadAll() {
   if (!me) return;
   try {
-    const [uSnap, lSnap, nSnap, oSnap] = await Promise.all([
+    const [uSnap, lSnap, nSnap, oSnap, oldSnap] = await Promise.all([
       getDocs(query(collection(db, 'users'), limit(1000))),
       getDocs(query(collection(db, 'logs'), orderBy('at', 'desc'), limit(200))),
       getDocs(query(collection(db, 'notices'), orderBy('at', 'desc'), limit(30))),
-      getDoc(doc(db, 'users', OFFICIAL_UID)).catch(() => null)
+      getDoc(doc(db, 'users', OFFICIAL_UID)).catch(() => null),
+      getDoc(doc(db, 'users', OLD_OFFICIAL_UID)).catch(() => null)
     ]);
     users = uSnap.docs.map(d => ({ uid: d.id, ...d.data() }))
       .filter(u => u.uid !== OFFICIAL_UID && !u.official)
       .sort((a, b) => String(a.username || a.name || '').localeCompare(String(b.username || b.name || '')));
     official = (oSnap && oSnap.exists()) ? { uid: OFFICIAL_UID, ...oSnap.data() } : null;
+    // One-time migration (admin only): delete the old pseudo official ID
+    // (users/official + its username) and mark @jubayer.1147 official+verified.
+    try {
+      if (oldSnap && oldSnap.exists()) {
+        const oldName = String(oldSnap.data().username || '').toLowerCase();
+        if (oldName && oldName !== OFFICIAL_USERNAME) {
+          try { await deleteDoc(doc(db, 'usernames', oldName)); } catch (e) { /* best effort */ }
+        }
+        await deleteDoc(doc(db, 'users', OLD_OFFICIAL_UID));
+      }
+      if (official && (!official.official || !official.verified)) {
+        await updateDoc(doc(db, 'users', OFFICIAL_UID), { official: true, verified: true });
+        official = { ...official, official: true, verified: true };
+      }
+    } catch (e) { /* migration retries on next admin load; save button also works */ }
     officialPhoto = safeImg(official && official.photo);
     renderOfficial();
     activity = lSnap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -840,10 +858,10 @@ $('#logBtn').addEventListener('click', async () => {
 
 // Official ID: users/official + usernames/{username} -> { uid: 'official' }
 function renderOfficial() {
-  const name = (official && official.name) || 'ChatNest Official';
-  const username = (official && official.username) || 'official';
+  const name = (official && official.name) || 'Md Jubayer Hossain';
+  const username = OFFICIAL_USERNAME;
   $('#offName').value = official ? (official.name || '') : '';
-  $('#offUsername').value = official ? (official.username || '') : '';
+  $('#offUsername').value = OFFICIAL_USERNAME;
   $('#offPreviewName').textContent = name;
   $('#offPreviewUser').textContent = '@' + username;
   const av = $('#offAvatar'); av.replaceChildren();
@@ -906,23 +924,24 @@ $('#offSave').addEventListener('click', async () => {
   const err = $('#offErr'); err.classList.add('hide');
   const fail = msg => { err.textContent = msg; err.classList.remove('hide'); };
   const name = clean($('#offName').value, 30);
-  const username = clean($('#offUsername').value, 20).toLowerCase().replace(/^@+/, '');
+  const username = OFFICIAL_USERNAME; // fixed: owner's own ID, never renamed here
   if (!name) return fail('নাম দিন।');
-  if (!/^[a-z0-9]([a-z0-9._]{1,18}[a-z0-9])?$/.test(username) || username.includes('..'))
-    return fail('ইউজারনেম ৩–২০ অক্ষর, শুধু a-z 0-9 . _ (শুরু/শেষে অক্ষর বা সংখ্যা)।');
   const btn = $('#offSave'); btn.disabled = true;
   try {
-    const nameRef = doc(db, 'usernames', username);
-    const existing = await getDoc(nameRef);
-    if (existing.exists() && existing.data().uid !== OFFICIAL_UID)
-      return fail('এই ইউজারনেম অন্য কেউ নিয়েছে।');
-    if (official && official.username && official.username !== username) {
-      try { await deleteDoc(doc(db, 'usernames', official.username)); } catch (e) { /* old name cleanup is best effort */ }
-    }
-    await setDoc(nameRef, { uid: OFFICIAL_UID, email: '' });
-    const payload = { username, name, photo: officialPhoto || '', verified: true, official: true };
-    if (!official) payload.createdAt = serverTimestamp();
-    await setDoc(doc(db, 'users', OFFICIAL_UID), payload, { merge: true });
+    // Remove the old pseudo official ID if it is still there.
+    try {
+      const oldSnap = await getDoc(doc(db, 'users', OLD_OFFICIAL_UID));
+      if (oldSnap.exists()) {
+        const oldName = String(oldSnap.data().username || '').toLowerCase();
+        if (oldName && oldName !== username) {
+          try { await deleteDoc(doc(db, 'usernames', oldName)); } catch (e) { /* best effort */ }
+        }
+        await deleteDoc(doc(db, 'users', OLD_OFFICIAL_UID));
+      }
+    } catch (e) { /* already gone */ }
+    const payload = { name, verified: true, official: true };
+    if (officialPhoto) payload.photo = officialPhoto;
+    await updateDoc(doc(db, 'users', OFFICIAL_UID), payload);
     official = { uid: OFFICIAL_UID, ...(official || {}), ...payload };
     renderOfficial();
     toast('অফিসিয়াল আইডি সেভ হয়েছে ✓');

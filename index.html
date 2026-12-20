@@ -5614,7 +5614,7 @@ $('#ntf').onclick=async()=>{
 /* মেসেজ পাঠানোর পর Worker-কে বলা হয় অপর পাশে পুশ পাঠাতে।
    Worker যাচাই করে: পাঠানো জনের ID token + দুজনে ফ্রেন্ড কিনা। */
 function pushNotify(C,clean){
-  if(!PUSH.worker||!me||!C||!C.u||C.u.uid==='official')return;
+  if(!PUSH.worker||!me||!C||!C.u||false)return;
   const body=clean.text?cleanText(clean.text,120):clean.type==='image'?'📷 ছবি':clean.type==='video'?'🎬 ভিডিও':clean.type==='audio'?'🎤 ভয়েস মেসেজ':'নতুন মেসেজ এসেছে';
   auth.currentUser&&auth.currentUser.getIdToken().then(idToken=>
     fetch(PUSH.worker,{method:'POST',headers:{'Content-Type':'application/json'},
@@ -6245,7 +6245,7 @@ setTimeout(hide,Math.max(0,1950-((window.performance&&performance.now)?performan
 </script>
 <script>
 /* ---- অ্যাপ আপডেট বার্তা: version.json-এ নতুন version থাকলে banner ---- */
-const APP_VER=75;const q=s=>document.querySelector(s);const LG2=(b,e)=>{try{return localStorage.getItem('lang')==='en'?e:b}catch(_){return b}}; /* প্রতি deploy-এ SW version-এর সাথে এই সংখ্যা আর version.json বাড়াতে হবে */
+const APP_VER=76;const q=s=>document.querySelector(s);const LG2=(b,e)=>{try{return localStorage.getItem('lang')==='en'?e:b}catch(_){return b}}; /* প্রতি deploy-এ SW version-এর সাথে এই সংখ্যা আর version.json বাড়াতে হবে */
 let autoUpdBusy=false;
 function updSafe(){try{const t=q('#txt');if(t&&t.value.trim())return false;if(document.querySelector('.recbar:not(.hide)'))return false;const c=q('#call');if(c&&!c.classList.contains('hide'))return false;return true}catch(e){return true}}
 async function checkUpdate(){

@@ -156,6 +156,7 @@ service cloud.firestore {
 
     function validAdminUser(data) {
       return (!('verified' in data) || data.verified is bool)
+        && (!('official' in data) || data.official is bool)
         && (!('blocked' in data) || data.blocked is bool)
         && (!('blockedUntil' in data) || data.blockedUntil is int || data.blockedUntil == null)
         && (!('warn' in data) || (
@@ -211,12 +212,8 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.email == request.auth.token.email;
       allow update: if false;
-      // The official account's username is managed only by an admin.
-      allow create, update: if isAdmin()
-        && validUsername(username)
-        && request.resource.data.keys().hasOnly(['uid', 'email'])
-        && request.resource.data.uid == 'official'
-        && request.resource.data.email == '';
+      // (Old pseudo official username management removed in v76:
+      // the official account is now the owner's real ID @jubayer.1147.)
       allow delete: if isAdmin()
         || (signedIn() && resource.data.uid == request.auth.uid);
     }
@@ -241,24 +238,24 @@ service cloud.firestore {
       // document with old extra fields cannot block block/verify/warn.
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['verified', 'blocked', 'blockedUntil', 'warn', 'notifs'])
+             .hasOnly(['verified', 'blocked', 'blockedUntil', 'warn', 'notifs', 'official'])
         && validAdminUser(request.resource.data);
 
-      // The official account document is managed only by an admin.
-      allow create, update: if isAdmin() && uid == 'official'
-        && request.resource.data.keys().hasOnly(
-             ['username', 'name', 'photo', 'verified', 'official', 'createdAt', 'chatWith'])
-        && validUsername(request.resource.data.username)
+      // The official account is the owner's real ID @jubayer.1147.
+      // An admin may set its name/photo/verified/official/chatWith only.
+      allow update: if isAdmin() && uid == 'NnrCwPkrpkZrCDHMN9MOauRBR9I2'
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['name', 'photo', 'verified', 'official', 'chatWith'])
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 1
         && request.resource.data.name.size() <= 30
-        && (request.resource.data.photo == '' || safeImage(request.resource.data.photo, 300000))
+        && (!('photo' in request.resource.data.diff(resource.data).affectedKeys())
+            || request.resource.data.photo == ''
+            || safeImage(request.resource.data.photo, 300000))
         && request.resource.data.verified == true
         && request.resource.data.official == true
         && (!('chatWith' in request.resource.data)
-            || (request.resource.data.chatWith is list && request.resource.data.chatWith.size() <= 500))
-        && (!('createdAt' in request.resource.data)
-            || request.resource.data.createdAt is timestamp);
+            || (request.resource.data.chatWith is list && request.resource.data.chatWith.size() <= 500));
 
       allow update: if isSelf(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
@@ -644,18 +641,18 @@ service cloud.firestore {
       allow get, list: if isChatParticipant(chatId);
 
       // An admin may read and write ONLY the official account's
-      // conversations (official <-> one user), never private chats
+      // conversations (official @jubayer.1147 <-> one user), never private chats
       // between two users.
       allow get, list: if isAdmin()
         && chatParts(chatId).size() == 2
-        && 'official' in chatParts(chatId);
+        && 'NnrCwPkrpkZrCDHMN9MOauRBR9I2' in chatParts(chatId);
 
       allow create: if isAdmin()
         && chatParts(chatId).size() == 2
-        && 'official' in chatParts(chatId)
-        && userExists(chatParts(chatId)[0] == 'official' ? chatParts(chatId)[1] : chatParts(chatId)[0])
+        && 'NnrCwPkrpkZrCDHMN9MOauRBR9I2' in chatParts(chatId)
+        && userExists(chatParts(chatId)[0] == 'NnrCwPkrpkZrCDHMN9MOauRBR9I2' ? chatParts(chatId)[1] : chatParts(chatId)[0])
         && request.resource.data.keys().hasOnly(['from', 'text', 'ts'])
-        && request.resource.data.from == 'official'
+        && request.resource.data.from == 'NnrCwPkrpkZrCDHMN9MOauRBR9I2'
         && request.resource.data.text is string
         && request.resource.data.text.size() >= 1
         && request.resource.data.text.size() <= 4000
