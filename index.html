@@ -1524,7 +1524,7 @@ var _a=window.alert.bind(window),_c=window.confirm.bind(window);window.alert=fun
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut,GoogleAuthProvider,FacebookAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,EmailAuthProvider,linkWithCredential,updatePassword,sendPasswordResetEmail,sendSignInLinkToEmail,isSignInWithEmailLink,signInWithEmailLink,setPersistence,browserLocalPersistence,browserSessionPersistence,reauthenticateWithCredential,reauthenticateWithPopup,deleteUser} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,addDoc,collection,query,where,orderBy,limitToLast,onSnapshot,updateDoc,serverTimestamp,runTransaction,deleteField,deleteDoc,limit,getDocs,getDocFromServer,getDocsFromServer} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,getDoc,setDoc,addDoc,collection,query,where,orderBy,limitToLast,onSnapshot,updateDoc,serverTimestamp,runTransaction,deleteField,deleteDoc,limit,getDocs,getDocFromServer,getDocsFromServer,getDocFromCache} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={
   apiKey:"AIzaSyBOsphfbqYmzQvRrmsduX-dOwg9_ydWsBQ",
@@ -1607,7 +1607,7 @@ $('#go').onclick=async()=>{
         const _un=id.toLowerCase(),_cached=unMap()[_un];if(_cached)id=_cached;else{let s=null;for(let _i=0;_i<2;_i++){try{s=await getDoc(doc(db,'usernames',_un));break}catch(_e){if(_i===1)throw _e;await new Promise(r=>setTimeout(r,1200))}}id=s&&s.exists()?s.data().email:'';if(id)unSave(_un,id)}
         if(!id)return er(LG('এই ইউজারনেমে কোনো অ্যাকাউন্ট নেই। ইউজারনেম দেখে আবার লিখুন, অথবা ইমেইল দিয়ে লগইন করুন','No account with this username. Check it, or log in with email'));
       }else if(!validEmail(id))return er(LG('সঠিক ইমেইল ঠিকানা দিন','Enter a correct email address'));
-      try{await setPersistence(auth,$('#rem').checked?browserLocalPersistence:browserSessionPersistence)}catch(e){}await signInWithEmailAndPassword(auth,id,p);
+      try{await setPersistence(auth,$('#rem').checked?browserLocalPersistence:browserSessionPersistence)}catch(e){}const _cred=await signInWithEmailAndPassword(auth,id,p);if(!e.includes('@')&&_cred.user.email)unSave(id===_cred.user.email?e.replace(/^@+/,'').replace(/\s+/g,'').toLowerCase():e.replace(/^@+/,'').replace(/\s+/g,'').toLowerCase(),_cred.user.email);
     }
   }catch(x){er(authErr(x))}finally{$('#go').disabled=false;$('#go').textContent=_gt}
 };
@@ -1658,14 +1658,18 @@ $('#scancel').onclick=()=>safeSignOut();
 const isApp=()=>{try{const sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches||!!navigator.standalone||document.referrer.startsWith('android-app://');if(sa)localStorage.setItem('cn_app','1');return sa}catch(e){return false}};
 addEventListener('appinstalled',()=>{try{localStorage.setItem('cn_app','1')}catch(e){}});
 let __routedUid='';
+let __watchUid='';function __startWatchers(){if(__watchUid===me.uid)return;__watchUid=me.uid;watchPriv();watchBlocks();listUsers();watchFriends();watchNotice();watchNotifs();watchCalls()}
 async function route(u){
   if(__routedUid===u.uid&&me&&me.uid===u.uid)return;__routedUid=u.uid;
   try{const b=JSON.parse(localStorage.getItem('cn_boot')||'null');if(b&&b.uid===u.uid){show('#home');tabTo('list')}}catch(e){}
-  let d=null;try{d=await Promise.race([getDoc(doc(db,'users',u.uid)),new Promise((_,rj)=>setTimeout(()=>rj({code:'deadline-exceeded'}),9000))])}catch(_e){
+  let d=null,_routeErr=null;for(let _ri=0;_ri<3&&!d;_ri++){try{d=await Promise.race([getDoc(doc(db,'users',u.uid)),new Promise((_,rj)=>setTimeout(()=>rj({code:'deadline-exceeded'}),7000))])}catch(_e){_routeErr=_e;if(_ri<2)await new Promise(r=>setTimeout(r,_ri?4000:1500))}}
+  if(!d){const _e=_routeErr||{code:'unavailable'};
     let cm=null;try{cm=JSON.parse(localStorage.getItem('cn_me')||'null')}catch(_){}
-    if(cm&&cm.uid===u.uid){me=cm;paintMe();show('#home');tabTo('list');pres(true);watchPriv();watchBlocks();listUsers();watchFriends();watchNotice();watchNotifs();watchCalls();
+    if(!cm||cm.uid!==u.uid){try{const _b=JSON.parse(localStorage.getItem('cn_boot')||'null');if(_b&&_b.uid===u.uid)cm={uid:u.uid,name:_b.name||'',username:_b.username||'',chatWith:(_b.rows||[]).map(r=>r&&r.uid).filter(Boolean)}}catch(_){}}
+    if(!cm||cm.uid!==u.uid){try{const _cd=await getDocFromCache(doc(db,'users',u.uid));if(_cd.exists())cm={uid:u.uid,..._cd.data()}}catch(_){}}
+    if(cm&&cm.uid===u.uid){try{localStorage.setItem('cn_me',JSON.stringify(cm))}catch(_){}me=cm;paintMe();show('#home');tabTo('list');pres(true);__startWatchers();
       if(!$('#cnnetnote')){const n=document.createElement('div');n.id='cnnetnote';n.className='hint2 sh';n.textContent=LG('সার্ভারে সমস্যা হচ্ছে — আগের তথ্য দিয়ে ঢুকেছেন, আবার চেষ্টা করা হচ্ছে…','Server problem — entered with previous data, retrying…');const l=$('#list');if(l)l.prepend(n)}
-      if(!window.__cnRouteRetry){window.__cnRouteRetry=1;setTimeout(()=>{window.__cnRouteRetry=0;__routedUid='';if(auth.currentUser&&auth.currentUser.uid===u.uid)route(u).catch(()=>{})},15000)}
+      if(!window.__cnRouteRetry){window.__cnRouteRetry=1;setTimeout(()=>{window.__cnRouteRetry=0;__routedUid='';if(auth.currentUser&&auth.currentUser.uid===u.uid)route(u).catch(()=>{})},30000)}
       return}
     throw _e}
   if(!d.exists()){
@@ -1675,11 +1679,11 @@ async function route(u){
   }
   me={uid:u.uid,...d.data()};if(me.username&&u.email)unSave(String(me.username).toLowerCase(),u.email);try{const _cm={...me};if(_cm.photo&&_cm.photo.length>60000)_cm.photo='';if(_cm.cover&&_cm.cover.length>60000)_cm.cover='';localStorage.setItem('cn_me',JSON.stringify(_cm))}catch(e){}touchActive();
   paintMe();
-  show('#home');tabTo('list');pres(true);watchPriv();watchBlocks();listUsers();watchFriends();watchNotice();watchNotifs();watchCalls();(window.requestIdleCallback?requestIdleCallback(()=>{initPush();setTimeout(()=>{try{ntfAskOnce()}catch(e){}},3500)},{timeout:4000}):setTimeout(()=>{initPush();setTimeout(()=>{try{ntfAskOnce()}catch(e){}},3500)},2500));
+  show('#home');tabTo('list');pres(true);__startWatchers();(window.requestIdleCallback?requestIdleCallback(()=>{initPush();setTimeout(()=>{try{ntfAskOnce()}catch(e){}},3500)},{timeout:4000}):setTimeout(()=>{initPush();setTimeout(()=>{try{ntfAskOnce()}catch(e){}},3500)},2500));
 }
 onAuthStateChanged(auth,u=>{
   unsubs.forEach(f=>f());unsubs=[];try{pushReady=false;pushTries=0}catch(e){}chatInfo={};watched={};seen={};priv={hid:{},delat:{},cs:{},sr:[]};blockedBy={};blkMirrorSig='';fr={};frA={};frB={};frReady=false;frMig={};vpUid=null;try{if(!cEnded)endCall(true,'ended');incHide()}catch(e){}if(msgUnsub)msgUnsub();msgUnsub=null;cur=null;
-  if(!u){me=null;__routedUid='';try{localStorage.removeItem('cn_boot');localStorage.removeItem('cn_me')}catch(e){}if(reg)$('#toggle').onclick();$('#pw').value='';$('#spw').value='';show('#auth');return}
+  if(!u){me=null;__routedUid='';__watchUid='';/* cn_me/cn_boot রাখা হয়: quota-র সময় একই uid login করলে cached profile দিয়ে ঢোকা যাবে */if(reg)$('#toggle').onclick();$('#pw').value='';$('#spw').value='';show('#auth');return}
   if(claiming)return;
   if(!isApp()){const _last=+localStorage.getItem('cn_last')||0;if(_last&&Date.now()-_last>5*60*1000){signOut(auth).catch(()=>{});show('#auth');return}}
   route(u).catch(()=>{let b=null;try{b=JSON.parse(localStorage.getItem('cn_boot')||'null')}catch(e){}if(b&&b.uid===u.uid&&!$('#home').classList.contains('hide')){if(!$('#cnnetnote')){const n=document.createElement('div');n.id='cnnetnote';n.className='hint2 sh';n.textContent=LG('সংযোগে সমস্যা হচ্ছে — আগের তথ্য দেখানো হচ্ছে, আবার চেষ্টা করা হচ্ছে…','Connection problem — showing previous data, retrying…');const l=$('#list');if(l)l.prepend(n)}if(!window.__cnRouteRetry){window.__cnRouteRetry=1;setTimeout(()=>{window.__cnRouteRetry=0;if(auth.currentUser&&auth.currentUser.uid===u.uid)route(u).catch(()=>{})},10000)}return}$('#aerr').textContent=LG('অ্যাকাউন্ট লোড করা যায়নি। সার্ভারের সীমা শেষ হতে পারে — কিছুক্ষণ পরে আবার লগইন চাপ দিন','Could not load your account. The server limit may be reached — tap Log in again in a little while');show('#auth')});
@@ -1689,13 +1693,13 @@ onAuthStateChanged(auth,u=>{
 const TICK='<svg class="tk" viewBox="0 0 24 24" style="width:1.05em;height:1.05em;vertical-align:-.14em;margin-left:4px;filter:drop-shadow(0 0 3px rgba(29,155,240,.65))"><polygon fill="#1d9bf0" points="23.30,12.00 21.42,13.87 22.44,16.32 19.98,17.33 19.99,19.99 17.33,19.98 16.32,22.44 13.87,21.42 12.00,23.30 10.13,21.42 7.68,22.44 6.67,19.98 4.01,19.99 4.02,17.33 1.56,16.32 2.58,13.87 0.70,12.00 2.58,10.13 1.56,7.68 4.02,6.67 4.01,4.01 6.67,4.02 7.68,1.56 10.13,2.58 12.00,0.70 13.87,2.58 16.32,1.56 17.33,4.02 19.99,4.01 19.98,6.67 22.44,7.68 21.42,10.13"/><path d="M7.4 12.5l3.1 3.1 6.1-6.6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const isVer=u=>!!u&&(u.verified===true||u.verified==='true'||u.verified===1||(u.username||'').toLowerCase()==='nest.ai');
 const isBl=u=>!!(u&&u.blocked&&(!u.blockedUntil||u.blockedUntil>Date.now()));
-function watchNotice(){unsubs.push(onSnapshot(query(collection(db,'notices'),orderBy('at','desc'),limit(1)),s=>{
-  const n=s.docs.length&&s.docs[s.docs.length-1].data();if(!n||String(n.at)===localStorage.getItem('nseen'))return;
+function watchNotice(){/* notices listener একটাই (watchNotifs); popup সেখান থেকেই */}
+const __cnNoticePop=n=>{if(!n||String(n.at)===localStorage.getItem('nseen'))return;
   const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px';
   const c=document.createElement('div');c.style.cssText='background:#1b2140;color:#fff;border-radius:18px;padding:18px;max-width:340px;width:100%;text-align:center;line-height:1.6';
   const h=document.createElement('b');if(safeImg(n.photo,300000)){const im=document.createElement('img');im.src=n.photo;im.alt='';im.style.cssText='width:36px;height:36px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px';h.appendChild(im)}else h.append(document.createTextNode('📢 '));h.append(document.createTextNode(cleanText(n.name||'Official',80)));h.insertAdjacentHTML('beforeend',TICK);const t=document.createElement('div');t.style.cssText='margin:10px 0 14px;white-space:pre-wrap';t.textContent=cleanText(n.text,2000);
   const b=document.createElement('button');b.textContent='ঠিক আছে';b.style.cssText='padding:10px 22px;border:0;border-radius:12px;background:#3b5bdb;color:#fff;font-weight:700';
-  b.onclick=()=>{try{localStorage.setItem('nseen',String(n.at))}catch(e){}o.remove()};c.append(h,t,b);o.appendChild(c);document.body.appendChild(o)},()=>{}))}
+  b.onclick=()=>{try{localStorage.setItem('nseen',String(n.at))}catch(e){}o.remove()};c.append(h,t,b);o.appendChild(c);document.body.appendChild(o)};
 const logEv=t=>me&&['open','text','image','audio','video','fwd'].includes(t)&&addDoc(collection(db,'logs'),{uid:me.uid,type:t,at:Date.now()}).catch(()=>{});
 function gate(){
   const B=isBl(me);$('#blk').classList.toggle('hide',!B);
@@ -1704,12 +1708,12 @@ function gate(){
 $('#blkout').onclick=()=>safeSignOut();
 $('#wok').onclick=()=>{const a=me.warn&&me.warn.at;me.warnSeen=a;$('#wrn').classList.add('hide');updateDoc(doc(db,'users',me.uid),{warnSeen:a}).catch(()=>{})};
 /* ---------- অনলাইন স্ট্যাটাস, আনরিড, রিপ্লাই ---------- */
-const isOn=u=>!!(u&&me&&!isBlockedBy(u.uid)&&(u.uid===me.uid||isFriend(u))&&u.online&&vis(u,'status')&&Date.now()-(u.lastActive||0)<150000);
+const isOn=u=>!!(u&&me&&!isBlockedBy(u.uid)&&(u.uid===me.uid||isFriend(u))&&u.online&&vis(u,'status')&&Date.now()-(u.lastActive||0)<360000);
 const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);return LANG==='en'?(m<1?'just now':m<60?m+' min ago':m<1440?Math.floor(m/60)+' hr ago':Math.floor(m/1440)+' days ago'):(m<1?'এইমাত্র':m<60?m+' মিনিট আগে':m<1440?Math.floor(m/60)+' ঘণ্টা আগে':Math.floor(m/1440)+' দিন আগে')};
 const seenT=t=>{const d=new Date(t),n=new Date(),tm=d.toLocaleTimeString(LANG==='en'?'en-US':'bn-BD',{hour:'numeric',minute:'2-digit'});if(d.toDateString()===n.toDateString())return tm;const y=new Date(n-864e5);if(d.toDateString()===y.toDateString())return LG('গতকাল ','yesterday ')+tm;return d.toLocaleDateString(LANG==='en'?'en-US':'bn-BD',{day:'numeric',month:'short'})+' '+tm};
 const stat=u=>u&&isBlockedBy(u.uid)?(LANG==='en'?'You are blocked':'আপনাকে ব্লক করা হয়েছে'):isNest(u)?LG('অনলাইন','Online'):!u||!me||(u.uid!==me.uid&&!isFriend(u))?'':isOn(u)?LG('অনলাইন','Online'):(u.lastActive&&vis(u,'seen')?LG('অফলাইন','Offline')+' · '+LG('শেষ দেখা ','last seen ')+seenT(u.lastActive):LG('অফলাইন','Offline'));
-const pres=on=>me?updateDoc(doc(db,'users',me.uid),{online:on,lastActive:Date.now()}).catch(()=>{}):null;
-setInterval(()=>{if(document.visibilityState==='visible')pres(true)},120000);
+let __presAt=0,__presOn=null;const pres=on=>{if(!me)return null;const _n=Date.now();if(on&&__presOn&&_n-__presAt<120000)return null;__presAt=_n;__presOn=on;return updateDoc(doc(db,'users',me.uid),{online:on,lastActive:_n}).catch(()=>{})};
+setInterval(()=>{if(document.visibilityState==='visible')pres(true)},300000);
 document.addEventListener('visibilitychange',()=>pres(document.visibilityState==='visible'));
 addEventListener('pagehide',()=>pres(false));
 setInterval(()=>{if(!me)return;gate();drawUsers();if(cur)paintHead(users[cur.u.uid]||cur.u)},30000);
@@ -1745,8 +1749,8 @@ const tf=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDate
 function cinfo(u){const id=[me.uid,u.uid].sort().join('_'),d=(chatInfo[id]||[]).filter(m=>!isHid(id,m)),r=((users[me.uid]||me).reads||{})[id]||0;
   return{id,un:d.filter(m=>m.from!==me.uid&&!m.deleted&&m.ts&&m.ts.seconds>r).length,l:d[d.length-1]}}
 const lastT=u=>{const l=cinfo(u).l;return l&&l.ts?l.ts.seconds:0};
-let markedDel={};
-function watch(id){if(watched[id])return;watched[id]=1;unsubs.push(onSnapshot(query(collection(db,'chats',id,'messages'),orderBy('ts'),limitToLast(30)),s=>{const arr=s.docs.map(d=>({...d.data(),_id:d.id})),first=!seen[id];seen[id]=seen[id]||{};arr.forEach(x=>{if(!seen[id][x._id]){seen[id][x._id]=1;if(!first&&me&&x.from!==me.uid&&x.ts&&!x.deleted&&!isHid(id,x))notifyMsg(id,users[x.from]||{uid:x.from,username:'?'},x)}});chatInfo[id]=arr;try{cnSaveMsgs(id,arr)}catch(e){}try{let __lt=0;arr.forEach(x=>{if(x.from!==me.uid&&x.ts&&x.ts.seconds>__lt)__lt=x.ts.seconds});const __mine=users[me.uid]||me,__old=(__mine.delivered&&__mine.delivered[id])||0;if(__lt>__old&&markedDel[id]!==__lt){markedDel[id]=__lt;updateDoc(doc(db,'users',me.uid),{delivered:{...(__mine.delivered||{}),[id]:__lt}}).catch(()=>{markedDel[id]=0})}}catch(e){}drawUsers()},()=>{delete watched[id];setTimeout(()=>{if(me)watch(id)},5000)}))}
+let markedDel={},__delAt={};
+function watch(id){if(watched[id])return;watched[id]=1;unsubs.push(onSnapshot(query(collection(db,'chats',id,'messages'),orderBy('ts'),limitToLast(15)),s=>{const arr=s.docs.map(d=>({...d.data(),_id:d.id})),first=!seen[id];seen[id]=seen[id]||{};arr.forEach(x=>{if(!seen[id][x._id]){seen[id][x._id]=1;if(!first&&me&&x.from!==me.uid&&x.ts&&!x.deleted&&!isHid(id,x))notifyMsg(id,users[x.from]||{uid:x.from,username:'?'},x)}});chatInfo[id]=arr;try{cnSaveMsgs(id,arr)}catch(e){}try{let __lt=0;arr.forEach(x=>{if(x.from!==me.uid&&x.ts&&x.ts.seconds>__lt)__lt=x.ts.seconds});const __mine=users[me.uid]||me,__old=(__mine.delivered&&__mine.delivered[id])||0;if(__lt>__old&&markedDel[id]!==__lt&&(cur&&cur.id===id||Date.now()-(__delAt[id]||0)>120000)){markedDel[id]=__lt;__delAt[id]=Date.now();updateDoc(doc(db,'users',me.uid),{delivered:{...(__mine.delivered||{}),[id]:__lt}}).catch(()=>{markedDel[id]=0})}}catch(e){}drawUsers()},()=>{delete watched[id];setTimeout(()=>{if(me)watch(id)},5000)}))}
 function rowFill(el,u){
   const {id,un,l}=cinfo(u);watch(id);
   setAv(el.querySelector('.av'),u);el.querySelector('.pd').style.display=isOn(u)&&!isBlockedBy(u.uid)?'block':'none';
@@ -5266,7 +5270,7 @@ $('#pwr').onclick=()=>editDlg('পাসওয়ার্ড পরিবর্
 let NF={notice:[],report:[]};
 function watchNotifs(){
   NF={notice:[],report:[]};
-  unsubs.push(onSnapshot(query(collection(db,'notices'),orderBy('at','desc'),limit(30)),s=>{NF.notice=s.docs.map(d=>({...d.data(),_id:d.id}));drawNotifs()},()=>{}));
+  unsubs.push(onSnapshot(query(collection(db,'notices'),orderBy('at','desc'),limit(30)),s=>{NF.notice=s.docs.map(d=>({...d.data(),_id:d.id}));drawNotifs();try{if(NF.notice[0])__cnNoticePop(NF.notice[0])}catch(e){}},()=>{}));
 }
 function nItems(){
   const a=[];
@@ -6245,7 +6249,7 @@ setTimeout(hide,Math.max(0,1950-((window.performance&&performance.now)?performan
 </script>
 <script>
 /* ---- অ্যাপ আপডেট বার্তা: version.json-এ নতুন version থাকলে banner ---- */
-const APP_VER=76;const q=s=>document.querySelector(s);const LG2=(b,e)=>{try{return localStorage.getItem('lang')==='en'?e:b}catch(_){return b}}; /* প্রতি deploy-এ SW version-এর সাথে এই সংখ্যা আর version.json বাড়াতে হবে */
+const APP_VER=77;const q=s=>document.querySelector(s);const LG2=(b,e)=>{try{return localStorage.getItem('lang')==='en'?e:b}catch(_){return b}}; /* প্রতি deploy-এ SW version-এর সাথে এই সংখ্যা আর version.json বাড়াতে হবে */
 let autoUpdBusy=false;
 function updSafe(){try{const t=q('#txt');if(t&&t.value.trim())return false;if(document.querySelector('.recbar:not(.hide)'))return false;const c=q('#call');if(c&&!c.classList.contains('hide'))return false;return true}catch(e){return true}}
 async function checkUpdate(){
