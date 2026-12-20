@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.chatnest.bd",
+    "sha256_cert_fingerprints": ["56:A8:DC:45:9C:73:FC:65:15:3F:F6:BD:20:04:A7:3E:DA:C8:CE:45:D4:B0:05:2C:20:CF:80:79:46:86:D2:18"]
+  }
+}]
