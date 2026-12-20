@@ -27,7 +27,7 @@
 <script>
 (function(){window.__LOGO='bird-logo.png';window.__LOGO_BIG='bird-logo.png';
 try{var l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest?v=9';document.head.appendChild(l)}catch(e){}
-window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});navigator.serviceWorker.register('sw.js?v=83',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})}
+window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});navigator.serviceWorker.register('sw.js?v=85',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})}
 window.__dip=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__dip=e;document.dispatchEvent(new Event('dipready'))});
 })();
 </script>
@@ -1269,6 +1269,37 @@ html:not(.lt) .m.th .bub{background:#241a0e!important;color:#f7efe0!important}
 input:focus,textarea:focus{outline-color:var(--sheet-brown)!important}
 a,.lnk{color:var(--sheet-brown)}
 html:not(.lt) a,html:not(.lt) .lnk{color:var(--sheet-green)}
+/* সব ফোনে একই header: নাম যত লম্বাই হোক call/video/three-dot
+   বাটন সবসময় দেখা যাবে, নাম ছোট হয়ে কাটবে (ellipsis) */
+#chat .hd{display:flex;align-items:center;gap:4px;padding-left:6px;padding-right:6px;overflow:hidden}
+#chat .hd .ic{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;flex:0 0 40px!important}
+#chat .hd #info{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;flex:0 0 40px!important}
+#chat .hd #info.hide{display:none!important}
+#chat .hd .aw{flex:0 0 auto}
+#chat .hd .av{width:38px;height:38px}
+#chat .hd #chd{flex:1 1 auto;min-width:0;overflow:hidden}
+#chat .hd #cname,#chat .hd #csub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media (max-width:340px){
+  #chat .hd{gap:2px;padding-left:4px;padding-right:4px}
+  #chat .hd .ic,#chat .hd #info{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;flex-basis:36px!important}
+  #chat .hd .av{width:34px;height:34px}
+  #chat #cname{font-size:15px}
+}
+/* Camera বাটন থিমের রঙে: বাদামি-সবুজ, গোলাপি-বেগুনি নয়।
+   একটা camera, একটা gallery — দুটোই থাকবে। */
+#chat .cb .pill #camb{background:linear-gradient(135deg,#653715,#8a4b1d 62%,#92be4b)!important;color:#fff!important;box-shadow:0 6px 16px rgba(101,55,21,.38)!important}
+#chat[data-th="1"] .cb .pill #camb{background:linear-gradient(135deg,var(--bme,#653715),#8a4b1d 62%,#92be4b)!important}
+#chat .cb .pill #gal{color:var(--ic)}
+#chat[data-th="1"] .cb .pill #gal{color:#fff}
+/* + বাটন ও মেনু (Camera/Photos/Videos/Files), থিমের রঙে */
+#chat .cb{position:relative}
+#chat .cb .pill #plusb{width:36px;height:36px;min-width:36px;border-radius:50%;background:linear-gradient(135deg,#653715,#8a4b1d 62%,#92be4b)!important;color:#fff!important;box-shadow:0 6px 16px rgba(101,55,21,.38);display:grid;place-items:center;flex:none}
+#chat .cb .pill #plusb svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round}
+.plusmenu{position:absolute;left:10px;bottom:calc(100% + 6px);z-index:60;min-width:210px;padding:8px;border-radius:18px;background:var(--card2);border:1px solid var(--edge);box-shadow:0 18px 44px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:2px}
+.plusmenu.hide{display:none}
+.plusmenu button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-radius:12px;background:transparent;color:var(--tx);font:inherit;font-size:16px;font-weight:600;text-align:left;cursor:pointer}
+.plusmenu button:active{background:var(--inp)}
+.plusmenu button svg{width:24px;height:24px;fill:none;stroke:var(--ic);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 </style>
 </head>
 <body>
@@ -1370,10 +1401,16 @@ html:not(.lt) a,html:not(.lt) .lnk{color:var(--sheet-green)}
   <div id="gatebar" class="g hide">ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হলেই মেসেজ পাঠানো যাবে</div>
   <div class="cb" id="cbar">
     <div id="rb" class="rb g"><button id="rcan" class="ic" aria-label="বাতিল"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button><i class="rdot"></i><span id="rt">0:00</span><div id="rw" class="rwv"></div><div id="rtr" style="max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;opacity:.85"></div><button id="rsend" class="ic" aria-label="পাঠান"><svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button></div>
-    <div class="pill" id="cpill2"><button id="camb" class="ic pu" aria-label="ক্যামেরা"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button><div class="inp g"><textarea id="txt" placeholder="মেসেজ লিখুন" autocomplete="off" maxlength="4000" rows="1" aria-label="মেসেজ লিখুন"></textarea></div><button id="mic" class="ic pu" aria-label="ভয়েস"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4"/></svg></button><button id="act" class="ic pu" aria-label="পাঠান" style="display:none"><svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button><button id="gal" class="ic pu" aria-label="ছবি বা ভিডিও" title="ছবি বা ভিডিও (সর্বোচ্চ ৩০ সেকেন্ড)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></button><button id="schb" class="ic pu" aria-label="সময় দিয়ে মেসেজ" title="সময় দিয়ে মেসেজ"><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 3"/></svg></button></div>
+    <div id="plusmenu" class="plusmenu g hide" role="menu">
+      <button type="button" id="pm-cam"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span data-bn="ক্যামেরা" data-en="Camera">ক্যামেরা</span></button>
+      <button type="button" id="pm-photo"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span data-bn="ছবি" data-en="Photos">ছবি</span></button>
+      <button type="button" id="pm-video"><svg viewBox="0 0 24 24"><path d="M15 10l4.553-2.276A1 1 0 0 1 21 8.618v6.764a1 1 0 0 1-1.447.894L15 14M3 8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-bn="ভিডিও" data-en="Videos">ভিডিও</span></button>
+      <button type="button" id="pm-file"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span data-bn="ফাইল" data-en="Files">ফাইল</span></button>
+    </div>
+    <div class="pill" id="cpill2"><button id="plusb" class="ic pu" aria-label="যোগ করুন" title="যোগ করুন"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><div class="inp g"><textarea id="txt" placeholder="মেসেজ লিখুন" autocomplete="off" maxlength="4000" rows="1" aria-label="মেসেজ লিখুন"></textarea></div><button id="mic" class="ic pu" aria-label="ভয়েস"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4"/></svg></button><button id="act" class="ic pu" aria-label="পাঠান" style="display:none"><svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button><button id="schb" class="ic pu" aria-label="সময় দিয়ে মেসেজ" title="সময় দিয়ে মেসেজ"><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 3"/></svg></button></div>
   </div>
   <button id="mdn" class="mdn g hide" aria-label="নিচে"><svg class="ico" viewBox="0 0 24 24"><path d="M7 7l5 5l5-5M7 13l5 5l5-5"/></svg></button>
-  <input id="pick" type="file" accept="image/*,video/*,.heic,.heif" class="fhid" aria-label="ছবি বা ভিডিও বেছে নিন"><input id="snap" type="file" accept="image/*,video/*" capture="environment" class="fhid" aria-label="ক্যামেরা দিয়ে ছবি বা ভিডিও তুলুন"><input id="wpfile" type="file" accept="image/*" class="fhid" aria-label="ওয়ালপেপারের ছবি বেছে নিন">
+  <input id="pick" type="file" accept="image/*,video/*,.heic,.heif" class="fhid" aria-label="ছবি বা ভিডিও বেছে নিন"><input id="pickp" type="file" accept="image/*,.heic,.heif" class="fhid" aria-label="ছবি বেছে নিন"><input id="pickv" type="file" accept="video/*" class="fhid" aria-label="ভিডিও বেছে নিন"><input id="pickf" type="file" class="fhid" aria-label="ফাইল বেছে নিন"><input id="snap" type="file" accept="image/*,video/*" capture="environment" class="fhid" aria-label="ক্যামেরা দিয়ে ছবি বা ভিডিও তুলুন"><input id="wpfile" type="file" accept="image/*" class="fhid" aria-label="ওয়ালপেপারের ছবি বেছে নিন">
   <div id="cempty" class="cempty"><div class="ce-card g"><img class="lgo" alt="ChatNest" src="bird-logo.png"><b class="sh">ChatNest Desktop</b><p class="sh">বাম পাশ থেকে যেকোনো চ্যাট বেছে নিন, অথবা সার্চ করে নতুন কথোপকথন শুরু করুন।</p></div></div>
 </section>
 </div>
@@ -1752,9 +1789,15 @@ const snip=x=>x.deleted?'এই মেসেজ মুছে ফেলা হয
 const tf=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):n-d<6048e5?d.toLocaleDateString([],{weekday:'short'}):d.toLocaleDateString([],{day:'numeric',month:'short'})};
 function cinfo(u){const id=[me.uid,u.uid].sort().join('_'),d=(chatInfo[id]||[]).filter(m=>!isHid(id,m)),r=((users[me.uid]||me).reads||{})[id]||0;
   return{id,un:d.filter(m=>m.from!==me.uid&&!m.deleted&&m.ts&&m.ts.seconds>r).length,l:d[d.length-1]}}
-const lastT=u=>{const l=cinfo(u).l;return l&&l.ts?l.ts.seconds:0};
+/* Inbox order: শেষ মেসেজের সময় অনুযায়ী, Messenger-এর মতো।
+   সময় localStorage-এ মনে রাখা হয়, যাতে অ্যাপ খুললেই আগের order
+   থাকে আর snapshot আসার সাথে সাথে আইডি নড়াচড়া না করে। */
+const cnLastKey=()=>'cn_last_'+(me?me.uid:'');
+const cnLastMap=()=>{try{return JSON.parse(localStorage.getItem(cnLastKey())||'{}')}catch(e){return{}}};
+const cnLastSave=(id,sec)=>{if(!me||!sec)return;try{const m=cnLastMap();if((m[id]||0)>=sec)return;m[id]=sec;localStorage.setItem(cnLastKey(),JSON.stringify(m))}catch(e){}};
+const lastT=u=>{const id=[me.uid,u.uid].sort().join('_');let t=cnLastMap()[id]||0;(chatInfo[id]||[]).forEach(m=>{if(m.ts&&m.ts.seconds>t)t=m.ts.seconds});return t};
 let markedDel={},__delAt={};
-function watch(id){if(watched[id])return;watched[id]=1;unsubs.push(onSnapshot(query(collection(db,'chats',id,'messages'),orderBy('ts'),limitToLast(15)),s=>{const arr=s.docs.map(d=>({...d.data(),_id:d.id})),first=!seen[id];seen[id]=seen[id]||{};arr.forEach(x=>{if(!seen[id][x._id]){seen[id][x._id]=1;if(!first&&me&&x.from!==me.uid&&x.ts&&!x.deleted&&!isHid(id,x))notifyMsg(id,users[x.from]||{uid:x.from,username:'?'},x)}});chatInfo[id]=arr;try{cnSaveMsgs(id,arr)}catch(e){}try{let __lt=0;arr.forEach(x=>{if(x.from!==me.uid&&x.ts&&x.ts.seconds>__lt)__lt=x.ts.seconds});const __mine=users[me.uid]||me,__old=(__mine.delivered&&__mine.delivered[id])||0;if(__lt>__old&&markedDel[id]!==__lt&&(cur&&cur.id===id||Date.now()-(__delAt[id]||0)>120000)){markedDel[id]=__lt;__delAt[id]=Date.now();updateDoc(doc(db,'users',me.uid),{delivered:{...(__mine.delivered||{}),[id]:__lt}}).catch(()=>{markedDel[id]=0})}}catch(e){}drawUsers()},()=>{delete watched[id];setTimeout(()=>{if(me)watch(id)},5000)}))}
+function watch(id){if(watched[id])return;watched[id]=1;unsubs.push(onSnapshot(query(collection(db,'chats',id,'messages'),orderBy('ts'),limitToLast(15)),s=>{const arr=s.docs.map(d=>({...d.data(),_id:d.id})),first=!seen[id];seen[id]=seen[id]||{};arr.forEach(x=>{if(!seen[id][x._id]){seen[id][x._id]=1;if(!first&&me&&x.from!==me.uid&&x.ts&&!x.deleted&&!isHid(id,x))notifyMsg(id,users[x.from]||{uid:x.from,username:'?'},x)}});chatInfo[id]=arr;try{cnSaveMsgs(id,arr)}catch(e){}try{let __mx=0;arr.forEach(x=>{if(x.ts&&x.ts.seconds>__mx)__mx=x.ts.seconds});cnLastSave(id,__mx)}catch(e){}try{let __lt=0;arr.forEach(x=>{if(x.from!==me.uid&&x.ts&&x.ts.seconds>__lt)__lt=x.ts.seconds});const __mine=users[me.uid]||me,__old=(__mine.delivered&&__mine.delivered[id])||0;if(__lt>__old&&markedDel[id]!==__lt&&(cur&&cur.id===id||Date.now()-(__delAt[id]||0)>120000)){markedDel[id]=__lt;__delAt[id]=Date.now();updateDoc(doc(db,'users',me.uid),{delivered:{...(__mine.delivered||{}),[id]:__lt}}).catch(()=>{markedDel[id]=0})}}catch(e){}drawUsers()},()=>{delete watched[id];setTimeout(()=>{if(me)watch(id)},5000)}))}
 function rowFill(el,u){
   const {id,un,l}=cinfo(u);watch(id);
   setAv(el.querySelector('.av'),u);el.querySelector('.pd').style.display=isOn(u)&&!isBlockedBy(u.uid)?'block':'none';
@@ -3161,15 +3204,22 @@ function drawUsers(){ /* অনেক snapshot একসাথে এলে প�
     if($('#home').classList.contains('hide')&&!isDesk()){try{chatBadge()}catch(e){}return}
     drawUsersNow()});
 }
+let __inboxSig='';
 function drawUsersNow(){
-  const box=$('#list'),t='';box.innerHTML='';delete box.dataset.cnboot;box.removeAttribute('aria-busy');
+  const box=$('#list'),t='';
   const cw=(users[me.uid]||me).chatWith||[];
-  const arr=Object.values(users).filter(x=>t||(showArch?isArch(x.uid):!isArch(x.uid))).filter(x=>x.uid!==me.uid&&!isNest(x)&&(t?((x.username||'').toLowerCase().includes(t)||(x.name||'').toLowerCase().includes(t)):(isNest(x)||cw.includes(x.uid)||(x.chatWith||[]).includes(me.uid)||isFriend(x)||isPending(x)))).sort((a,b)=>(isNest(b)-isNest(a))||(isFav(b)-isFav(a))||(isPin(b.uid)-isPin(a.uid))||lastT(b)-lastT(a)||(a.username||'').localeCompare(b.username||''));
+  const arr=Object.values(users).filter(x=>t||(showArch?isArch(x.uid):!isArch(x.uid))).filter(x=>x.uid!==me.uid&&!isNest(x)&&(t?((x.username||'').toLowerCase().includes(t)||(x.name||'').toLowerCase().includes(t)):(isNest(x)||cw.includes(x.uid)||(x.chatWith||[]).includes(me.uid)||isFriend(x)||isPending(x)))).sort((a,b)=>(isPin(b.uid)-isPin(a.uid))||lastT(b)-lastT(a)||(a.username||'').localeCompare(b.username||'')||a.uid.localeCompare(b.uid));
   const exact=t?Object.values(users).find(x=>x.uid!==me.uid&&(x.username||'').toLowerCase()===t):null;
   const own=!!t&&(me.username||'').toLowerCase()===t;
   if(own)box.appendChild(searchPreview(users[me.uid]||me));
   else if(exact)box.appendChild(searchPreview(exact));
   const rows=exact?arr.filter(x=>x.uid!==exact.uid):arr;
+  /* অকারণে নড়বে না: order/preview/unread/online না বদলালে
+     তালিকা আবার আঁকা হয় না (presence/typing snapshot-এও স্থির) */
+  const __sig=rows.map(u=>{const c=cinfo(u);return [u.uid,lastT(u),c.un,c.l?(c.l._id||''):'',u.name||'',u.photo?u.photo.length:0,isOn(u)?1:0,isPin(u.uid)?1:0,isMuted(u.uid)?1:0].join(':')}).join('|')+'#'+(showArch?1:0);
+  if(__sig===__inboxSig&&box.children.length){try{chatBadge()}catch(e){}return}
+  __inboxSig=__sig;
+  box.innerHTML='';delete box.dataset.cnboot;box.removeAttribute('aria-busy');
   if(!rows.length&&!exact&&!own){const e=document.createElement('div');e.className='hint2 sh';e.textContent=t?'এই ইউজারনেমে কাউকে পাওয়া যায়নি। ইউজারনেমটা ঠিকমতো লিখেছেন কি না দেখুন।':'কারও সাথে চ্যাট শুরু করতে উপরের সার্চ আইকনে টিপে ইউজারনেম দিয়ে খুঁজুন';box.appendChild(e);archFoot(box);return}
   if(rows.length)saveBoot(rows);else try{localStorage.removeItem('cn_boot')}catch(e){}
   const __frag=document.createDocumentFragment();
@@ -3292,7 +3342,7 @@ function cnLoadMsgs(id){
   try{const a=JSON.parse(localStorage.getItem('cn_msgs_'+me.uid+'_'+id)||'[]');
     return Array.isArray(a)?a.filter(x=>x&&x._id&&x.from):[]}catch(e){return[]}
 }
-function openChat(u){
+function openChat(u){try{outboxFlush()}catch(e){}
   if(u.uid!==me.uid&&!isFriend(u)&&!isPending(u)){toast('ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হলেই মেসেজ পাঠানো যাবে');openVP(u);return}
   if(inList('unr',u.uid))togList('unr',u.uid);srClose();cur={id:[me.uid,u.uid].sort().join('_'),u};msgDocs=(chatInfo[cur.id]&&chatInfo[cur.id].length)?chatInfo[cur.id].slice():cnLoadMsgs(cur.id);
   paintHead(u);document.body.classList.toggle('nestchat',isNest(u));$('#txt').placeholder=isNest(u)?LG('যেকোনো কিছু জিজ্ঞেস করুন…','Ask anything…'):LG('মেসেজ…','Message…');
@@ -3308,22 +3358,68 @@ function openChat(u){
 }
 $('#back').onclick=()=>{document.body.classList.remove('nestchat');srClose();stopRec(false);clrReply();if(msgUnsub)msgUnsub();msgUnsub=null;cur=null;msgDocs=[];drawUsers();show('#home')};
 let lastSendAt=0;
-async function send(data,tgt){const C=tgt||cur;if(!C)throw new Error('no_chat');if(isBl(me))throw new Error('blocked');if(isBlockedBy(C.u.uid)){toast('এই ইউজার আপনাকে ব্লক করেছেন। আপনি আর মেসেজ পাঠাতে পারবেন না।');throw new Error('blocked_by_user')}if(inList('blkd',C.u.uid)){toast('আগে আনব্লক করুন');throw new Error('user_blocked')}if(!canMsg(C.u)){if(isPending(C.u)){if(pendDir(C.u)==='out'){const chk=await pendCheckFresh(C.u);if(!chk.replied&&chk.n>=PEND_MAX){toast('সে উত্তর দিলে বা রিকোয়েস্ট অ্যাক্সেপ্ট করলে আবার মেসেজ দিতে পারবে');if(cur&&cur.id===C.id&&typeof paintChatTools==='function')paintChatTools();throw new Error('pend_limit')}}}else{toast(isFriend(C.u)?'অপর পক্ষ একবার অ্যাপে ঢুকলেই মেসেজ পাঠানো যাবে':'ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হলেই মেসেজ পাঠানো যাবে');throw new Error('not_friend')}}const now=Date.now();if(now-lastSendAt<250)throw new Error('too_fast');lastSendAt=now;
+/* Outbox: নেট স্লো/বন্ধ থাকলেও মেসেজ আটকে থাকবে না।
+   Firestore-এর offline queue-এর পাশাপাশি নিজের queue-তেও রাখা হয়;
+   নেট এলে একই id-তে নিজে নিজে আবার পাঠায় (duplicate হয় না)। */
+const outboxKey=()=>'cn_outbox_'+(me?me.uid:'');
+const outboxLoad=()=>{try{return JSON.parse(localStorage.getItem(outboxKey())||'[]')}catch(e){return[]}};
+const outboxSave=a=>{try{localStorage.setItem(outboxKey(),JSON.stringify(a.slice(-50)))}catch(e){}};
+const outboxAdd=item=>{const a=outboxLoad().filter(x=>x.mid!==item.mid);a.push(item);outboxSave(a)};
+const outboxDel=mid=>outboxSave(outboxLoad().filter(x=>x.mid!==mid));
+let outboxBusy=false;
+async function outboxFlush(){
+  if(outboxBusy||!me||!navigator.onLine)return;
+  const a=outboxLoad();if(!a.length)return;
+  outboxBusy=true;
+  for(const item of a){
+    try{
+      await setDoc(doc(db,'chats',item.chatId,'messages',item.mid),
+        {from:me.uid,...item.clean,...(item.fwd?{fwd:true}:{}),...(item.rp?{reply:item.rp}:{}),ts:serverTimestamp()});
+      outboxDel(item.mid);
+    }catch(e){
+      if(e&&e.code==='permission-denied')outboxDel(item.mid);
+      else break;
+    }
+  }
+  outboxBusy=false;
+}
+window.addEventListener('online',()=>{outboxFlush()});
+setInterval(()=>{outboxFlush()},20000);
+async function send(data,tgt){const C=tgt||cur;if(!C)throw new Error('no_chat');if(isBl(me))throw new Error('blocked');if(isBlockedBy(C.u.uid)){toast('এই ইউজার আপনাকে ব্লক করেছেন। আপনি আর মেসেজ পাঠাতে পারবেন না।');throw new Error('blocked_by_user')}if(inList('blkd',C.u.uid)){toast('আগে আনব্লক করুন');throw new Error('user_blocked')}if(!canMsg(C.u)){if(isPending(C.u)){if(pendDir(C.u)==='out'&&pendCount(C.u)>=PEND_MAX){const chk=await pendCheckFresh(C.u);if(!chk.replied&&chk.n>=PEND_MAX){toast('সে উত্তর দিলে বা রিকোয়েস্ট অ্যাক্সেপ্ট করলে আবার মেসেজ দিতে পারবে');if(cur&&cur.id===C.id&&typeof paintChatTools==='function')paintChatTools();throw new Error('pend_limit')}}}else{toast(isFriend(C.u)?'অপর পক্ষ একবার অ্যাপে ঢুকলেই মেসেজ পাঠানো যাবে':'ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হলেই মেসেজ পাঠানো যাবে');throw new Error('not_friend')}}lastSendAt=Date.now();
   const clean={};if(data.type==='image'&&data.media){clean.type='image';clean.media=String(data.media).slice(0,64);clean.mime=String(data.mime||'image/jpeg').slice(0,40);clean.size=Math.round(data.size||0);clean.chunks=Math.round(data.chunks||0);if(data.name)clean.name=String(data.name).replace(/[\\/\u0000-\u001f]/g,'').slice(0,80);if(data.surl){clean.surl=String(data.surl).slice(0,600);clean.spath=String(data.spath||'').slice(0,200)}}
   else if(data.type==='image'){if(!safeImg(data.image,900000))throw new Error('invalid_image');clean.type='image';clean.image=data.image}
   else if(data.type==='video'){if(!data.media||!Number.isInteger(data.dur)||data.dur<1||data.dur>30)throw new Error('invalid_video');clean.type='video';clean.media=String(data.media).slice(0,64);clean.mime=String(data.mime||'video/mp4').slice(0,40);clean.dur=data.dur;clean.size=Math.round(data.size||0);clean.chunks=Math.round(data.chunks||0);if(safeImg(data.poster,150000))clean.poster=data.poster;if(data.surl){clean.surl=String(data.surl).slice(0,600);clean.spath=String(data.spath||'').slice(0,200)}}
   else if(data.type==='audio'){if(!safeAud(data.audio,900000))throw new Error('invalid_audio');clean.type='audio';clean.audio=data.audio;clean.dur=Math.max(1,Math.min(31,Math.round(+data.dur||1)));if(data.tr)clean.tr=cleanText(data.tr,1000)}
   else{clean.text=cleanText(data.text,4000);if(!clean.text)throw new Error('empty_message')}
-  const rp=(rpl&&cur&&C.id===cur.id)?{id:String(rpl.id||'').slice(0,128),from:String(rpl.from||'').slice(0,128),text:cleanText(rpl.text,500)}:null;if(cur&&C.id===cur.id)clrReply();logEv(clean.type||'text');
-  await addDoc(collection(db,'chats',C.id,'messages'),{from:me.uid,...clean,...(data.fwd?{fwd:true}:{}),...(rp?{reply:rp}:{}),...(chatSet(C.id).dm?{exp:Date.now()+864e5}:{}),ts:serverTimestamp()});pushNotify(C,clean);
+  const rp=(rpl&&cur&&C.id===cur.id)?{id:String(rpl.id||'').slice(0,128),from:String(rpl.from||'').slice(0,128),text:cleanText(rpl.text,500)}:null;if(cur&&C.id===cur.id)clrReply();
+  /* দ্রুত পাঠানো: বাবল সাথে সাথে চ্যাটে বসে (optimistic), সার্ভার
+     নিশ্চিত করলে একই id-তে মিলে যায় — নেটের অপেক্ষায় বাবল আটকে থাকে না।
+     প্রতি মেসেজে আলাদা log লেখা বন্ধ (quota + দেরি দুটোই কমে)। */
+  const mid='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+  const optimistic=cur&&C.id===cur.id;
+  if(optimistic){msgDocs=[...msgDocs,{_id:mid,from:me.uid,...clean,...(rp?{reply:rp}:{})}];redraw(false);const bx=$('#msgs');if(bx)bx.scrollTop=bx.scrollHeight}
+  /* সার্ভারের উত্তরের অপেক্ষা না করে সাথে সাথে ফেরা হয়; লেখাটা
+     Firestore offline queue + নিজের outbox দুটোতেই থাকে, নেট এলে
+     নিজে পাঠিয়ে দেয়। শুধু permission-denied হলে বাবল সরিয়ে জানানো হয়। */
+  outboxAdd({mid,chatId:C.id,clean,fwd:!!data.fwd,rp,at:Date.now()});
+  setDoc(doc(db,'chats',C.id,'messages',mid),{from:me.uid,...clean,...(data.fwd?{fwd:true}:{}),...(rp?{reply:rp}:{}),...(chatSet(C.id).dm?{exp:Date.now()+864e5}:{}),ts:serverTimestamp()})
+    .then(()=>{outboxDel(mid);pushNotify(C,clean)})
+    .catch(e=>{
+      if(e&&e.code==='permission-denied'){
+        outboxDel(mid);
+        if(cur&&C.id===cur.id){msgDocs=msgDocs.filter(m=>m._id!==mid||m.ts);redraw(true)}
+        toast(LG('মেসেজ পাঠানো যায়নি — ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হয়েছে কিনা দেখুন','Message could not be sent — check if the friend request was accepted'));
+      }else outboxFlush();
+    });
+  if(!navigator.onLine)toast(LG('নেট নেই — মেসেজ রাখা হয়েছে, নেট এলেই পাঠিয়ে দেব','No internet — message saved, it will send when you are back online'));
   if(isPending(C.u)){pendSent[C.id]=(pendSent[C.id]||0)+1;if(cur&&cur.id===C.id&&typeof paintChatTools==='function')paintChatTools()}
   const cw=(users[me.uid]||me).chatWith||[];
   if(!cw.includes(C.u.uid))updateDoc(doc(db,'users',me.uid),{chatWith:[...cw,C.u.uid]}).catch(()=>{});
   if(isNest(C.u))nestReply(clean,C);
 }
-const sendTxt=()=>{if(!cur)return;const t=cleanText($('#txt').value,4000);if(!t)return;const C=cur;try{updateDoc(doc(db,'users',me.uid),{['typing.'+C.id]:0}).catch(()=>{})}catch(e){}if(edS){const e=edS;clrReply();$('#txt').oninput();updateDoc(doc(db,'chats',C.id,'messages',e.id),{text:t,edited:true}).catch(()=>{if(cur&&cur.id===C.id&&!$('#txt').value){$('#txt').value=t;$('#txt').oninput()}toast(LG('এডিট করা যায়নি — লেখাটা ফিরিয়ে দেওয়া হয়েছে','Edit failed — text restored'))});return}$('#txt').value='';$('#txt').oninput();ls.del('dr_'+C.id);send({text:t},C).catch(()=>{if(cur&&cur.id===C.id&&!$('#txt').value){$('#txt').value=t;ls.set('dr_'+C.id,t);$('#txt').oninput()}else ls.set('dr_'+C.id,t);toast(LG('মেসেজ পাঠানো যায়নি — লেখাটা ফিরিয়ে দেওয়া হয়েছে','Message not sent — text restored'))})};
+const sendTxt=()=>{if(!cur)return;const t=cleanText($('#txt').value,4000);if(!t)return;const C=cur;/* typing নিজে নিজে ৪ সেকেন্ডে শেষ হয় — প্রতি মেসেজে আলাদা লেখা নয় */if(edS){const e=edS;clrReply();$('#txt').oninput();updateDoc(doc(db,'chats',C.id,'messages',e.id),{text:t,edited:true}).catch(()=>{if(cur&&cur.id===C.id&&!$('#txt').value){$('#txt').value=t;$('#txt').oninput()}toast(LG('এডিট করা যায়নি — লেখাটা ফিরিয়ে দেওয়া হয়েছে','Edit failed — text restored'))});return}$('#txt').value='';$('#txt').oninput();ls.del('dr_'+C.id);send({text:t},C).catch(()=>{if(cur&&cur.id===C.id&&!$('#txt').value){$('#txt').value=t;ls.set('dr_'+C.id,t);$('#txt').oninput()}else ls.set('dr_'+C.id,t);toast(LG('মেসেজ পাঠানো যায়নি — লেখাটা ফিরিয়ে দেওয়া হয়েছে','Message not sent — text restored'))})};
 const SENDI='<svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>';
-$('#txt').oninput=()=>{const __tx=$('#txt');__tx.style.height='auto';__tx.style.height=Math.min(120,__tx.scrollHeight)+'px';const t=$('#txt').value.trim();$('#act').innerHTML=SENDI;$('#act').style.display=t?'':'none';const mc=$('#mic');if(mc)mc.style.display=t?'none':''};
+$('#txt').oninput=()=>{const __tx=$('#txt');__tx.style.height='auto';__tx.style.height=Math.min(120,__tx.scrollHeight)+'px';const t=$('#txt').value.trim();$('#act').innerHTML=SENDI;$('#act').style.display=t?'':'none';const mc=$('#mic');if(mc)mc.style.display=t?'none':'';const gl=$('#gal');if(gl)gl.style.display=t?'none':''};
 const act=()=>{if(!cur)return;if($('#txt').value.trim()){sendTxt();$('#txt').oninput()}};
 $('#act').onmousedown=e=>e.preventDefault();
 $('#act').onclick=act;$('#txt').onkeydown=e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Enter'&&!e.shiftKey&&isDesk()){e.preventDefault();act()}};
@@ -3772,7 +3868,21 @@ const onPick=e=>{const f=e.target.files[0];if(!f)return;pickMedia(f);
   readWhole(f).catch(()=>{}).finally(()=>{e.target.value=''})};
 $('#pick').onchange=onPick;
 $('#snap').onchange=onPick;
-$('#gal').onclick=()=>$('#pick').click();$('#camb').onclick=()=>$('#snap').click();
+$('#pickp').onchange=onPick;$('#pickv').onchange=onPick;
+$('#pickf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(/^(image|video)\//.test(f.type||'')||/\.(heic|heif)$/i.test(f.name||''))pickMedia(f);
+  else toast(LG('এই ধরনের ফাইল পাঠানো এখনো চালু হয়নি — ছবি বা ভিডিও পাঠানো যাবে','This file type cannot be sent yet — photos and videos can'))};
+/* + মেনু: Camera, Photos, Videos, Files (Muse অ্যাপের মতো) */
+const plusMenu=()=>$('#plusmenu');
+const plusClose=()=>{const m=plusMenu();if(m)m.classList.add('hide')};
+$('#plusb').onclick=e=>{e.stopPropagation();const m=plusMenu();if(!m)return;
+  m.querySelectorAll('[data-bn]').forEach(el=>el.textContent=LG(el.dataset.bn,el.dataset.en));
+  m.classList.toggle('hide')};
+document.addEventListener('click',e=>{const m=plusMenu();if(m&&!m.classList.contains('hide')&&!e.target.closest('#plusmenu')&&!e.target.closest('#plusb'))plusClose()});
+$('#pm-cam').onclick=async()=>{plusClose();if(await askPerm('camera'))$('#snap').click()};
+$('#pm-photo').onclick=()=>{plusClose();$('#pickp').click()};
+$('#pm-video').onclick=()=>{plusClose();$('#pickv').click()};
+$('#pm-file').onclick=()=>{plusClose();$('#pickf').click()};
 
 /* ---------- সেটিংস: প্রোফাইল ছবি, ইউজারনেম, পাসওয়ার্ড, ওয়ালপেপার ---------- */
 const shrink=(f,max,q)=>new Promise((r,j)=>{if(!validImgFile(f))return j(new Error('invalid_image'));const url=URL.createObjectURL(f),i=new Image();i.onload=()=>{URL.revokeObjectURL(url);if(!i.width||!i.height||i.width>12000||i.height>12000||i.width*i.height>40000000)return j(new Error('image_too_large'));const k=Math.min(1,max/Math.max(i.width||1,i.height||1)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));c.getContext('2d').drawImage(i,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',q);c.width=c.height=0;r(u)};i.onerror=()=>{URL.revokeObjectURL(url);j(new Error('image_load_failed'))};i.src=url});
@@ -4049,37 +4159,98 @@ $('#scover').onclick=()=>{
 $('#mav').addEventListener('contextmenu',async e=>{e.preventDefault();if(!me.photo)return;if(!confirm(LG('প্রোফাইল ছবি সরাবেন?','Remove profile photo?')))return;try{await updateDoc(doc(db,'users',me.uid),{photo:''});me.photo='';paintMe();toast(LG('ছবি সরানো হয়েছে','Photo removed'))}catch(_){toast(LG('সরানো যায়নি','Could not remove'))}});
 $('#mav').onclick=()=>{if(me.photo&&!(window.__pend&&window.__pend.field==='photo'))viewer(me.photo)};
 $('#sphoto').onclick=()=>pickProfilePic('photo');
+/* ---------- Permission: বাটনে চাপ দিলেই চাইবে ----------
+   কোনো permission দেওয়া না থাকলে ওই বাটনে চাপ দিলেই চাইবে —
+   mic, camera, call, QR scan, notification সব জায়গায় একই নিয়ম।
+   আগে থেকে বন্ধ (denied) থাকলে browser আর চাইতে পারে না, তখন
+   ঠিক কোন জায়গা থেকে Allow করতে হবে সেটা দেখানো হয়। */
+const permSteps=kind=>{
+  const bn=kind==='microphone'
+    ?'মাইক্রোফোনের অনুমতি বন্ধ আছে। Chrome-এর ⋮ → Settings → Site settings → Microphone → chatnest-bd.web.app → Allow করুন। তারপর অ্যাপে ফিরে আবার মাইকে চাপ দিন। ফোনের Settings → Apps → ChatNest → Permissions → Microphone-ও Allow থাকতে হবে।'
+    :kind==='camera'
+    ?'ক্যামেরার অনুমতি বন্ধ আছে। Chrome-এর ⋮ → Settings → Site settings → Camera → chatnest-bd.web.app → Allow করুন। তারপর অ্যাপে ফিরে আবার ক্যামেরায় চাপ দিন। ফোনের Settings → Apps → ChatNest → Permissions → Camera-ও Allow থাকতে হবে।'
+    :'নোটিফিকেশনের অনুমতি বন্ধ আছে। ফোনের Settings → Apps → ChatNest → Notifications → Allow করুন, তারপর অ্যাপে ফিরে আবার চাপ দিন।';
+  const en=kind==='microphone'
+    ?'Microphone permission is blocked. In Chrome ⋮ → Settings → Site settings → Microphone → chatnest-bd.web.app → Allow, then come back and tap the mic again. Phone Settings → Apps → ChatNest → Permissions → Microphone must also be allowed.'
+    :kind==='camera'
+    ?'Camera permission is blocked. In Chrome ⋮ → Settings → Site settings → Camera → chatnest-bd.web.app → Allow, then come back and tap the camera again. Phone Settings → Apps → ChatNest → Permissions → Camera must also be allowed.'
+    :'Notification permission is blocked. Go to phone Settings → Apps → ChatNest → Notifications → Allow, then come back and tap again.';
+  alert(LG(bn,en));
+};
+const permState=async name=>{
+  try{if(navigator.permissions&&navigator.permissions.query){const r=await navigator.permissions.query({name});return r.state}}catch(e){}
+  return 'prompt';
+};
+/* বাটনে চাপ: permission না থাকলে এখনই চাইবে। granted হলে true।
+   mic/camera-তে আসল stream খুলে সাথে সাথে বন্ধ করা হয়, যাতে
+   browser-এর অনুমতির বাক্সটা আসে; কাজের stream পরে আলাদা খোলে। */
+const askPerm=async kind=>{
+  if(kind==='notifications'){
+    if(!window.Notification)return false;
+    if(Notification.permission==='granted')return true;
+    if(Notification.permission==='denied'){permSteps('notifications');return false}
+    try{return await Notification.requestPermission()==='granted'}catch(e){return false}
+  }
+  const name=kind==='camera'?'camera':'microphone';
+  const st=await permState(name);
+  if(st==='granted')return true;
+  if(st==='denied'){permSteps(name);return false}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return false;
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia(name==='camera'?{video:true}:{audio:true});
+    stream.getTracks().forEach(t=>t.stop());
+    return true;
+  }catch(e){
+    if(e&&(e.name==='NotAllowedError'||e.name==='PermissionDeniedError'||e.name==='SecurityError'))permSteps(name);
+    return false;
+  }
+};
 /* ---------- ভয়েস মেসেজ (সর্বোচ্চ ~৩০ সেকেন্ড) ---------- */
-let rec,chunks,t0,rst,rtm,actx,recTr='',recog=null,recStarting=false;
-const stopRec=ok=>{if(rec&&rec.state==='recording'){rec.ok=ok;try{rec.requestData()}catch(e){}rec.stop()}};
+let rec,chunks,t0,rst,rtm,actx,recTr='',recog=null,recStarting=false,recAbort=false,lastVoice=null;
+const stopRec=ok=>{
+  if(recStarting&&!(rec&&rec.state==='recording')){
+    /* মাইক চালু হওয়ার আগেই বাতিল চাপলে recording শুরুই হবে না;
+       পাঠানো চাপলে অপেক্ষা করতে বলা হয়, recording চলতে থাকে */
+    if(!ok){recAbort=true;$('.cb').classList.remove('rec');toast(LG('ভয়েস বাতিল করা হয়েছে','Voice cancelled'))}
+    else toast(LG('মাইক্রোফোন চালু হচ্ছে — একটু অপেক্ষা করে বলুন','Microphone is starting — wait a moment, then speak'));
+    return;
+  }
+  if(rec&&rec.state==='recording'){rec.ok=ok;try{rec.requestData()}catch(e){}try{rec.stop()}catch(e){}}
+};
 $('#mic').onclick=async()=>{
   if(recStarting||(rec&&rec.state==='recording'))return;const recChat=cur;if(!recChat)return;
   if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined')return alert(LG('এই ব্রাউজারে ভয়েস মেসেজ সমর্থিত নয় — Chrome দিয়ে অ্যাপটা খুলুন','Voice messages are not supported in this browser — open the app in Chrome'));
-  recStarting=true;
+  recStarting=true;recAbort=false;
   /* ট্যাপের সাথে সাথে recording বার দেখানো হয়, যাতে অনুমতির অপেক্ষায়
      বাটনটা মরা মনে না হয় */
   $('.cb').classList.add('rec');$('#rw').innerHTML='';$('#rt').textContent='0:00';
   const rtr0=$('#rtr');if(rtr0)rtr0.textContent=LG('মাইক্রোফোন চালু হচ্ছে…','Starting microphone…');
   let st;
   try{
-    st=await navigator.mediaDevices.getUserMedia({audio:true});
-    const mimes=['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg;codecs=opus'];
+    if(await permState('microphone')==='denied')throw Object.assign(new Error('denied'),{name:'NotAllowedError'});
+    st=await Promise.race([
+      navigator.mediaDevices.getUserMedia({audio:true}),
+      new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error('mic_timeout'),{name:'TimeoutError'})),15000))
+    ]);
+    if(recAbort){st.getTracks().forEach(t=>t.stop());return}
+    const mimes=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];
     const supported=typeof MediaRecorder.isTypeSupported==='function'?mimes.filter(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}}):[];
     /* পছন্দের mime-এ recorder চালু না হলে পরেরটা, শেষে ব্রাউজারের
        নিজের default — একটা mime ব্যর্থ হলেই ভয়েস বন্ধ হবে না */
-    let lastErr=null;rec=null;
+    let lastErr=null;rec=null;chunks=[];
     for(const mt of [...supported,'']){
       try{
         const r=mt?new MediaRecorder(st,{mimeType:mt,audioBitsPerSecond:24000}):new MediaRecorder(st,{audioBitsPerSecond:24000});
+        /* handler start-এর আগেই বসানো হয়, যাতে প্রথম টুকরোটাও হারায় না */
+        r.ondataavailable=e=>{if(e.data&&e.data.size>0)chunks.push(e.data)};
         r.start(250);rec=r;break;
-      }catch(e){lastErr=e;rec=null}
+      }catch(e){lastErr=e;rec=null;chunks=[]}
     }
     if(!rec)throw lastErr||new Error('recorder_unavailable');
-    chunks=[];rec.ok=true;
+    rec.ok=true;
     let an=null,buf=null;
     try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){actx=new AC();if(actx.state==='suspended')actx.resume().catch(()=>{});an=actx.createAnalyser();an.fftSize=256;actx.createMediaStreamSource(st).connect(an);buf=new Uint8Array(an.fftSize)}}catch{actx=null}
-    rec.ondataavailable=e=>{if(e.data&&e.data.size>0)chunks.push(e.data)};
-    rec.onerror=()=>{rec.ok=false;try{rec.stop()}catch(e){}};
+    rec.onerror=()=>{if(rec.ok!==false)toast(LG('ভয়েস রেকর্ডে সমস্যা হয়েছে — আবার মাইকে চাপ দিয়ে বলুন','Voice recording hit a problem — tap the mic and try again'));rec.ok=false;try{rec.stop()}catch(e){}};
     rec.onstop=()=>{
       stopSTT();clearInterval(rst);clearTimeout(rtm);st.getTracks().forEach(t=>t.stop());if(actx)actx.close().catch(()=>{});actx=null;$('.cb').classList.remove('rec');
       if(!rec.ok)return;
@@ -4091,11 +4262,20 @@ $('#mic').onclick=async()=>{
       const rawTp=rec.mimeType||(chunks[0]&&chunks[0].type)||'audio/webm';
       const tp=/^audio\/(mp4|mpeg|webm|ogg|aac|x-m4a)/.test(rawTp)?'audio/'+RegExp.$1:'audio/webm';
       const tr=cleanText(recTr,1000),r=new FileReader();
-      r.onload=()=>{if(r.result.length>900000)return alert(LG('ভয়েসটা বেশি বড়','Voice is too large'));send({type:'audio',audio:r.result,dur,tr},recChat).catch(()=>toast(LG('ভয়েস পাঠানো যায়নি — ইন্টারনেট চেক করে আবার পাঠান','Voice could not be sent — check your internet and try again')))};
+      r.onload=()=>{if(r.result.length>900000)return alert(LG('ভয়েসটা বেশি বড়','Voice is too large'));
+        const payload={type:'audio',audio:r.result,dur,tr};
+        const trySend=()=>send(payload,recChat).then(()=>{lastVoice=null}).catch(err=>{
+          lastVoice={payload,chat:recChat};
+          const m=err&&err.message;
+          if(m==='pend_limit'||m==='blocked_by_user'||m==='user_blocked'||m==='not_friend')return;
+          if(confirm(LG('ভয়েস পাঠানো যায়নি। আবার পাঠাবেন?','Voice could not be sent. Send again?')))trySend();
+        });
+        trySend()};
       r.onerror=()=>toast(LG('ভয়েস তৈরি করা যায়নি — আবার চেষ্টা করুন','Voice could not be prepared — try again'));
       r.readAsDataURL(new Blob(chunks,{type:tp}));
     };
     t0=Date.now();
+    st.getAudioTracks().forEach(trk=>{trk.onended=()=>{if(rec&&rec.state==='recording')stopRec(true)}});
     /* Android-এ SpeechRecognition একসাথে চললে মাইক দখল করে রেকর্ডিং
        নষ্ট করে দেয়, তাই Android-এ লেখা-তৈরি বন্ধ; ভয়েসটাই আসল */
     if(!/Android/i.test(navigator.userAgent))startSTT();else{recTr='';const el=$('#rtr');if(el)el.textContent=''}
@@ -4105,8 +4285,11 @@ $('#mic').onclick=async()=>{
     rtm=setTimeout(()=>stopRec(true),30000);setTimeout(()=>{if(rec&&rec.state==='recording')toast(LG('আর ৫ সেকেন্ড — ভয়েস পাঠানো হবে','5 seconds left — voice will send'))},25000);
   }catch(e){
     if(st)st.getTracks().forEach(t=>t.stop());if(actx){actx.close().catch(()=>{});actx=null}$('.cb').classList.remove('rec');
+    if(recAbort)return;
     if(e&&(e.name==='NotAllowedError'||e.name==='PermissionDeniedError'||e.name==='SecurityError'))
-      alert(LG('মাইক্রোফোনের অনুমতি বন্ধ আছে। ফোনের Settings → Apps → ChatNest (বা Chrome) → Permissions → Microphone → Allow করুন, তারপর অ্যাপটা আবার খুলে মাইকে চাপ দিন','Microphone permission is blocked. Go to phone Settings → Apps → ChatNest (or Chrome) → Permissions → Microphone → Allow, then reopen the app and tap the mic'));
+      permSteps('microphone');
+    else if(e&&e.name==='TimeoutError')
+      alert(LG('মাইক্রোফোন চালু হতে দেরি হচ্ছে। অনুমতির বাক্স এলে Allow করুন, তারপর আবার মাইকে চাপ দিন','The microphone is taking too long. If a permission box appears, tap Allow, then tap the mic again'));
     else if(e&&e.name==='NotFoundError')
       alert(LG('মাইক্রোফোন পাওয়া যায়নি — অন্য অ্যাপে কল/রেকর্ডিং চললে বন্ধ করে আবার চেষ্টা করুন','No microphone found — close any call/recording in another app and try again'));
     else
@@ -4568,6 +4751,8 @@ let cBusy=false;
 async function startCall(kind){
   if(!cur||pc||!cEnded||cBusy)return;cBusy=true;try{await __startCall(kind)}finally{cBusy=false}}
 async function __startCall(kind){
+  if(await permState('microphone')==='denied'){permSteps('microphone');return}
+  if(kind==='video'&&await permState('camera')==='denied'){permSteps('camera');return}
   if(!window.RTCPeerConnection||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert('এই ব্রাউজারে কল চলবে না। HTTPS লিংকে Chrome/Safari দিয়ে খুলুন।');return}
   const peer=users[cur.u.uid]||cur.u;
   if(!isFriend(peer)){toast('ফ্রেন্ড রিকোয়েস্ট অ্যাক্সেপ্ট হলেই কল করা যাবে');return}
@@ -4782,7 +4967,7 @@ $('#cacc').onclick=async()=>{
 async function __acceptCall(d){ringStop();
   if(!window.RTCPeerConnection||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert('এই ব্রাউজারে কল চলবে না। HTTPS লিংকে Chrome/Safari দিয়ে খুলুন।');return}
   prepRemote();
-  try{lstream=await getMedia(d.kind)}catch(e){rstream=null;ra.srcObject=rv.srcObject=null;alert(mediaErr(e,d.kind));return}
+  try{lstream=await getMedia(d.kind)}catch(e){rstream=null;ra.srcObject=rv.srcObject=null;if(e&&(e.name==='NotAllowedError'||e.name==='PermissionDeniedError'))permSteps(d.kind==='video'?'camera':'microphone');else alert(mediaErr(e,d.kind));return}
   const peer=await user(d.from);incHide();
   cEnded=false;cPeer=peer;cKind=d.kind;cRole='callee';cQ=[];cT0=0;cRestarts=0;cLastLost=0;callId=d.id;
   const ref=doc(db,'calls',callId);
@@ -5981,6 +6166,7 @@ $('#qrscanb').onclick=async()=>{
     return;
   }
   try{
+    if(await permState('camera')==='denied'){permSteps('camera');return}
     scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
     const v=$('#scanv');v.srcObject=scanStream;await v.play();
     const det=new BarcodeDetector({formats:['qr_code']});
@@ -6256,7 +6442,7 @@ setTimeout(hide,Math.max(0,1950-((window.performance&&performance.now)?performan
 </script>
 <script>
 /* ---- অ্যাপ আপডেট বার্তা: version.json-এ নতুন version থাকলে banner ---- */
-const APP_VER=83;const q=s=>document.querySelector(s);const LG2=(b,e)=>{try{return localStorage.getItem('lang')==='en'?e:b}catch(_){return b}}; /* প্রতি deploy-এ SW version-এর সাথে এই সংখ্যা আর version.json বাড়াতে হবে */
+const APP_VER=85;const q=s=>document.querySelector(s);const LG2=(b,e)=>{try{return localStorage.getItem('lang')==='en'?e:b}catch(_){return b}}; /* প্রতি deploy-এ SW version-এর সাথে এই সংখ্যা আর version.json বাড়াতে হবে */
 let autoUpdBusy=false;
 function updSafe(){try{const t=q('#txt');if(t&&t.value.trim())return false;if(document.querySelector('.recbar:not(.hide)'))return false;const c=q('#call');if(c&&!c.classList.contains('hide'))return false;return true}catch(e){return true}}
 async function checkUpdate(){
