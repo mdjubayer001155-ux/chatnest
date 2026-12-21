@@ -7,7 +7,7 @@
      itself once when a new worker takes control (see index.html).
    - Handles Web Push payloads IF a push sender is configured later.
    - Never caches Firebase/API traffic or user data. */
-const CACHE = 'chatnest-shell-v86';
+const CACHE = 'chatnest-shell-v87';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png','./icon-maskable-512.png', './badge-192.png', './logo.jpg', './nest-ghost.jpg', './bird-logo.png','./j-logo.png','./login-bg2.jpg','./notify.mp3','./ringtone.mp3'];
 
 self.addEventListener('install', (event) => {
@@ -38,6 +38,17 @@ self.addEventListener('fetch', (event) => {
   /* Never intercept blob:/data: URLs (photo previews and file reads);
      fetching them from the worker fails and breaks image sending. */
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+  /* v87 speed: Firebase SDK (versioned, immutable) cache-first, so repeat
+     opens do not re-download ~174KB of SDK over slow net. */
+  if (url.origin === 'https://www.gstatic.com' && url.pathname.startsWith('/firebasejs/')) {
+    event.respondWith(
+      caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {}); }
+        return res;
+      }))
+    );
+    return;
+  }
   if (url.origin !== self.location.origin) return;
 
   const isPage = req.mode === 'navigate' || /\/(?:index\.html)?$/.test(url.pathname);

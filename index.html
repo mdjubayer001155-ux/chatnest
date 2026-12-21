@@ -21,13 +21,13 @@
 @media (min-width:700px) and (max-width:899px){#home .pane,#chat #msgs{max-width:640px;margin:0 auto;width:100%}#auth .card,#setup .card{max-width:460px}}
 @media (min-width:1440px){#app{width:min(1320px,calc(100vw - 64px))}#home{width:410px}}
 @media (max-width:380px){.tab{left:8px;right:8px;height:64px}}
-</style><link rel="preload" as="image" href="j-logo.png">
+</style><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"><link rel="preload" as="image" href="j-logo.png">
 <meta name="theme-color" content="#000000"><script>(function(){try{var m=localStorage.getItem('cn_theme');if(m!=='light'&&m!=='dark'&&m!=='system')m='system';var lt=m==='light'||(m==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);document.documentElement.classList.toggle('lt',lt);document.documentElement.dataset.mode=m;document.documentElement.style.colorScheme=lt?'light':'dark';document.documentElement.style.background=lt?'#ffffff':'#000000';var t=document.querySelector('meta[name="theme-color"]');if(t)t.content=lt?'#eef2f8':'#000000'}catch(e){}})();</script><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ChatNest"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <script>
 (function(){window.__LOGO='bird-logo.png';window.__LOGO_BIG='bird-logo.png';
 try{var l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest?v=9';document.head.appendChild(l)}catch(e){}
-window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});navigator.serviceWorker.register('sw.js?v=86',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})}
+window.__swReg=null;if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){var __hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadCtrl)return;try{if(sessionStorage.getItem('cn-sw-reloaded'))return;sessionStorage.setItem('cn-sw-reloaded','1')}catch(e){}location.reload()});navigator.serviceWorker.register('sw.js?v=87',{updateViaCache:'none'}).then(function(r){window.__swReg=r;if(r.update)r.update().catch(function(){})}).catch(function(){})}
 window.__dip=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__dip=e;document.dispatchEvent(new Event('dipready'))});
 })();
 </script>
@@ -384,7 +384,7 @@ html.lt #lock{background:radial-gradient(circle at 50% 34%,#dbe6ff 0,#eef2f8 72%
 @media (prefers-reduced-motion:reduce){#lock .lkglow,#lock .lgo,#lock #lkt,#lock #lks,#lock #lkd,#lock #lkk,#lock #lkf{animation-duration:.01s!important;animation-delay:0s!important}}
 
 #splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .45s ease,visibility .45s}
-#splash.out{opacity:0;visibility:hidden}
+#splash.out{opacity:0;visibility:hidden;pointer-events:none}
 .cnskl{pointer-events:none}.cnskl .av{background:rgba(255,255,255,.14)!important}.cnskl .skb{display:block;height:14px;border-radius:7px;background:rgba(255,255,255,.16);margin:3px 0}.cnskl .sks{display:block;height:11px;border-radius:6px;background:rgba(255,255,255,.10);margin:3px 0}@keyframes cnskp{0%,100%{opacity:.55}50%{opacity:1}}.cnskl{animation:cnskp 1.2s ease-in-out infinite}
 .lgo{border-radius:50%!important;object-fit:cover}
 #mname{display:flex;align-items:center;gap:9px}#mname img{width:30px;height:30px;border-radius:50%;object-fit:cover}
@@ -1490,7 +1490,7 @@ html:not(.lt) a,html:not(.lt) .lnk{color:var(--sheet-green)}
 var now=function(){return (window.performance&&performance.now)?performance.now():Date.now()};
 function hide(){var e=document.getElementById('splash');if(e&&!e.classList.contains('out')){e.classList.add('out');setTimeout(function(){if(e.parentNode)e.remove()},450)}}
 window.__cnHideSplash=hide;
-setTimeout(hide,Math.max(250,1950-now()));setTimeout(hide,2300);
+setTimeout(hide,Math.max(250,1050-now()));setTimeout(hide,1500);
 try{
  var boot=null;try{boot=JSON.parse(localStorage.getItem('cn_boot')||'null')}catch(e){}
  var hasAuth=false;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('firebase:authUser:')===0){hasAuth=true;break}}}catch(e){}
@@ -1703,7 +1703,13 @@ let __watchUid='';function __startWatchers(){if(__watchUid===me.uid)return;__wat
 async function route(u){
   if(__routedUid===u.uid&&me&&me.uid===u.uid)return;__routedUid=u.uid;
   try{const b=JSON.parse(localStorage.getItem('cn_boot')||'null');if(b&&b.uid===u.uid){show('#home');tabTo('list')}}catch(e){}
-  let d=null,_routeErr=null;for(let _ri=0;_ri<3&&!d;_ri++){try{d=await Promise.race([getDoc(doc(db,'users',u.uid)),new Promise((_,rj)=>setTimeout(()=>rj({code:'deadline-exceeded'}),7000))])}catch(_e){_routeErr=_e;if(_ri<2)await new Promise(r=>setTimeout(r,_ri?4000:1500))}}
+  /* স্পিড v87: নিজের doc ক্যাশে থাকলে নেটের অপেক্ষা না করে সাথে সাথে
+     ঢোকা হয়, সার্ভার থেকে নতুন তথ্য পেছনে এসে মিলে যায়। */
+  let d=null,_routeErr=null;
+  try{const _cd=await getDocFromCache(doc(db,'users',u.uid));if(_cd.exists()){d=_cd;
+    getDoc(doc(db,'users',u.uid)).then(_sd=>{if(_sd.exists()&&me&&me.uid===u.uid){me={...me,..._sd.data()};users[u.uid]={uid:u.uid,..._sd.data()};paintMe();drawUsers()}}).catch(()=>{});
+  }}catch(_){}
+  for(let _ri=0;_ri<3&&!d;_ri++){try{d=await Promise.race([getDoc(doc(db,'users',u.uid)),new Promise((_,rj)=>setTimeout(()=>rj({code:'deadline-exceeded'}),7000))])}catch(_e){_routeErr=_e;if(_ri<2)await new Promise(r=>setTimeout(r,_ri?4000:1500))}}
   if(!d){const _e=_routeErr||{code:'unavailable'};
     let cm=null;try{cm=JSON.parse(localStorage.getItem('cn_me')||'null')}catch(_){}
     if(!cm||cm.uid!==u.uid){try{const _b=JSON.parse(localStorage.getItem('cn_boot')||'null');if(_b&&_b.uid===u.uid)cm={uid:u.uid,name:_b.name||'',username:_b.username||'',chatWith:(_b.rows||[]).map(r=>r&&r.uid).filter(Boolean)}}catch(_){}}
@@ -1793,7 +1799,8 @@ function cinfo(u){const id=[me.uid,u.uid].sort().join('_'),d=(chatInfo[id]||[]).
    সময় localStorage-এ মনে রাখা হয়, যাতে অ্যাপ খুললেই আগের order
    থাকে আর snapshot আসার সাথে সাথে আইডি নড়াচড়া না করে। */
 const cnLastKey=()=>'cn_last_'+(me?me.uid:'');
-const cnLastMap=()=>{try{return JSON.parse(localStorage.getItem(cnLastKey())||'{}')}catch(e){return{}}};
+let __cnLastCache=null,__cnLastCacheKey='';
+const cnLastMap=()=>{const k=cnLastKey();if(__cnLastCache&&__cnLastCacheKey===k)return __cnLastCache;try{__cnLastCache=JSON.parse(localStorage.getItem(k)||'{}')}catch(e){__cnLastCache={}}__cnLastCacheKey=k;return __cnLastCache};
 const cnLastSave=(id,sec)=>{if(!me||!sec)return;try{const m=cnLastMap();if((m[id]||0)>=sec)return;m[id]=sec;localStorage.setItem(cnLastKey(),JSON.stringify(m))}catch(e){}};
 const lastT=u=>{const id=[me.uid,u.uid].sort().join('_');let t=cnLastMap()[id]||0;(chatInfo[id]||[]).forEach(m=>{if(m.ts&&m.ts.seconds>t)t=m.ts.seconds});return t};
 let markedDel={},__delAt={};
@@ -3253,11 +3260,16 @@ function __uApply(uid,data){
   if(!me)return;
   const rk=u=>JSON.stringify([(u&&u.reads)||0,u&&u.photo&&u.photo.length,u&&isVer(u),u&&u.rx]);
   const was=cur&&cur.u.uid===uid?rk(users[uid]):null;
+  const prev=users[uid];
   users[uid]={uid,...data};
   if(uid===me.uid){me={...me,...users[uid]};paintMe();syncUserWatchers()}
   if(cur&&cur.u.uid===uid){cur.u=users[uid];paintHead(cur.u);if(was!==rk(users[uid]))redraw(true);paintPin()}
   if(vpUid===uid&&!$('#vp').classList.contains('hide'))openVP(users[uid]);
-  drawUsers();migrateFriends();
+  /* স্পিড v87: শুধু typing/online/lastActive বদলালে পুরো inbox আবার
+     আঁকা হয় না (online dot ৩০ সেকেন্ডের refresh-এ ঠিক হয়ে যায়);
+     নাম/ছবি/reads/chatWith বদলালে আগের মতোই আঁকা হয়। */
+  const sig=u=>u?JSON.stringify([u.name,u.username,u.photo&&u.photo.length,u.chatWith,u.reads,u.verified,u.blocked]):'';
+  if(sig(prev)!==sig(users[uid])||uid===me.uid){drawUsers();migrateFriends()}
 }
 function watchUser(uid){
   if(!uid||__uWatch[uid])return;
@@ -3352,6 +3364,18 @@ function redraw(keep){
   if(typeof paintPend==='function')paintPend(box);
   const __goBot=keep?false:nearBot;box.scrollTop=keep||!nearBot?st:box.scrollHeight;if(__goBot)requestAnimationFrame(()=>{if($('#msgs'))$('#msgs').scrollTop=$('#msgs').scrollHeight});const __md=$('#mdn');if(__md)__md.classList.toggle('hide',nearBot||keep);paintPin();if(typeof paintChatTools==='function')paintChatTools();if(!$('#csr').classList.contains('hide'))srRun(true);
 }
+/* স্পিড v87: নতুন মেসেজ এলে পুরো চ্যাট (২০০ মেসেজ) আবার না এঁকে
+   শুধু নতুন বাবলটা যোগ হয়; বদল/মুছা হলে আগের মতো পুরো redraw। */
+function appendMsg(d){
+  const box=$('#msgs');if(!box||!cur||isHid(cur.id,d))return false;
+  if(box.querySelector('[data-mid="'+d._id+'"]'))return false;
+  const ty=document.getElementById('tybub');if(ty)ty.remove();
+  const nearBot=box.scrollHeight-box.scrollTop-box.clientHeight<300;
+  box.appendChild(render(d,d._id));
+  if(typeof paintPend==='function')paintPend(box);
+  if(nearBot)box.scrollTop=box.scrollHeight;
+  return true;
+}
 function markRead(){
   if(!cur||document.visibilityState!=='visible'||me.readOff)return;
   let last=0;msgDocs.forEach(d=>{if(d.from!==me.uid&&!d.deleted&&!isHid(cur.id,d)&&d.ts&&d.ts.seconds>last)last=d.ts.seconds});
@@ -3391,8 +3415,13 @@ function openChat(u){try{outboxFlush()}catch(e){}try{watchUser(u.uid)}catch(e){}
   const __cid=cur.id;
   msgUnsub=onSnapshot(query(collection(db,'chats',cur.id,'messages'),orderBy('ts'),limitToLast(200)),s=>{
     if(!cur||cur.id!==__cid)return;
+    const _prevIds=new Set(msgDocs.map(m=>m._id));
     msgDocs=s.docs.map(d=>({...d.data(),_id:d.id}));cnSaveMsgs(__cid,msgDocs);msgDocs.forEach(m=>{if(m.exp&&m.exp<Date.now()&&m.from===me.uid){deleteMedia(__cid,m);deleteDoc(doc(db,'chats',__cid,'messages',m._id)).catch(()=>{})}});
-    redraw(false);markRead();
+    const _new=msgDocs.filter(m=>!_prevIds.has(m._id));
+    const _box=$('#msgs');
+    if(_new.length&&_new.length<=3&&_box&&_box.children.length&&!_box.querySelector('.nesthero')&&_new.every(m=>appendMsg(m))){/* শুধু নতুন বাবল যোগ হলো */}
+    else redraw(false);
+    markRead();
   },()=>{if(msgDocs.length)toast(LG('ইন্টারনেট নেই — আগের মেসেজ দেখানো হচ্ছে','No internet — showing previous messages'));else alert('মেসেজ লোড হয়নি। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন')});
   if(isDesk())setTimeout(()=>$('#txt')?.focus(),30);
 }
@@ -3437,13 +3466,14 @@ async function send(data,tgt){const C=tgt||cur;if(!C)throw new Error('no_chat');
      প্রতি মেসেজে আলাদা log লেখা বন্ধ (quota + দেরি দুটোই কমে)। */
   const mid='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
   const optimistic=cur&&C.id===cur.id;
-  if(optimistic){msgDocs=[...msgDocs,{_id:mid,from:me.uid,...clean,...(rp?{reply:rp}:{})}];redraw(false);const bx=$('#msgs');if(bx)bx.scrollTop=bx.scrollHeight}
+  if(optimistic){const _om={_id:mid,from:me.uid,...clean,...(rp?{reply:rp}:{})};msgDocs=[...msgDocs,_om];if(!appendMsg(_om))redraw(false);const bx=$('#msgs');if(bx)bx.scrollTop=bx.scrollHeight}
   /* সার্ভারের উত্তরের অপেক্ষা না করে সাথে সাথে ফেরা হয়; লেখাটা
      Firestore offline queue + নিজের outbox দুটোতেই থাকে, নেট এলে
      নিজে পাঠিয়ে দেয়। শুধু permission-denied হলে বাবল সরিয়ে জানানো হয়। */
   outboxAdd({mid,chatId:C.id,clean,fwd:!!data.fwd,rp,at:Date.now()});
+  pushNotify(C,clean); /* v87: ack-এর অপেক্ষা না করে পাশাপাশি, নোটিফিকেশন দেরি কমে */
   setDoc(doc(db,'chats',C.id,'messages',mid),{from:me.uid,...clean,...(data.fwd?{fwd:true}:{}),...(rp?{reply:rp}:{}),...(chatSet(C.id).dm?{exp:Date.now()+864e5}:{}),ts:serverTimestamp()})
-    .then(()=>{outboxDel(mid);pushNotify(C,clean)})
+    .then(()=>{outboxDel(mid)})
     .catch(e=>{
       if(e&&e.code==='permission-denied'){
         outboxDel(mid);
@@ -6011,7 +6041,7 @@ const SA2=isApp();
 const inviteLink=()=>'https://chatnest-bd.web.app/?u='+encodeURIComponent(me?me.username:'');
 
 /* ---- ১) লগইন নিয়ম: অ্যাপে স্থায়ী, ব্রাউজারে ৫ মিনিট ---- */
-const touchActive=()=>{try{localStorage.setItem('cn_last',String(Date.now()))}catch(e){}};
+let __touchAt=0;const touchActive=()=>{const n=Date.now();if(n-__touchAt<20000)return;__touchAt=n;try{localStorage.setItem('cn_last',String(n))}catch(e){}};
 setInterval(()=>{if(document.visibilityState==='visible'&&auth.currentUser)touchActive()},30000);
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(auth.currentUser)touchActive()},{passive:true}));
 document.addEventListener('visibilitychange',()=>{
@@ -6466,7 +6496,7 @@ syncSet();
 </script>
 <script>
 (function(){function hide(){if(window.__cnHideSplash)return window.__cnHideSplash();var e=document.getElementById('splash');if(e){e.classList.add('out');setTimeout(function(){if(e.parentNode)e.remove()},450)}}
-setTimeout(hide,Math.max(0,1950-((window.performance&&performance.now)?performance.now():1950)));setTimeout(function(){var a=document.getElementById('auth'),ap=document.getElementById('app');var st=document.getElementById('setup');if(a&&ap&&a.classList.contains('hide')&&ap.classList.contains('hide')&&(!st||st.classList.contains('hide')))a.classList.remove('hide');hide()},1600)})();
+setTimeout(hide,Math.max(0,1050-((window.performance&&performance.now)?performance.now():1050)));setTimeout(function(){var a=document.getElementById('auth'),ap=document.getElementById('app');var st=document.getElementById('setup');if(a&&ap&&a.classList.contains('hide')&&ap.classList.contains('hide')&&(!st||st.classList.contains('hide')))a.classList.remove('hide');hide()},1400)})();
 
 </script>
 <script>
@@ -6482,11 +6512,12 @@ setTimeout(hide,Math.max(0,1950-((window.performance&&performance.now)?performan
 </script>
 <script>
 /* ---- অ্যাপ আপডেট বার্তা: version.json-এ নতুন version থাকলে banner ---- */
-const APP_VER=86;const q=s=>document.querySelector(s);const LG2=(b,e)=>{try{return localStorage.getItem('lang')==='en'?e:b}catch(_){return b}}; /* প্রতি deploy-এ SW version-এর সাথে এই সংখ্যা আর version.json বাড়াতে হবে */
+const APP_VER=87;const q=s=>document.querySelector(s);const LG2=(b,e)=>{try{return localStorage.getItem('lang')==='en'?e:b}catch(_){return b}}; /* প্রতি deploy-এ SW version-এর সাথে এই সংখ্যা আর version.json বাড়াতে হবে */
 let autoUpdBusy=false;
 function updSafe(){try{const t=q('#txt');if(t&&t.value.trim())return false;if(document.querySelector('.recbar:not(.hide)'))return false;const c=q('#call');if(c&&!c.classList.contains('hide'))return false;return true}catch(e){return true}}
+let __updAt=0;
 async function checkUpdate(){
-  if(autoUpdBusy)return;
+  if(autoUpdBusy||Date.now()-__updAt<600000)return;__updAt=Date.now();
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});
     if(!r.ok)return;
